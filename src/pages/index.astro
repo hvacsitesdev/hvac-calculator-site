@@ -22,7 +22,7 @@ const more = liveCalculators.filter((c) => c.slug !== '');
 const faqs = [
   {
     q: 'How many tons of AC do I need for a 2,000 square foot house?',
-    a: 'Most 2,000 square foot homes need between about 3.3 and 5 tons. In a mixed climate the rule of thumb gives about 4 tons, a hot climate pushes it to 5, and a cool climate brings it down to about 3.3, which usually means a 3.5 ton unit.',
+    a: "Rules of thumb put a 2,000 square foot home at roughly 3.3 tons in a cool climate, 4.2 tons in a mixed climate and 5 tons in a hot one. Treat those as estimates, not equipment choices. Two houses of that size can land a full ton apart once insulation, windows and ductwork are counted, so a Manual J load calculation should set the final size.",
   },
   {
     q: 'How many square feet does a 3 ton AC unit cool?',
@@ -38,7 +38,7 @@ const faqs = [
   },
   {
     q: 'Can I replace my AC with the same size unit?',
-    a: "Often you can, but check first. If you've added insulation, replaced windows or finished a basement since the old unit went in, your home may now need a different size. A Manual J load calculation settles it.",
+    a: "Sometimes, but don't assume it. Many older systems were sized by guesswork, often on the large side, so copying the old size can repeat an old mistake. Your home may also have changed since that unit went in. New windows, added attic insulation or sealed ducts all lower the cooling load, while a finished basement or new addition raises it. Ask the contractor to run a Manual J load calculation before quoting a like for like swap.",
   },
   {
     q: 'Do heat pumps use the same tonnage as air conditioners?',
@@ -46,7 +46,7 @@ const faqs = [
   },
   {
     q: 'How accurate is an online AC calculator?',
-    a: "It gives you a reliable range for planning and comparing quotes. It can't see your insulation, windows or ducts, so treat the result as a starting point and confirm the final size with a load calculation before you buy.",
+    a: "Close enough to plan with, not close enough to buy from. Our whole home mode uses only two inputs, floor area and a broad climate band. It can't see your insulation levels, window area and direction, air leaks, ceiling height, duct condition or your area's design temperatures, and each of those can move the real load by a lot. A Manual J calculation measures them, which is why it's the standard for sizing central AC and why the estimate here should be your starting point.",
   },
 ];
 
@@ -76,7 +76,7 @@ const schema = [
         <span class="pill"><Icon name="snowflake" size={16} class="text-brand-600" /> Free HVAC sizing tool</span>
         <h1 class="mt-6 text-5xl font-extrabold leading-[1.05] sm:text-6xl"><span class="text-brand-600">AC Tonnage</span> Calculator</h1>
         <p class="mx-auto mt-6 max-w-[680px] text-lg sm:text-xl">
-          Pick a whole home or a single room, enter the square footage and your climate, and this AC tonnage calculator shows how much cooling you need in tons and BTU per hour. It also names the closest size that's actually sold, so you know what to ask for when the quotes come in.
+          Need to know what size air conditioner your home needs? Enter the square footage, choose your climate and this AC tonnage calculator gives you an estimate in tons and BTU per hour, plus the nearest size sold. You can switch to single room mode to size a window or portable unit too.
         </p>
         <ul class="mt-7 flex flex-wrap justify-center gap-2">
           <li class="pill"><Icon name="check" size={16} class="text-ok" /> No sign up</li>
@@ -181,6 +181,7 @@ const schema = [
             <p class="text-xl font-semibold text-ink" data-out="size">4 ton central AC</p>
           </div>
           <p class="mt-4 text-sm" data-out="method">2,000 sq ft × 25 BTU per sq ft ÷ 12,000</p>
+          <p class="mt-3 border-t border-heat-600/20 pt-3 text-xs">A starting point, not a final equipment choice. Homes with the same floor area can need different sizes, so ask for a Manual J load calculation before buying central AC.</p>
           <p class="mt-3 hidden text-sm font-medium text-ink" data-out="note"></p>
           <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
         </section>
@@ -194,7 +195,7 @@ const schema = [
       <div class="section-head">
         <span class="kicker">Quick answer</span>
         <h2>What size AC do I need?</h2>
-        <p>Most homes need about one ton of air conditioning for every 400 to 600 square feet. Homes in hot, sunny places sit near 400 square feet per ton. Homes in cooler parts of the country get by with closer to 600.</p>
+        <p>A common rule of thumb is one ton of air conditioning for every 400 to 600 square feet. Hot, sunny regions sit near 400 square feet per ton, and cooler parts of the country nearer 600. These are rough guidelines, not a standard every home fits.</p>
       </div>
       <div class="mx-auto grid max-w-[960px] gap-4 sm:grid-cols-3">
         <div class="card p-6 text-center">
@@ -213,26 +214,26 @@ const schema = [
           <p class="text-sm">per ton in a cool climate</p>
         </div>
       </div>
-      <p class="mx-auto mt-10 max-w-[720px] text-center text-lg">So a 1,500 square foot house usually lands somewhere between 2.5 and 4 tons. That's a wide gap, and it's why your climate matters as much as your floor plan. Enter both above and you'll get a number for your home, not a national average.</p>
+      <p class="mx-auto mt-10 max-w-[720px] text-center text-lg">For a 1,500 square foot home, those three rules give anywhere from about 2.5 to 3.8 tons. Climate alone opens up that gap, and the house itself can widen it further, which is why the calculator asks for both.</p>
     </div>
   </section>
 
   <section class="band band-tint">
     <div class="wrap">
       <div class="section-head">
-        <span class="kicker">The method</span>
-        <h2>How the AC tonnage calculator works</h2>
-        <p>You get one of two methods, depending on the mode you pick.</p>
+        <span class="kicker">Formula</span>
+        <h2>How we calculate AC tonnage</h2>
+        <p>Whole home and single room mode use different methods, and each has limits worth knowing.</p>
       </div>
       <div class="grid gap-6 lg:grid-cols-2">
         <div class="card min-w-0 p-7">
           <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="house" /></span>
           <h3 class="mt-4 text-xl">Whole home</h3>
-          <p class="mt-2">We multiply your cooled floor area by a cooling rate for your climate, then divide by 12,000 to turn BTU per hour into tons. Each rate comes from a published rule of thumb:</p>
+          <p class="mt-2">Your cooled floor area is multiplied by a cooling rate for your climate, then divided by 12,000 to turn BTU per hour into tons. We picked the three rates from separate rules of thumb that HVAC sources publish. They aren't one industry formula, and none of them replaces a load calculation.</p>
           <div class="prose-site mt-5 max-w-none overflow-x-auto">
             <table>
               <thead>
-                <tr><th scope="col">Climate</th><th scope="col">Cooling rate</th><th scope="col">Sq ft per ton</th><th scope="col">Where the rate comes from</th></tr>
+                <tr><th scope="col">Climate</th><th scope="col">Cooling rate</th><th scope="col">Sq ft per ton</th><th scope="col">Similar rule published by</th></tr>
               </thead>
               <tbody>
                 <tr><td>Cool</td><td>{CLIMATE_RATES.cool} BTU per sq ft</td><td>600</td><td>Carrier's general sizing rule</td></tr>
@@ -246,14 +247,14 @@ const schema = [
         <div class="card min-w-0 p-7">
           <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="ruler" /></span>
           <h3 class="mt-4 text-xl">Single room</h3>
-          <p class="mt-2">We use the ENERGY STAR room air conditioner chart, which matches a room's floor area to a capacity in BTU per hour. Then we apply its four adjustments: take 10 percent off for a heavily shaded room, add 10 percent for a very sunny one, add 600 BTU for each regular occupant past two, and add 4,000 BTU for a kitchen.</p>
+          <p class="mt-2">For a single room we use the ENERGY STAR room air conditioner sizing chart. It starts with floor area, then adjusts for sunlight, shade, the number of people and kitchen use. Both the chart and the four adjustments below are ENERGY STAR's own.</p>
           <ul class="mt-5 grid gap-2 text-sm sm:grid-cols-2">
             <li class="pill !justify-start"><Icon name="arrow-down" size={16} class="text-brand-600" /> Shaded: 10% less</li>
             <li class="pill !justify-start"><Icon name="arrow-up" size={16} class="text-heat-600" /> Very sunny: 10% more</li>
             <li class="pill !justify-start"><Icon name="users" size={16} class="text-brand-600" /> 600 BTU per extra person</li>
             <li class="pill !justify-start"><Icon name="chef-hat" size={16} class="text-heat-600" /> Kitchen: 4,000 BTU more</li>
           </ul>
-          <p class="mt-5">Both modes then show the closest standard size, because nobody sells a 3.3 ton air conditioner.</p>
+          <p class="mt-5">Both modes then point to the nearest size on the market, since a 3.3 ton air conditioner doesn't exist. That size is a reference for comparing quotes.</p>
         </div>
       </div>
 
@@ -272,11 +273,11 @@ const schema = [
         </li>
         <li class="card border-brand-600 p-6 ring-2 ring-brand-100">
           <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">3</span>
-          <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-muted">Closest standard size</p>
-          <p class="mt-1 text-lg font-semibold text-ink">4 tons</p>
+          <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-muted">Nearest size sold</p>
+          <p class="mt-1 text-lg font-semibold text-ink">4 tons, to confirm</p>
         </li>
       </ol>
-      <p class="mx-auto mt-8 max-w-[760px] text-center">Move that same house to Phoenix and the hot climate rate gives 60,000 BTU per hour, or 5 tons. Move it to Minnesota and the cool rate gives 40,000 BTU per hour, about 3.3 tons. One house, three different answers, which is exactly why a single "tons per square foot" number can't fit every home.</p>
+      <p class="mx-auto mt-8 max-w-[760px] text-center">Move that same house to Phoenix and the hot climate rate gives 60,000 BTU per hour, or 5 tons. Move it to Minnesota and the cool rate gives 40,000 BTU per hour, about 3.3 tons. One house, three different answers. And 4.2 tons still isn't a buying decision: a contractor should pick the unit from a Manual J load and the maker's performance data, a step known as Manual S.</p>
     </div>
   </section>
 
@@ -284,8 +285,8 @@ const schema = [
     <div class="wrap">
       <div class="section-head">
         <span class="kicker">Reference chart</span>
-        <h2>AC tonnage chart by house size</h2>
-        <p>Use this chart to check your result or to get a quick answer without the calculator. It uses the same three rates as the whole home mode, assumes 8 foot ceilings and average insulation, and rounds to one decimal.</p>
+        <h2>AC tonnage chart by house size and climate</h2>
+        <p>Check your result here, or get a quick answer without the calculator. Every figure comes from the same formula as whole home mode, assuming 8 foot ceilings and average insulation, rounded to one decimal.</p>
       </div>
       <div class="prose-site mx-auto max-w-[860px]">
         <table>
@@ -305,7 +306,7 @@ const schema = [
             }
           </tbody>
         </table>
-        <p class="text-center">Anything above 5 tons is bigger than a typical home system. Large houses in hot areas usually get two smaller systems, often one per floor, instead of one giant unit.</p>
+        <p class="text-center">None of these figures accounts for your particular house, so use them as a starting point. Above 5 tons you pass the largest common single residential unit. How a load that size gets split, whether by floor, zone or system, depends on the layout and ductwork.</p>
       </div>
     </div>
   </section>
@@ -317,7 +318,7 @@ const schema = [
         <h2 class="mt-3 text-3xl sm:text-4xl">What one ton of cooling really means</h2>
         <div class="prose-site mt-5">
           <p>A ton of air conditioning has nothing to do with weight. It describes how much heat the system can pull out of your home: 12,000 BTU every hour.</p>
-          <p>The name goes back to the days of ice houses. Melting one ton of ice over 24 hours absorbs about 288,000 BTU, which works out to 12,000 BTU per hour. So a 3 ton AC removes 36,000 BTU per hour, and a 2.5 ton unit removes 30,000.</p>
+          <p>A 2 ton unit provides 24,000 BTU per hour and a 3 ton unit 36,000. The term comes from the heat it takes to melt a ton of ice in a day. Central systems are usually sold by the ton, while spec sheets list BTU per hour.</p>
           <p>If a spec sheet lists BTU and you think in tons, our <a href="/btu-to-tons-converter/">BTU to tons converter</a> switches between the two, along with watts and kilowatts.</p>
         </div>
       </div>
@@ -340,19 +341,19 @@ const schema = [
   <section class="band">
     <div class="wrap">
       <div class="section-head">
-        <span class="kicker">Beyond square feet</span>
+        <span class="kicker">Sizing factors</span>
         <h2>Why square footage is only a starting point</h2>
-        <p>Two houses with the same floor area can need very different air conditioners. These are the things that push the real number up or down:</p>
+        <p>Two houses with the same floor area can need very different air conditioners. Heat gain, not floor space, sets the real cooling load.</p>
       </div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {
           [
-            { icon: 'layers', t: 'Insulation and age', d: "An older home with thin attic insulation and leaky windows gains heat much faster than a new, tight one. If your home is drafty, use the next climate band up." },
-            { icon: 'sun', t: 'Windows and sun', d: 'Big west or south facing windows let in a lot of afternoon heat. Shade trees and low E glass cut it.' },
+            { icon: 'layers', t: 'Insulation and age', d: "Attic insulation is the big one. An older home with thin insulation and gaps around doors and windows lets summer heat in all day, so it can need noticeably more cooling than a newer, tighter house of the same size." },
+            { icon: 'sun', t: 'Windows and sun', d: 'Sunlight through glass is heat your AC has to remove. Large west facing windows catch the hottest afternoon sun, so those rooms can need far more cooling than rooms of the same size with small or shaded windows. Low E glass and shade trees help.' },
             { icon: 'maximize', t: 'Ceiling height', d: 'Our numbers assume 8 foot ceilings. Vaulted rooms and 10 foot ceilings hold more air, so lean toward the higher end.' },
-            { icon: 'wind', t: 'Ductwork', d: 'Ducts running through a hot attic lose cooling before it reaches the rooms. Leaky ducts can waste a big share of what the AC makes.' },
-            { icon: 'users', t: 'People and cooking', d: "A busy household and a kitchen in daily use add heat that an empty floor plan doesn't show." },
-            { icon: 'house', t: 'Layout and stories', d: 'Upstairs rooms run warmer, and open plans move air differently from closed rooms.' },
+            { icon: 'wind', t: 'Ductwork', d: 'Leaky or poorly insulated ducts lose cooled air before it reaches the rooms, especially in a hot attic. The AC can then struggle to keep up even when its rated capacity looks big enough on paper.' },
+            { icon: 'users', t: 'People and cooking', d: "Each person gives off heat, and so does a stove or oven in daily use. A household of six and a kitchen that cooks every night add load that a floor plan doesn't show." },
+            { icon: 'house', t: 'Layout and stories', d: 'Heat rises, so upstairs rooms in a two story home often run several degrees warmer. Open plans and closed rooms also move cooled air differently, which affects how even the temperature feels.' },
           ].map((f) => (
             <div class="card p-6">
               <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -374,22 +375,22 @@ const schema = [
   <section class="band band-tint">
     <div class="wrap">
       <div class="section-head">
-        <span class="kicker">Sizing mistakes</span>
+        <span class="kicker">Oversizing and undersizing</span>
         <h2>Too big or too small: what goes wrong</h2>
-        <p>Bigger feels safer, but an oversized AC causes its own problems.</p>
+        <p>Many homeowners pick the larger unit to be safe. That choice causes problems of its own.</p>
       </div>
       <div class="grid gap-4 lg:grid-cols-3">
         <div class="card min-w-0 p-7">
           <p class="flex items-center gap-2 font-display text-lg font-bold text-bad"><Icon name="circle-x" /> Oversized</p>
-          <p class="mt-3">An oversized unit cools the air fast and shuts off before it has time to pull moisture out. The thermostat says 72, yet the house feels cool and clammy. All that starting and stopping, called short cycling, also wears out the compressor sooner and wastes energy.</p>
+          <p class="mt-3">An oversized unit cools the air fast and shuts off before it has time to pull moisture out. The thermostat says 72, yet the house feels cool and clammy. That frequent on and off running, called short cycling, also adds wear to the compressor and wastes energy.</p>
         </div>
         <div class="card min-w-0 p-7">
           <p class="flex items-center gap-2 font-display text-lg font-bold text-bad"><Icon name="circle-x" /> Undersized</p>
-          <p class="mt-3">An undersized unit runs almost nonstop on hot afternoons and still can't hold the temperature you set. Your bills climb, and the system works harder than it was built to.</p>
+          <p class="mt-3">An undersized unit can run for hours on hot afternoons and still fail to reach the temperature you set. Rooms stay warm through heat waves, and the long run times add to your bills.</p>
         </div>
         <div class="rounded-[var(--radius-card)] bg-brand-600 p-7 text-white shadow-[var(--shadow-lift)]">
           <p class="flex items-center gap-2 font-display text-lg font-bold"><Icon name="circle-check" /> Right size</p>
-          <p class="mt-3 text-white/90">The right size runs in longer, steady cycles. That's what removes humidity, keeps rooms even and gives you the efficiency printed on the SEER2 label.</p>
+          <p class="mt-3 text-white/90">A correctly sized system runs longer, steadier cycles, which removes more humidity and keeps rooms even. Good installation, sealed ducts and regular maintenance still matter for comfort and bills.</p>
         </div>
       </div>
     </div>
@@ -402,12 +403,12 @@ const schema = [
         <h2 class="mt-3 text-3xl sm:text-4xl">Standard AC sizes and how to find yours</h2>
         <div class="prose-site mt-5">
           <p>Central air conditioners for homes usually come in half ton steps from 1.5 to 5 tons: 1.5, 2, 2.5, 3, 3.5, 4 and 5. That's why the calculator rounds your result to a size you can actually buy.</p>
-          <p>Want to know what you have now? Look at the model number on the outdoor unit's data plate. Most brands include a two digit number for the capacity in thousands of BTU, such as 24, 30, 36, 42, 48 or 60. Divide it by 12 to get tons. A 36 means 36,000 BTU, so a 3 ton system.</p>
+          <p>Want to know what you have now? Check the data plate on the outdoor unit. Many model numbers include two digits for nominal capacity in thousands of BTU, such as 24, 30, 36, 42, 48 or 60, so a 36 would point to 36,000 BTU, or 3 tons. Conventions vary by manufacturer, though, so confirm with the plate's listed capacity or the product spec sheet.</p>
           <p>Just don't assume your old size was right. Plenty of homes got oversized systems years ago, and new windows or extra insulation may have cut what you need since then.</p>
         </div>
       </div>
-      <div class="window p-7" role="img" aria-label="Example data plate where the number 36 in the model number means 36,000 BTU, a 3 ton unit">
-        <p class="text-xs font-bold uppercase tracking-[0.12em] text-muted">Example data plate</p>
+      <div class="window p-7" role="img" aria-label="Illustrative model number where the number 36 in the model number means 36,000 BTU, a 3 ton unit">
+        <p class="text-xs font-bold uppercase tracking-[0.12em] text-muted">Illustration only, not a real model</p>
         <p class="mt-4 font-mono text-2xl font-semibold tracking-wider text-ink sm:text-3xl">XC<span class="rounded bg-heat-50 px-1 text-heat-600">36</span>-A1B2</p>
         <div class="mt-6 grid grid-cols-3 gap-3 text-center">
           <div class="rounded-[var(--radius-field)] bg-page p-3"><p class="text-xs text-muted">Code</p><p class="text-lg font-bold text-ink">36</p></div>
@@ -423,12 +424,13 @@ const schema = [
       <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_440px]">
         <div class="min-w-0">
           <span class="kicker">One room</span>
-          <h2 id="one-room" class="mt-3 text-3xl sm:text-4xl">Sizing one room instead of the whole house</h2>
-          <p class="mt-4 text-lg">Cooling a single bedroom, office or garage is a different job. Window units, portable units and ductless mini splits are sold in BTU rather than tons, and they're sized from the room's own floor area.</p>
+          <h2 id="one-room" class="mt-3 text-3xl sm:text-4xl">How to size an air conditioner for one room</h2>
+          <p class="mt-4 text-lg">Cooling a single bedroom, office or garage is a different job. A central system is sized for the whole home's cooling load, while window, portable and ductless units are chosen by their BTU per hour rating for the room they'll serve.</p>
           <p class="mt-4">Switch the calculator to single room mode for a quick answer, or use our <a class="font-semibold text-brand-600 underline underline-offset-4" href="/ac-size-calculator/">room AC size tool</a> for a full breakdown with a sizing table. Both follow the room sizing chart published by <a class="font-semibold text-brand-600 underline underline-offset-4" href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR</a>, which assumes 8 foot ceilings.</p>
         </div>
         <div class="card min-w-0 p-6">
           <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="ruler" size={18} class="text-brand-600" /> Room size to BTU at a glance</p>
+          <p class="mt-1 text-xs text-muted">Source: ENERGY STAR room air conditioner sizing chart</p>
           <table class="mt-4 w-full text-sm">
             <thead>
               <tr class="text-left text-muted"><th scope="col" class="pb-2 font-medium">Room area</th><th scope="col" class="pb-2 text-right font-medium">Cooling needed</th></tr>
@@ -450,7 +452,33 @@ const schema = [
     </div>
   </section>
 
-  <section class="band" aria-labelledby="more-tools">
+  <section class="band" aria-labelledby="before-buying">
+    <div class="wrap grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start">
+      <div>
+        <span class="kicker">Before you buy</span>
+        <h2 id="before-buying" class="mt-3 text-3xl sm:text-4xl">What to check before buying a new AC</h2>
+        <p class="mt-4 text-lg">Your tonnage estimate gets you into the right range. These are the points worth raising with every contractor who quotes.</p>
+      </div>
+      <ul class="space-y-3">
+        {
+          [
+            { t: 'Capacity against the load', d: "Compare the unit's rated BTU per hour with the home's calculated cooling load, not just its tonnage on the quote." },
+            { t: 'A Manual J calculation', d: 'Ask for one in writing. A quote based only on square footage or the old unit is a guess.' },
+            { t: 'SEER2 rating', d: 'Higher SEER2 means better cooling efficiency under standard test conditions. Compare it across quotes for the same size.' },
+            { t: 'Duct condition', d: 'Leaky or uninsulated ducts waste cooling no matter which unit you choose. Ask if they will be tested or sealed.' },
+            { t: 'Matched equipment', d: 'The outdoor unit and indoor coil should be a matched pair rated to work together, or the system may not reach its listed capacity.' },
+          ].map((i) => (
+            <li class="card flex gap-4 p-5">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600"><Icon name="check" size={16} /></span>
+              <p><strong class="text-ink">{i.t}.</strong> {i.d}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="band band-tint" aria-labelledby="more-tools">
     <div class="wrap">
       <h2 id="more-tools" class="text-2xl">More HVAC calculators</h2>
       <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -550,7 +578,7 @@ const schema = [
         out('size').textContent = r.standardTons ? `${r.standardTons} ton central AC` : 'Two systems or zones';
         out('method').textContent = `${n0(r.areaSqft)} sq ft × ${r.rate} BTU per sq ft ÷ 12,000`;
         if (r.aboveLargest) {
-          out('note').textContent = 'This is more than one typical home system delivers. Homes this size usually get two systems, often one per floor.';
+          out('note').textContent = 'This is above the largest common single home unit. Loads this size are often split into two systems or zones, depending on layout and ductwork.';
           out('note').classList.remove('hidden');
         } else if (r.belowSmallest) {
           out('note').textContent = 'This is below the smallest common central AC (1.5 tons). A ductless mini split may fit better.';
