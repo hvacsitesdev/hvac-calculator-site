@@ -1,55 +1,97 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { categoriesWithTools } from '../data/calculators';
+import { categoriesWithTools, liveInCategory, toolHref } from '../data/calculators';
 
 const path = Astro.url.pathname;
-const links = [
-  { href: '/calculators/', label: 'All calculators' },
-  ...categoriesWithTools.map((c) => ({ href: `/calculators/${c.slug}/`, label: c.name })),
-];
 ---
 
-<header class="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
-  <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6">
+<div class="bg-navy text-sm text-white/85">
+  <div class="wrap flex items-center justify-between gap-4 py-2.5">
+    <span>Free HVAC calculators. No sign up<span class="hidden sm:inline">, and every formula is on the page</span>.</span>
+    <a href="/calculators/" class="hidden font-semibold text-white underline underline-offset-4 sm:inline">Browse all calculators</a>
+  </div>
+</div>
+
+<header class="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+  <div class="wrap flex h-[68px] items-center justify-between gap-6">
     <Logo />
-    <nav aria-label="Main" class="hidden md:block">
-      <ul class="flex items-center gap-1 text-sm font-medium">
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1 text-[15px] font-semibold text-ink">
+        <li class="group relative">
+          <a href="/calculators/" class="flex items-center gap-1 rounded-lg px-3 py-2 hover:bg-page" aria-haspopup="true">
+            Calculators <Icon name="chevron-down" size={16} class="transition group-hover:rotate-180 group-focus-within:rotate-180" />
+          </a>
+          <div class="invisible absolute left-0 top-full w-[640px] pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+            <div class="card grid grid-cols-2 gap-6 p-6 shadow-[var(--shadow-lift)]">
+              {
+                categoriesWithTools.map((c) => (
+                  <div>
+                    <p class="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-muted">{c.name}</p>
+                    <ul class="space-y-1">
+                      {liveInCategory(c.slug).map((t) => (
+                        <li>
+                          <a href={toolHref(t)} class="flex items-start gap-3 rounded-lg p-2 hover:bg-page">
+                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                              <Icon name={c.icon} size={16} />
+                            </span>
+                            <span>
+                              <span class="block text-sm font-semibold text-ink">{t.name}</span>
+                              <span class="block text-xs font-normal text-muted">{t.short}</span>
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              }
+              <div class="col-span-2 flex items-center justify-between border-t border-line pt-4 text-sm">
+                <span class="font-normal text-muted">Every calculator is free and shows its math.</span>
+                <a href="/calculators/" class="font-semibold text-brand-600">See all calculators</a>
+              </div>
+            </div>
+          </div>
+        </li>
         {
-          links.map((l) => (
+          categoriesWithTools.map((c) => (
             <li>
               <a
-                href={l.href}
-                class:list={[
-                  'rounded-lg px-3 py-2 transition hover:bg-page hover:text-ink',
-                  path.startsWith(l.href) ? 'text-ink' : 'text-body',
-                ]}
-                aria-current={path === l.href ? 'page' : undefined}
+                href={`/calculators/${c.slug}/`}
+                class:list={['rounded-lg px-3 py-2 hover:bg-page', path.startsWith(`/calculators/${c.slug}/`) && 'text-brand-600']}
               >
-                {l.label}
+                {c.name}
               </a>
             </li>
           ))
         }
       </ul>
     </nav>
-    <details class="relative md:hidden">
-      <summary class="flex cursor-pointer list-none items-center rounded-lg border border-line p-2 text-ink [&::-webkit-details-marker]:hidden" aria-label="Open menu">
-        <Icon name="menu" />
-      </summary>
-      <nav aria-label="Mobile" class="card absolute right-0 mt-2 w-60 p-2">
-        <ul class="text-sm font-medium">
+
+    <div class="flex items-center gap-2">
+      <a href="/calculators/" class="btn-outline hidden !py-2 text-sm sm:inline-flex">All calculators</a>
+      <a href="/#calculator" class="btn !py-2 text-sm">Size my AC</a>
+      <details class="relative lg:hidden">
+        <summary class="flex cursor-pointer list-none items-center rounded-lg border border-line p-2 text-ink [&::-webkit-details-marker]:hidden" aria-label="Open menu">
+          <Icon name="menu" />
+        </summary>
+        <nav aria-label="Mobile" class="card absolute right-0 mt-2 w-72 p-3">
           {
-            links.map((l) => (
-              <li>
-                <a href={l.href} class="block rounded-lg px-3 py-2.5 text-ink hover:bg-page">
-                  {l.label}
-                </a>
-              </li>
+            categoriesWithTools.map((c) => (
+              <div class="mb-3">
+                <p class="px-2 pb-1 text-xs font-bold uppercase tracking-[0.12em] text-muted">{c.name}</p>
+                {liveInCategory(c.slug).map((t) => (
+                  <a href={toolHref(t)} class="block rounded-lg px-2 py-2 text-sm font-semibold text-ink hover:bg-page">
+                    {t.name}
+                  </a>
+                ))}
+              </div>
             ))
           }
-        </ul>
-      </nav>
-    </details>
+          <a href="/calculators/" class="btn w-full text-sm">All calculators</a>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
