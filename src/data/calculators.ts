@@ -27,6 +27,15 @@ export const categories: Category[] = [
 
 export const calculators: Calculator[] = [
   {
+    slug: '',
+    name: 'AC Tonnage Calculator',
+    short: 'Tons and BTU for a whole home or a single room.',
+    category: 'cooling',
+    live: true,
+    popular: true,
+    keywords: ['ac tonnage', 'tons', 'central air', 'whole house', 'square feet', 'btu', 'ac size'],
+  },
+  {
     slug: 'ac-size-calculator',
     name: 'AC Size Calculator',
     short: 'BTU and tons for one room, using the ENERGY STAR sizing chart.',
@@ -45,6 +54,10 @@ export const calculators: Calculator[] = [
     keywords: ['btu to tons', 'tons to btu', 'btu to watts', 'kw', 'convert'],
   },
 ];
+
+export function toolHref(c: Pick<Calculator, 'slug'>): string {
+  return c.slug ? `/${c.slug}/` : '/';
+}
 
 export const liveCalculators = calculators.filter((c) => c.live);
 

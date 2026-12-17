@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { categoryBySlug, type Calculator } from '../data/calculators';
+import { categoryBySlug, toolHref, type Calculator } from '../data/calculators';
 
 interface Props {
   tool: Calculator;
@@ -12,7 +12,7 @@ const cat = categoryBySlug(tool.category);
 const Heading = headingLevel;
 ---
 
-<a href={`/${tool.slug}/`} class="card-link group">
+<a href={toolHref(tool)} class="card-link group">
   <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
     <Icon name={cat.icon} />
   </div>

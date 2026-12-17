@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { categoriesWithTools, liveInCategory } from '../data/calculators';
+import { categoriesWithTools, liveInCategory, toolHref } from '../data/calculators';
 import { site } from '../data/site';
 
 const year = new Date().getFullYear();
@@ -19,7 +19,7 @@ const year = new Date().getFullYear();
           <ul class="space-y-2 text-sm">
             {liveInCategory(c.slug).map((t) => (
               <li>
-                <a href={`/${t.slug}/`} class="hover:text-ink">
+                <a href={toolHref(t)} class="hover:text-ink">
                   {t.name}
                 </a>
               </li>
