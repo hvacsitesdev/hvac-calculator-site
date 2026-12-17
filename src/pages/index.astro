@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolCard from '../components/ToolCard.astro';
+import Icon from '../components/Icon.astro';
+import { categoriesWithTools, liveCalculators, liveInCategory } from '../data/calculators';
+import { site } from '../data/site';
+
+const popular = liveCalculators.filter((c) => c.popular).slice(0, 6);
+const searchIndex = JSON.stringify(
+  liveCalculators.map((c) => ({ n: c.name, s: c.slug, k: c.keywords.join(' ') })),
+);
+const schema = [
+  { '@type': 'WebSite', name: site.name, url: site.url },
+  { '@type': 'Organization', name: site.name, url: site.url },
+];
+---
+
+<BaseLayout
+  title="Free HVAC Calculators: AC Size, BTU and Running Costs"
+  description="Size an air conditioner, furnace or heat pump and see what it costs to run. Free HVAC calculators for US homes with the math shown on every page."
+  schema={schema}
+>
+  <section class="border-b border-line bg-surface">
+    <div class="mx-auto max-w-[1200px] px-4 py-16 text-center sm:px-6 sm:py-20">
+      <p class="mx-auto inline-flex items-center gap-2 rounded-full border border-line bg-page px-3 py-1 text-sm font-medium text-body">
+        <Icon name="check" size={16} class="text-ok" /> Free, no sign up, methods published
+      </p>
+      <h1 class="mx-auto mt-5 max-w-3xl text-4xl font-semibold sm:text-5xl">HVAC calculators that show their math</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-lg">
+        Work out what size AC a room needs, convert BTU to tons and plan your system with numbers you can check. Built for US homeowners, with feet first and meters when you need them.
+      </p>
+
+      <div class="relative mx-auto mt-8 max-w-xl text-left">
+        <label for="tool-search" class="sr-only">Search calculators</label>
+        <Icon name="search" class="pointer-events-none absolute left-4 top-3.5 text-muted" />
+        <input
+          id="tool-search"
+          type="search"
+          autocomplete="off"
+          placeholder="Search calculators, for example AC size"
+          class="field h-12 pl-12 text-base"
+          aria-controls="search-results"
+          aria-expanded="false"
+        />
+        <ul id="search-results" class="card absolute inset-x-0 top-14 z-20 hidden max-h-80 overflow-auto p-2" role="listbox"></ul>
+      </div>
+
+      <div class="mt-5 flex flex-wrap justify-center gap-2 text-sm">
+        {
+          popular.map((c) => (
+            <a href={`/${c.slug}/`} class="rounded-full border border-line bg-surface px-3 py-1.5 font-medium text-ink hover:border-brand-600">
+              {c.name}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+    <section class="mt-16" aria-labelledby="popular">
+      <div class="flex items-end justify-between gap-4">
+        <h2 id="popular" class="text-2xl font-semibold">Popular calculators</h2>
+        <a href="/calculators/" class="text-sm font-semibold text-brand-600 hover:text-brand-700">See all</a>
+      </div>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {popular.map((tool) => <ToolCard tool={tool} />)}
+      </div>
+    </section>
+
+    <section class="mt-16" aria-labelledby="categories">
+      <h2 id="categories" class="text-2xl font-semibold">Browse by category</h2>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          categoriesWithTools.map((c) => {
+            const count = liveInCategory(c.slug).length;
+            return (
+              <a href={`/calculators/${c.slug}/`} class="card-link flex items-start gap-4">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                  <Icon name={c.icon} />
+                </span>
+                <span>
+                  <span class="block font-semibold text-ink">{c.name}</span>
+                  <span class="block text-sm">{c.summary}</span>
+                  <span class="mt-2 block text-xs font-medium text-muted">
+                    {count} {count === 1 ? 'calculator' : 'calculators'}
+                  </span>
+                </span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <section class="mt-16 grid gap-6 lg:grid-cols-3" aria-labelledby="why">
+      <h2 id="why" class="sr-only">How our calculators work</h2>
+      <div class="card p-6">
+        <Icon name="book-open" class="text-brand-600" />
+        <h3 class="mt-3 font-semibold">Every formula is on the page</h3>
+        <p class="mt-1 text-sm">Each calculator explains its math and names its source, such as the ENERGY STAR room AC chart.</p>
+      </div>
+      <div class="card p-6">
+        <Icon name="ruler" class="text-brand-600" />
+        <h3 class="mt-3 font-semibold">Feet or meters</h3>
+        <p class="mt-1 text-sm">Measure the way you like. Results come in BTU per hour and tons, with watts where they help.</p>
+      </div>
+      <div class="card p-6">
+        <Icon name="info" class="text-brand-600" />
+        <h3 class="mt-3 font-semibold">Honest about limits</h3>
+        <p class="mt-1 text-sm">Room tools give a buying size. Whole house systems still need a contractor's Manual J load calculation.</p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script define:vars={{ searchIndex }}>
+  const tools = JSON.parse(searchIndex);
+  const input = document.getElementById('tool-search');
+  const list = document.getElementById('search-results');
+
+  function render(q) {
+    const term = q.trim().toLowerCase();
+    list.innerHTML = '';
+    if (!term) {
+      list.classList.add('hidden');
+      input.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    const hits = tools.filter((t) => (t.n + ' ' + t.k).toLowerCase().includes(term));
+    if (hits.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'px-3 py-2.5 text-sm text-muted';
+      li.textContent = 'No calculator matches that yet.';
+      list.appendChild(li);
+    }
+    for (const t of hits) {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      const a = document.createElement('a');
+      a.href = '/' + t.s + '/';
+      a.className = 'block rounded-lg px-3 py-2.5 font-medium text-ink hover:bg-page';
+      a.textContent = t.n;
+      li.appendChild(a);
+      list.appendChild(li);
+    }
+    list.classList.remove('hidden');
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  input.addEventListener('input', () => render(input.value));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const first = list.querySelector('a');
+      if (first) window.location.href = first.href;
+    }
+    if (e.key === 'Escape') render('');
+  });
+</script>

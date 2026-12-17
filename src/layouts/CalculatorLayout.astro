@@ -1,0 +1,128 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { calculators, categoryBySlug, related } from '../data/calculators';
+import { site } from '../data/site';
+
+interface Faq {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  h1: string;
+  updated: string;
+  toc: { id: string; label: string }[];
+  faqs?: Faq[];
+}
+
+const { slug, title, description, h1, updated, toc, faqs = [] } = Astro.props;
+const tool = calculators.find((c) => c.slug === slug);
+if (!tool) throw new Error(`Calculator ${slug} is not in the registry`);
+const cat = categoryBySlug(tool.category);
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Calculators', href: '/calculators/' },
+  { name: cat.name, href: `/calculators/${cat.slug}/` },
+  { name: tool.name, href: `/${slug}/` },
+];
+
+const schema = [
+  {
+    '@type': 'WebApplication',
+    name: tool.name,
+    url: new URL(`/${slug}/`, site.url).href,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description,
+  },
+];
+
+const updatedLabel = new Date(updated + 'T12:00:00Z').toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+});
+const more = related(slug);
+---
+
+<BaseLayout title={title} description={description} crumbs={crumbs} schema={schema}>
+  <div class="mx-auto max-w-[1200px] px-4 pt-8 sm:px-6">
+    <Breadcrumbs items={crumbs} />
+    <div class="mt-5 max-w-[760px]">
+      <h1 class="text-3xl font-semibold sm:text-4xl">{h1}</h1>
+      <div class="mt-4 text-lg">
+        <slot name="intro" />
+      </div>
+      <p class="mt-3 text-sm text-muted">Updated <time datetime={updated}>{updatedLabel}</time></p>
+    </div>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div class="min-w-0">
+        <slot name="tool" />
+        <article class="prose-site mt-14">
+          <slot />
+          {
+            faqs.length > 0 && (
+              <section aria-labelledby="faqs">
+                <h2 id="faqs">Frequently asked questions</h2>
+                <div class="space-y-3">
+                  {faqs.map((f) => (
+                    <details class="card group px-5 py-4">
+                      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                        {f.q}
+                        <Icon name="chevron-right" size={18} class="shrink-0 transition group-open:rotate-90" />
+                      </summary>
+                      <p class="mt-3 mb-0">{f.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+        </article>
+      </div>
+
+      <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+        <nav aria-label="On this page" class="card hidden p-5 lg:block">
+          <h2 class="mb-3 text-sm font-semibold">On this page</h2>
+          <ul class="space-y-2 text-sm">
+            {
+              toc.map((t) => (
+                <li>
+                  <a href={`#${t.id}`} class="hover:text-ink">
+                    {t.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        {
+          more.length > 0 && (
+            <nav aria-label="Related calculators" class="card p-5">
+              <h2 class="mb-3 text-sm font-semibold">Related calculators</h2>
+              <ul class="space-y-2.5 text-sm">
+                {more.map((m) => (
+                  <li>
+                    <a href={`/${m.slug}/`} class="flex items-center justify-between gap-2 font-medium text-ink hover:text-brand-600">
+                      {m.name}
+                      <Icon name="arrow-right" size={16} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

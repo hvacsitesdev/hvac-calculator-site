@@ -1,0 +1,128 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+
+const rows = [6000, 9000, 12000, 18000, 24000, 30000, 36000, 42000, 48000, 60000];
+const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+const faqs = [
+  {
+    q: 'How many BTU is 1 ton of AC?',
+    a: 'One ton of air conditioning equals 12,000 BTU per hour. The name comes from the heat needed to melt one ton of ice over 24 hours.',
+  },
+  {
+    q: 'How many tons is a 24,000 BTU air conditioner?',
+    a: 'Divide by 12,000. A 24,000 BTU per hour unit is a 2 ton air conditioner.',
+  },
+  {
+    q: 'How many watts is 12,000 BTU?',
+    a: '12,000 BTU per hour equals about 3,517 watts of cooling, or 3.52 kW. That is cooling output, not the electricity the unit uses, which is much lower.',
+  },
+  {
+    q: 'Is BTU the same as BTU per hour?',
+    a: 'Not quite. A BTU is an amount of heat, and BTU per hour is a rate. AC labels often write BTU when they mean BTU per hour, so a 10,000 BTU unit removes 10,000 BTU of heat every hour.',
+  },
+];
+---
+
+<CalculatorLayout
+  slug="btu-to-tons-converter"
+  title="BTU to Tons Converter: BTU, Tons, Watts and kW"
+  description="Convert BTU per hour to tons of cooling, watts and kilowatts in one step. Includes a BTU to tons chart for common AC and heat pump sizes."
+  h1="BTU to Tons Converter"
+  updated="2026-12-17"
+  toc={[
+    { id: 'formula', label: 'BTU to tons formula' },
+    { id: 'chart', label: 'Conversion chart' },
+    { id: 'output-vs-power', label: 'Output vs power use' },
+    { id: 'faqs', label: 'FAQs' },
+  ]}
+  faqs={faqs}
+>
+  <p slot="intro">
+    Type a number into any box and this BTU to tons converter fills in the rest: BTU per hour, tons of cooling, watts and kilowatts. It is handy when one spec sheet lists tons and another lists BTU.
+  </p>
+
+  <section slot="tool" class="card p-5 sm:p-7" aria-label="BTU to tons converter">
+    <h2 class="text-lg font-semibold">Convert cooling or heating capacity</h2>
+    <form id="conv" class="mt-5 grid gap-4 sm:grid-cols-2" novalidate>
+      <div>
+        <label for="c-btu" class="label">BTU per hour</label>
+        <input id="c-btu" data-unit="btu" type="number" inputmode="decimal" min="0" step="any" value="12000" class="field" />
+      </div>
+      <div>
+        <label for="c-tons" class="label">Tons</label>
+        <input id="c-tons" data-unit="tons" type="number" inputmode="decimal" min="0" step="any" class="field" />
+      </div>
+      <div>
+        <label for="c-watts" class="label">Watts</label>
+        <input id="c-watts" data-unit="watts" type="number" inputmode="decimal" min="0" step="any" class="field" />
+      </div>
+      <div>
+        <label for="c-kw" class="label">Kilowatts (kW)</label>
+        <input id="c-kw" data-unit="kw" type="number" inputmode="decimal" min="0" step="any" class="field" />
+      </div>
+    </form>
+    <p id="conv-msg" class="mt-4 text-sm text-muted" aria-live="polite">1 ton = 12,000 BTU/h. 1 watt = 3.412142 BTU/h.</p>
+  </section>
+
+  <h2 id="formula">BTU to tons formula</h2>
+  <p>Divide BTU per hour by 12,000 to get tons. To go the other way, multiply tons by 12,000.</p>
+  <ul>
+    <li>Tons = BTU/h ÷ 12,000</li>
+    <li>Watts = BTU/h ÷ 3.412142</li>
+    <li>kW = watts ÷ 1,000</li>
+  </ul>
+  <p>The watt factor comes from the <a href="https://www.nist.gov/node/777661" rel="noopener">NIST conversion factor tables</a>, which list 1 BTU (IT) per hour as 0.2930711 watts.</p>
+
+  <h2 id="chart">BTU to tons chart for common sizes</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">BTU/h</th><th scope="col">Tons</th><th scope="col">kW</th></tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((b) => (
+          <tr>
+            <td>{fmt(b)}</td>
+            <td>{fmt(b / 12000, 1)}</td>
+            <td>{fmt(b / 3.412142 / 1000, 2)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <h2 id="output-vs-power">Cooling output is not power use</h2>
+  <p>A 3 ton air conditioner moves about 10.55 kW of heat, but it does not pull 10.55 kW from the wall. The electricity it uses depends on its efficiency rating, SEER2 for central systems and CEER for window units. A more efficient unit moves the same heat with less power.</p>
+</CalculatorLayout>
+
+<script>
+  import { convertAll, type EnergyUnit } from '../../lib/calc/units';
+
+  const form = document.getElementById('conv') as HTMLFormElement;
+  const msg = document.getElementById('conv-msg') as HTMLElement;
+  const inputs = Array.from(form.querySelectorAll<HTMLInputElement>('input[data-unit]'));
+  const decimals: Record<EnergyUnit, number> = { btu: 0, tons: 3, watts: 0, kw: 3 };
+
+  function update(source: HTMLInputElement) {
+    const unit = source.dataset.unit as EnergyUnit;
+    const raw = source.value.trim();
+    const v = Number(raw);
+    if (raw === '' || !Number.isFinite(v) || v < 0) {
+      source.setAttribute('aria-invalid', raw === '' ? 'false' : 'true');
+      msg.textContent = raw === '' ? 'Type a value in any box.' : 'Enter a number of zero or more.';
+      return;
+    }
+    source.setAttribute('aria-invalid', 'false');
+    const all = convertAll(v, unit);
+    for (const input of inputs) {
+      if (input === source) continue;
+      const u = input.dataset.unit as EnergyUnit;
+      input.value = String(Number(all[u].toFixed(decimals[u])));
+    }
+    msg.textContent = '1 ton = 12,000 BTU/h. 1 watt = 3.412142 BTU/h.';
+  }
+
+  inputs.forEach((i) => i.addEventListener('input', () => update(i)));
+  update(inputs[0]);
+</script>

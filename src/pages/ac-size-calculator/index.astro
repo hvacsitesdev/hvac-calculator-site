@@ -1,0 +1,345 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import { ENERGY_STAR_CHART } from '../../lib/calc/acSize';
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+
+const faqs = [
+  {
+    q: 'What size AC do I need for a 12x12 room?',
+    a: 'A 12 by 12 room is 144 square feet, which sits in the 100 to 150 sq ft row of the ENERGY STAR chart. That means 5,000 BTU per hour for an average room with up to two people. Add 10 percent if it gets strong afternoon sun.',
+  },
+  {
+    q: 'How many square feet will a 10,000 BTU air conditioner cool?',
+    a: 'ENERGY STAR matches 10,000 BTU per hour to rooms from 400 up to 450 square feet with 8 foot ceilings. A sunny room or a busy room needs a little more, so check the calculator with your own details.',
+  },
+  {
+    q: 'Is it bad to buy an AC that is too big?',
+    a: 'Yes. An oversized unit cools the air quickly and shuts off before it pulls out enough moisture, so the room feels cool but damp and clammy. It also wastes energy. Match the size to the room rather than rounding up a lot.',
+  },
+  {
+    q: 'How many BTU do I need for a 500 square foot room?',
+    a: 'A 500 sq ft room falls in the 450 to 550 sq ft row, which calls for 12,000 BTU per hour, or one ton of cooling. Kitchens need 4,000 BTU more because cooking adds heat.',
+  },
+  {
+    q: 'Does ceiling height change the AC size?',
+    a: 'The ENERGY STAR chart assumes an 8 foot ceiling. Rooms with higher ceilings hold more air, so treat the result as a minimum and lean toward the next size up if your ceiling is 10 feet or more.',
+  },
+];
+---
+
+<CalculatorLayout
+  slug="ac-size-calculator"
+  title="AC Size Calculator: BTU and Tons for Any Room"
+  description="Find the right air conditioner size for your room in BTU and tons. Enter the room size, sun and people to get an ENERGY STAR based answer."
+  h1="AC Size Calculator"
+  updated="2026-12-17"
+  toc={[
+    { id: 'how-to-use', label: 'How to use it' },
+    { id: 'sizing-chart', label: 'AC sizing chart' },
+    { id: 'how-it-works', label: 'How the math works' },
+    { id: 'example', label: 'Worked example' },
+    { id: 'mistakes', label: 'Common sizing mistakes' },
+    { id: 'faqs', label: 'FAQs' },
+  ]}
+  faqs={faqs}
+>
+  <p slot="intro">
+    Use this AC size calculator to find how many BTU per hour, and how many tons, one room needs. Enter the room size, how sunny it is and how many people use it. You get a size you can shop for, based on the ENERGY STAR room air conditioner chart.
+  </p>
+
+  <section slot="tool" class="grid gap-6" aria-label="AC size calculator">
+    <form id="ac-form" class="card p-5 sm:p-7" novalidate>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-semibold">Room details</h2>
+        <div role="radiogroup" aria-label="Units" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+          <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+            <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
+          </label>
+          <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+            <input type="radio" name="units" value="m" class="sr-only" /> Meters
+          </label>
+        </div>
+      </div>
+
+      <fieldset class="mt-6">
+        <legend class="label">How do you want to enter the room?</legend>
+        <div class="grid gap-2 sm:grid-cols-2">
+          <label class="flex cursor-pointer items-center gap-2 rounded-[var(--radius-field)] border border-line px-3 py-2.5 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+            <input type="radio" name="mode" value="dims" checked class="accent-brand-600" /> Length and width
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 rounded-[var(--radius-field)] border border-line px-3 py-2.5 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+            <input type="radio" name="mode" value="area" class="accent-brand-600" /> I know the floor area
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-3" data-group="dims">
+        <div>
+          <label for="length" class="label">Length</label>
+          <div class="relative">
+            <input id="length" name="length" type="number" inputmode="decimal" min="0" step="any" value="14" class="field pr-10" aria-describedby="length-err" />
+            <span class="unit-len pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+          </div>
+          <p id="length-err" class="mt-1 text-xs text-bad" hidden></p>
+        </div>
+        <div>
+          <label for="width" class="label">Width</label>
+          <div class="relative">
+            <input id="width" name="width" type="number" inputmode="decimal" min="0" step="any" value="16" class="field pr-10" aria-describedby="width-err" />
+            <span class="unit-len pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+          </div>
+          <p id="width-err" class="mt-1 text-xs text-bad" hidden></p>
+        </div>
+        <div>
+          <label for="ceiling" class="label">Ceiling height</label>
+          <div class="relative">
+            <input id="ceiling" name="ceiling" type="number" inputmode="decimal" min="0" step="any" value="8" class="field pr-10" aria-describedby="ceiling-err" />
+            <span class="unit-len pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+          </div>
+          <p id="ceiling-err" class="mt-1 text-xs text-bad" hidden></p>
+        </div>
+      </div>
+
+      <div class="mt-5 hidden" data-group="area">
+        <label for="area" class="label">Floor area</label>
+        <div class="relative sm:max-w-[220px]">
+          <input id="area" name="area" type="number" inputmode="decimal" min="0" step="any" value="224" class="field pr-14" aria-describedby="area-err" />
+          <span class="unit-area pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">sq ft</span>
+        </div>
+        <p id="area-err" class="mt-1 text-xs text-bad" hidden></p>
+      </div>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="sun" class="label">Sun exposure</label>
+          <select id="sun" name="sun" class="field">
+            <option value="shaded">Heavily shaded</option>
+            <option value="average" selected>Average</option>
+            <option value="sunny">Very sunny</option>
+          </select>
+          <p class="hint">Very sunny means strong direct sun for much of the day.</p>
+        </div>
+        <div>
+          <label for="occupants" class="label">People who regularly use the room</label>
+          <input id="occupants" name="occupants" type="number" inputmode="numeric" min="0" step="1" value="2" class="field" aria-describedby="occupants-err" />
+          <p id="occupants-err" class="mt-1 text-xs text-bad" hidden></p>
+        </div>
+      </div>
+
+      <label class="mt-5 flex cursor-pointer items-start gap-3 text-sm">
+        <input type="checkbox" name="kitchen" id="kitchen" class="mt-1 h-4 w-4 accent-brand-600" />
+        <span><span class="font-medium text-ink">This room is a kitchen</span><span class="block text-muted">Cooking adds heat, so kitchens need more cooling.</span></span>
+      </label>
+
+      <button type="submit" class="btn mt-6 w-full sm:w-auto">Calculate AC size</button>
+    </form>
+
+    <section id="ac-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7" aria-live="polite">
+      <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Recommended cooling capacity</p>
+      <p class="mt-2 font-display text-4xl font-semibold text-ink sm:text-5xl"><span data-out="btu">6,000</span> <span class="text-2xl font-medium text-body">BTU/h</span></p>
+      <p class="mt-1 text-lg text-ink"><span data-out="tons">0.50</span> tons of cooling</p>
+      <p class="mt-4" data-out="advice"></p>
+      <dl class="mt-5 grid gap-x-6 gap-y-2 border-t border-heat-600/20 pt-5 text-sm sm:grid-cols-2">
+        <div class="flex justify-between gap-4"><dt>Floor area</dt><dd class="font-medium text-ink" data-out="area">224 sq ft</dd></div>
+        <div class="flex justify-between gap-4"><dt>Chart capacity</dt><dd class="font-medium text-ink" data-out="base">6,000 BTU/h</dd></div>
+        <div class="flex justify-between gap-4"><dt>Sun adjustment</dt><dd class="font-medium text-ink" data-out="sun">0 BTU/h</dd></div>
+        <div class="flex justify-between gap-4"><dt>Extra people</dt><dd class="font-medium text-ink" data-out="people">0 BTU/h</dd></div>
+        <div class="flex justify-between gap-4"><dt>Kitchen</dt><dd class="font-medium text-ink" data-out="kitchen">0 BTU/h</dd></div>
+      </dl>
+      <p class="mt-4 hidden rounded-[var(--radius-field)] bg-surface p-3 text-sm" data-out="note"></p>
+      <p class="mt-4 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
+    </section>
+  </section>
+
+  <h2 id="how-to-use">How to use the calculator</h2>
+  <p>Measure the floor of the room you want to cool. A tape measure works, and a laser measure is faster. Pick feet or meters, then type the length and width, or switch to floor area if you already know it.</p>
+  <p>Next, choose how sunny the room is and how many people normally spend time there. Tick the kitchen box if the unit will cool a kitchen. Your answer updates as you type, and the breakdown shows where every BTU comes from.</p>
+
+  <h2 id="sizing-chart">AC sizing chart by room size</h2>
+  <p>ENERGY STAR publishes this chart for room air conditioners. It assumes an 8 foot ceiling, two people and average sun.</p>
+  <table>
+    <thead>
+      <tr><th scope="col">Area to cool</th><th scope="col">Capacity needed</th><th scope="col">Tons</th></tr>
+    </thead>
+    <tbody>
+      {
+        ENERGY_STAR_CHART.map((r) => (
+          <tr>
+            <td>{fmt(r.min)} to {fmt(r.max)} sq ft</td>
+            <td>{fmt(r.btu)} BTU/h</td>
+            <td>{(r.btu / 12000).toFixed(2)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p>Source: <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR room air conditioners</a>.</p>
+
+  <h2 id="how-it-works">How the AC size math works</h2>
+  <p>Our calculator starts with the chart row that matches your floor area, then applies the four ENERGY STAR adjustments:</p>
+  <ul>
+    <li>Heavily shaded room: take 10 percent off the chart capacity.</li>
+    <li>Very sunny room: add 10 percent to the chart capacity.</li>
+    <li>More than two regular occupants: add 600 BTU per hour for each extra person.</li>
+    <li>Kitchen: add 4,000 BTU per hour.</li>
+  </ul>
+  <p>As a formula, the result is chart capacity × sun factor + 600 × (people above two) + kitchen allowance. We apply the sun change to the chart value only, so heat from people and cooking is counted once. Tons come from dividing BTU per hour by 12,000, since one ton of cooling equals 12,000 BTU per hour.</p>
+
+  <h2 id="example">Worked example: a sunny 14 x 16 living room</h2>
+  <p>A 14 by 16 foot living room has 224 square feet of floor. That lands in the 150 to 250 sq ft row, so the chart gives 6,000 BTU per hour. Strong afternoon sun adds 10 percent, or 600 BTU. Four people watch TV there most evenings, which adds 1,200 BTU for the two extra people.</p>
+  <p>Total: 6,000 + 600 + 1,200 = 7,800 BTU per hour, or 0.65 tons. An 8,000 BTU window unit is the closest common size that covers it.</p>
+
+  <h2 id="mistakes">Common AC sizing mistakes</h2>
+  <ul>
+    <li><strong>Buying the biggest unit you can afford.</strong> An oversized air conditioner cools before it dries the air, which leaves the room cold and clammy.</li>
+    <li><strong>Sizing a whole house from one room.</strong> Central air and multi room systems need a full load calculation, known as ACCA Manual J, done room by room.</li>
+    <li><strong>Forgetting the kitchen.</strong> Stoves and ovens add a lot of heat; a kitchen needs 4,000 BTU per hour more than a bedroom of the same size.</li>
+    <li><strong>Ignoring tall ceilings.</strong> The chart assumes 8 feet. A vaulted room holds more air, so treat the result as a floor, not a ceiling.</li>
+  </ul>
+</CalculatorLayout>
+
+<script>
+  import { AcSizeError, calculateAcSize, nextCommonSize, type SunExposure } from '../../lib/calc/acSize';
+  import { metersToFeet, sqmToSqft } from '../../lib/calc/units';
+
+  const form = document.getElementById('ac-form') as HTMLFormElement;
+  const result = document.getElementById('ac-result') as HTMLElement;
+  const out = (k: string) => result.querySelector(`[data-out="${k}"]`) as HTMLElement;
+  const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
+
+  function units(): 'ft' | 'm' {
+    return (form.querySelector('input[name="units"]:checked') as HTMLInputElement).value as 'ft' | 'm';
+  }
+  function mode(): 'dims' | 'area' {
+    return (form.querySelector('input[name="mode"]:checked') as HTMLInputElement).value as 'dims' | 'area';
+  }
+
+  function fieldError(id: string, msg: string) {
+    const input = document.getElementById(id) as HTMLInputElement;
+    const err = document.getElementById(`${id}-err`) as HTMLElement;
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    err.textContent = msg;
+    err.hidden = !msg;
+    return !msg;
+  }
+
+  function readPositive(id: string, label: string): number | null {
+    const raw = (document.getElementById(id) as HTMLInputElement).value.trim();
+    const v = Number(raw);
+    if (raw === '' || !Number.isFinite(v) || v <= 0) {
+      fieldError(id, `Enter a ${label} greater than zero.`);
+      return null;
+    }
+    fieldError(id, '');
+    return v;
+  }
+
+  function syncUi() {
+    const u = units();
+    form.querySelectorAll('.unit-len').forEach((el) => (el.textContent = u));
+    form.querySelectorAll('.unit-area').forEach((el) => (el.textContent = u === 'ft' ? 'sq ft' : 'sq m'));
+    const m = mode();
+    form.querySelector('[data-group="dims"]')!.classList.toggle('hidden', m !== 'dims');
+    form.querySelector('[data-group="area"]')!.classList.toggle('hidden', m !== 'area');
+  }
+
+  function showError(msg: string) {
+    out('error').textContent = msg;
+    out('error').classList.remove('hidden');
+    result.classList.add('opacity-60');
+  }
+
+  function run() {
+    syncUi();
+    out('error').classList.add('hidden');
+    result.classList.remove('opacity-60');
+    const u = units();
+
+    let areaSqft: number | null = null;
+    let ceilingFt = 8;
+    if (mode() === 'dims') {
+      const l = readPositive('length', 'length');
+      const w = readPositive('width', 'width');
+      const c = readPositive('ceiling', 'ceiling height');
+      if (l === null || w === null || c === null) return showError('Check the highlighted fields.');
+      areaSqft = u === 'ft' ? l * w : sqmToSqft(l * w);
+      ceilingFt = u === 'ft' ? c : metersToFeet(c);
+    } else {
+      const a = readPositive('area', 'floor area');
+      if (a === null) return showError('Check the highlighted field.');
+      areaSqft = u === 'ft' ? a : sqmToSqft(a);
+    }
+
+    const occRaw = (document.getElementById('occupants') as HTMLInputElement).value.trim();
+    const occupants = Number(occRaw);
+    if (occRaw === '' || !Number.isInteger(occupants) || occupants < 0) {
+      fieldError('occupants', 'Enter a whole number of people, such as 2.');
+      return showError('Check the highlighted field.');
+    }
+    fieldError('occupants', '');
+
+    try {
+      const r = calculateAcSize({
+        areaSqft,
+        ceilingFt,
+        occupants,
+        sun: (document.getElementById('sun') as HTMLSelectElement).value as SunExposure,
+        kitchen: (document.getElementById('kitchen') as HTMLInputElement).checked,
+      });
+      const sign = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + n0(Math.abs(v)) + ' BTU/h';
+      out('btu').textContent = n0(r.totalBtu);
+      out('tons').textContent = r.tons.toFixed(2);
+      out('area').textContent = `${n0(r.areaSqft)} sq ft`;
+      out('base').textContent = `${n0(r.baseBtu)} BTU/h`;
+      out('sun').textContent = sign(r.sunAdjustmentBtu);
+      out('people').textContent = sign(r.occupantBtu);
+      out('kitchen').textContent = sign(r.kitchenBtu);
+
+      const common = nextCommonSize(r.totalBtu);
+      out('advice').textContent = common
+        ? `A ${n0(common)} BTU window or wall unit is the closest common size that covers this room.`
+        : 'This is more than most window units deliver. Look at a ductless mini split or a central system sized by a contractor.';
+
+      const notes: string[] = [];
+      if (r.belowChart) notes.push('Rooms under 100 sq ft still get the smallest chart size, 5,000 BTU/h, because smaller units are rare.');
+      if (r.highCeiling) notes.push('Your ceiling is above 8 ft, the height the chart assumes. Treat this result as a minimum.');
+      out('note').textContent = notes.join(' ');
+      out('note').classList.toggle('hidden', notes.length === 0);
+    } catch (e) {
+      if (e instanceof AcSizeError) return showError(e.message);
+      throw e;
+    }
+  }
+
+  let lastUnits = units();
+  form.querySelectorAll('input[name="units"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const next = units();
+      if (next === lastUnits) return;
+      const toM = next === 'm';
+      for (const id of ['length', 'width', 'ceiling']) {
+        const input = document.getElementById(id) as HTMLInputElement;
+        const v = Number(input.value);
+        if (input.value !== '' && Number.isFinite(v)) {
+          input.value = String(Math.round((toM ? v / metersToFeet(1) : metersToFeet(v)) * 100) / 100);
+        }
+      }
+      const area = document.getElementById('area') as HTMLInputElement;
+      const a = Number(area.value);
+      if (area.value !== '' && Number.isFinite(a)) {
+        area.value = String(Math.round((toM ? a / sqmToSqft(1) : sqmToSqft(a)) * 10) / 10);
+      }
+      lastUnits = next;
+    }),
+  );
+
+  form.addEventListener('input', run);
+  form.addEventListener('change', run);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run();
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  run();
+</script>

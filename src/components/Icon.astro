@@ -1,0 +1,44 @@
+---
+import Snowflake from '@lucide/astro/icons/snowflake';
+import Flame from '@lucide/astro/icons/flame';
+import Wind from '@lucide/astro/icons/wind';
+import DollarSign from '@lucide/astro/icons/dollar-sign';
+import Repeat from '@lucide/astro/icons/repeat';
+import Calculator from '@lucide/astro/icons/calculator';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Search from '@lucide/astro/icons/search';
+import Info from '@lucide/astro/icons/info';
+import Check from '@lucide/astro/icons/check';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import Menu from '@lucide/astro/icons/menu';
+import BookOpen from '@lucide/astro/icons/book-open';
+import Ruler from '@lucide/astro/icons/ruler';
+
+const icons = {
+  snowflake: Snowflake,
+  flame: Flame,
+  wind: Wind,
+  'dollar-sign': DollarSign,
+  repeat: Repeat,
+  calculator: Calculator,
+  'arrow-right': ArrowRight,
+  search: Search,
+  info: Info,
+  check: Check,
+  'chevron-right': ChevronRight,
+  menu: Menu,
+  'book-open': BookOpen,
+  ruler: Ruler,
+} as const;
+
+interface Props {
+  name: keyof typeof icons;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 20, class: className } = Astro.props;
+const Component = icons[name];
+---
+
+<Component size={size} class={className} aria-hidden="true" stroke-width={1.75} />

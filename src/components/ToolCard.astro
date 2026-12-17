@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+import { categoryBySlug, type Calculator } from '../data/calculators';
+
+interface Props {
+  tool: Calculator;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { tool, headingLevel = 'h3' } = Astro.props;
+const cat = categoryBySlug(tool.category);
+const Heading = headingLevel;
+---
+
+<a href={`/${tool.slug}/`} class="card-link group">
+  <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+    <Icon name={cat.icon} />
+  </div>
+  <Heading class="text-base font-semibold">{tool.name}</Heading>
+  <p class="mt-1 text-sm">{tool.short}</p>
+  <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
+    Open calculator <Icon name="arrow-right" size={16} class="transition group-hover:translate-x-0.5" />
+  </span>
+</a>

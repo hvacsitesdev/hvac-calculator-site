@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://daformshub.com/sitemap-index.xml

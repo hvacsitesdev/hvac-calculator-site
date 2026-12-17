@@ -1,0 +1,55 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { categoriesWithTools } from '../data/calculators';
+
+const path = Astro.url.pathname;
+const links = [
+  { href: '/calculators/', label: 'All calculators' },
+  ...categoriesWithTools.map((c) => ({ href: `/calculators/${c.slug}/`, label: c.name })),
+];
+---
+
+<header class="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
+  <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6">
+    <Logo />
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-1 text-sm font-medium">
+        {
+          links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                class:list={[
+                  'rounded-lg px-3 py-2 transition hover:bg-page hover:text-ink',
+                  path.startsWith(l.href) ? 'text-ink' : 'text-body',
+                ]}
+                aria-current={path === l.href ? 'page' : undefined}
+              >
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <details class="relative md:hidden">
+      <summary class="flex cursor-pointer list-none items-center rounded-lg border border-line p-2 text-ink [&::-webkit-details-marker]:hidden" aria-label="Open menu">
+        <Icon name="menu" />
+      </summary>
+      <nav aria-label="Mobile" class="card absolute right-0 mt-2 w-60 p-2">
+        <ul class="text-sm font-medium">
+          {
+            links.map((l) => (
+              <li>
+                <a href={l.href} class="block rounded-lg px-3 py-2.5 text-ink hover:bg-page">
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
