@@ -5,6 +5,7 @@ import Icon from '../components/Icon.astro';
 import { liveCalculators } from '../data/calculators';
 import { site } from '../data/site';
 import { calculateWholeHome, CLIMATE_RATES } from '../lib/calc/wholeHome';
+import { ENERGY_STAR_CHART } from '../lib/calc/acSize';
 
 const chartSizes = [600, 800, 1000, 1200, 1500, 1800, 2000, 2500, 3000];
 const oneDecimal = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
@@ -417,15 +418,41 @@ const schema = [
     </div>
   </section>
 
-  <section class="band band-tint">
+  <section class="band band-tint" aria-labelledby="one-room">
     <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">One room</span>
-        <h2>Sizing one room instead of the whole house</h2>
-        <p>Cooling a single bedroom, office or garage is a different job. Window units, portable units and ductless mini splits are sold in BTU rather than tons, and they're sized from the room's own floor area.</p>
+      <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_440px]">
+        <div class="min-w-0">
+          <span class="kicker">One room</span>
+          <h2 id="one-room" class="mt-3 text-3xl sm:text-4xl">Sizing one room instead of the whole house</h2>
+          <p class="mt-4 text-lg">Cooling a single bedroom, office or garage is a different job. Window units, portable units and ductless mini splits are sold in BTU rather than tons, and they're sized from the room's own floor area.</p>
+          <p class="mt-4">Switch the calculator to single room mode for a quick answer, or use our <a class="font-semibold text-brand-600 underline underline-offset-4" href="/ac-size-calculator/">room AC size tool</a> for a full breakdown with a sizing table. Both follow the room sizing chart published by <a class="font-semibold text-brand-600 underline underline-offset-4" href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR</a>, which assumes 8 foot ceilings.</p>
+        </div>
+        <div class="card min-w-0 p-6">
+          <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="ruler" size={18} class="text-brand-600" /> Room size to BTU at a glance</p>
+          <table class="mt-4 w-full text-sm">
+            <thead>
+              <tr class="text-left text-muted"><th scope="col" class="pb-2 font-medium">Room area</th><th scope="col" class="pb-2 text-right font-medium">Cooling needed</th></tr>
+            </thead>
+            <tbody>
+              {
+                ENERGY_STAR_CHART.slice(1, 7).map((r) => (
+                  <tr class="border-t border-line">
+                    <td class="py-2 text-ink">{r.min} to {r.max} sq ft</td>
+                    <td class="py-2 text-right font-semibold text-ink">{r.btu.toLocaleString('en-US')} BTU</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <a href="/ac-size-calculator/" class="btn mt-5 w-full justify-center">Size a single room <Icon name="arrow-right" size={16} /></a>
+        </div>
       </div>
-      <p class="mx-auto max-w-[720px] text-center">Switch the calculator to single room mode for a quick answer, or use our <a class="font-semibold text-brand-600 underline underline-offset-4" href="/ac-size-calculator/">room AC size tool</a> for a full breakdown with a sizing table. Both follow the room sizing chart published by <a class="font-semibold text-brand-600 underline underline-offset-4" href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR</a>, which assumes 8 foot ceilings.</p>
-      <h3 class="mt-14 text-xl">More HVAC calculators</h3>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="more-tools">
+    <div class="wrap">
+      <h2 id="more-tools" class="text-2xl">More HVAC calculators</h2>
       <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {more.map((tool) => <ToolCard tool={tool} headingLevel="h3" />)}
       </div>
