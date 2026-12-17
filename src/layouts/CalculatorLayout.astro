@@ -54,12 +54,11 @@ const more = related(slug);
 ---
 
 <BaseLayout title={title} description={description} crumbs={crumbs} schema={schema}>
-  <section class="hero-glow border-b border-line">
+  <section class="border-b border-line bg-surface">
     <div class="wrap pt-8 pb-12">
       <Breadcrumbs items={crumbs} />
       <div class="mt-6 max-w-[780px]">
-        <span class="kicker">{cat.name} calculator</span>
-        <h1 class="mt-3 text-4xl font-extrabold sm:text-5xl">{h1}</h1>
+        <h1 class="text-4xl font-extrabold sm:text-5xl">{h1}</h1>
         <div class="mt-5 text-lg">
           <slot name="intro" />
         </div>

@@ -69,30 +69,21 @@ const schema = [
   description="Use our AC tonnage calculator to find how many tons and BTU your home or room needs. Enter square footage and climate, and see the math behind the answer."
   schema={schema}
 >
-  <section class="hero-glow border-b border-line">
-    <div class="wrap pt-14 pb-16 sm:pt-20">
-      <div class="mx-auto max-w-[820px] text-center">
-        <span class="pill"><Icon name="snowflake" size={16} class="text-brand-600" /> Free HVAC sizing tool</span>
-        <h1 class="mt-6 text-5xl font-extrabold leading-[1.05] sm:text-6xl"><span class="text-brand-600">AC Tonnage</span> Calculator</h1>
-        <p class="mx-auto mt-6 max-w-[680px] text-lg sm:text-xl">
+  <section class="border-b border-line bg-surface">
+    <div class="wrap pt-10 pb-12">
+      <div class="max-w-[780px]">
+        <h1 class="text-4xl font-extrabold sm:text-5xl">AC Tonnage Calculator</h1>
+        <p class="mt-4 text-lg">
           Pick a whole home or a single room, enter the square footage and your climate, and this AC tonnage calculator shows how much cooling you need in tons and BTU per hour. It also names the closest size that's actually sold, so you know what to ask for when the quotes come in.
         </p>
-        <ul class="mt-7 flex flex-wrap justify-center gap-2">
-          <li class="pill"><Icon name="check" size={16} class="text-ok" /> No sign up</li>
-          <li class="pill"><Icon name="check" size={16} class="text-ok" /> Whole home or one room</li>
-          <li class="pill"><Icon name="check" size={16} class="text-ok" /> Formula shown with every result</li>
-        </ul>
+        <p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+          <span>Updated <time datetime="2026-12-18">December 18, 2026</time></span>
+          <a href="#how-it-works" class="font-medium text-brand-600 hover:underline">See the formula</a>
+        </p>
       </div>
 
-      <div id="calculator" class="window mx-auto mt-12 max-w-[1080px] scroll-mt-28">
-        <div class="flex items-center justify-between gap-4 border-b border-line bg-page px-5 py-3">
-          <div class="flex items-center gap-3">
-            <span class="flex gap-1.5" aria-hidden="true"><i class="h-2.5 w-2.5 rounded-full bg-line"></i><i class="h-2.5 w-2.5 rounded-full bg-line"></i><i class="h-2.5 w-2.5 rounded-full bg-line"></i></span>
-            <span class="text-sm font-semibold text-ink">AC tonnage estimate</span>
-          </div>
-          <span class="hidden whitespace-nowrap rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 sm:inline">Updates as you type</span>
-        </div>
-        <div class="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div id="calculator" class="mt-8 grid scroll-mt-24 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <div class="card p-5 sm:p-7">
           <form id="tonnage-form" class="min-w-0" novalidate aria-label="AC tonnage calculator">
           <div role="radiogroup" aria-label="What are you sizing?" class="grid grid-cols-2 gap-1 rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-semibold">
             <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
@@ -171,7 +162,8 @@ const schema = [
 
           <button type="submit" class="btn mt-6 w-full sm:w-auto">Calculate tonnage</button>
         </form>
-          <section id="tonnage-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:self-start" aria-live="polite">
+        </div>
+        <section id="tonnage-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:self-start" aria-live="polite">
           <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Cooling you need</p>
           <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="tons">4.2</span> <span class="text-2xl font-medium text-body">tons</span></p>
           <p class="mt-1 text-lg text-ink"><span data-out="btu">50,000</span> BTU per hour</p>
@@ -183,110 +175,75 @@ const schema = [
           <p class="mt-3 hidden text-sm font-medium text-ink" data-out="note"></p>
           <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
         </section>
-        </div>
       </div>
     </div>
   </section>
 
-  <section class="band">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">Quick answer</span>
-        <h2>What size AC do I need?</h2>
-        <p>Most homes need about one ton of air conditioning for every 400 to 600 square feet. Homes in hot, sunny places sit near 400 square feet per ton. Homes in cooler parts of the country get by with closer to 600.</p>
-      </div>
-      <div class="mx-auto grid max-w-[960px] gap-4 sm:grid-cols-3">
-        <div class="card p-6 text-center">
-          <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-heat-50 text-heat-600"><Icon name="sun" /></span>
-          <p class="mt-4 font-display text-3xl font-extrabold text-ink">400 sq ft</p>
-          <p class="text-sm">per ton in a hot climate</p>
+  <div class="wrap grid gap-12 pt-14 lg:grid-cols-[minmax(0,1fr)_280px]">
+    <article class="prose-site min-w-0 max-w-[760px]">
+      <h2 id="what-size">What size AC do I need?</h2>
+      <p>Most homes need about one ton of air conditioning for every 400 to 600 square feet. Homes in hot, sunny places sit near 400 square feet per ton. Homes in cooler parts of the country get by with closer to 600.</p>
+      <div class="not-prose my-6 grid gap-3 sm:grid-cols-3">
+        <div class="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+          <p class="text-sm text-muted">Hot climate</p>
+          <p class="font-display text-2xl font-bold text-ink">400 sq ft</p>
+          <p class="text-sm text-muted">per ton</p>
         </div>
-        <div class="card p-6 text-center">
-          <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="thermometer" /></span>
-          <p class="mt-4 font-display text-3xl font-extrabold text-ink">480 sq ft</p>
-          <p class="text-sm">per ton in a mixed climate</p>
+        <div class="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+          <p class="text-sm text-muted">Mixed climate</p>
+          <p class="font-display text-2xl font-bold text-ink">480 sq ft</p>
+          <p class="text-sm text-muted">per ton</p>
         </div>
-        <div class="card p-6 text-center">
-          <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="snowflake" /></span>
-          <p class="mt-4 font-display text-3xl font-extrabold text-ink">600 sq ft</p>
-          <p class="text-sm">per ton in a cool climate</p>
+        <div class="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+          <p class="text-sm text-muted">Cool climate</p>
+          <p class="font-display text-2xl font-bold text-ink">600 sq ft</p>
+          <p class="text-sm text-muted">per ton</p>
         </div>
       </div>
-      <p class="mx-auto mt-10 max-w-[720px] text-center text-lg">So a 1,500 square foot house usually lands somewhere between 2.5 and 4 tons. That's a wide gap, and it's why your climate matters as much as your floor plan. Enter both above and you'll get a number for your home, not a national average.</p>
-    </div>
-  </section>
+      <p>So a 1,500 square foot house usually lands somewhere between 2.5 and 4 tons. That's a wide gap, and it's why your climate matters as much as your floor plan. Enter both above and you'll get a number for your home, not a national average.</p>
 
-  <section class="band band-tint">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">The method</span>
-        <h2>How the AC tonnage calculator works</h2>
-        <p>You get one of two methods, depending on the mode you pick.</p>
+      <h2 id="how-it-works">How the AC tonnage calculator works</h2>
+      <p>You get one of two methods, depending on the mode you pick.</p>
+      <h3>Whole home</h3>
+      <p>We multiply your cooled floor area by a cooling rate for your climate, then divide by 12,000 to turn BTU per hour into tons. Each rate comes from a published rule of thumb:</p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr><th scope="col">Climate</th><th scope="col">Cooling rate</th><th scope="col">Square feet per ton</th><th scope="col">Where the rate comes from</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Cool</td><td>{CLIMATE_RATES.cool} BTU per sq ft</td><td>600</td><td>Carrier's general sizing rule</td></tr>
+            <tr><td>Mixed</td><td>{CLIMATE_RATES.mixed} BTU per sq ft</td><td>480</td><td>Angi's AC tonnage formula</td></tr>
+            <tr><td>Hot</td><td>{CLIMATE_RATES.hot} BTU per sq ft</td><td>400</td><td>Common hot climate rule of 1 ton per 400 sq ft</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="grid gap-6 lg:grid-cols-2">
-        <div class="card min-w-0 p-7">
-          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="house" /></span>
-          <h3 class="mt-4 text-xl">Whole home</h3>
-          <p class="mt-2">We multiply your cooled floor area by a cooling rate for your climate, then divide by 12,000 to turn BTU per hour into tons. Each rate comes from a published rule of thumb:</p>
-          <div class="prose-site mt-5 max-w-none overflow-x-auto">
-            <table>
-              <thead>
-                <tr><th scope="col">Climate</th><th scope="col">Cooling rate</th><th scope="col">Sq ft per ton</th><th scope="col">Where the rate comes from</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>Cool</td><td>{CLIMATE_RATES.cool} BTU per sq ft</td><td>600</td><td>Carrier's general sizing rule</td></tr>
-                <tr><td>Mixed</td><td>{CLIMATE_RATES.mixed} BTU per sq ft</td><td>480</td><td>Angi's AC tonnage formula</td></tr>
-                <tr><td>Hot</td><td>{CLIMATE_RATES.hot} BTU per sq ft</td><td>400</td><td>Common hot climate rule of 1 ton per 400 sq ft</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="rounded-[var(--radius-field)] bg-page px-4 py-3 text-ink">As a formula: <strong>tons = square feet × BTU per square foot ÷ 12,000</strong>.</p>
-        </div>
-        <div class="card min-w-0 p-7">
-          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="ruler" /></span>
-          <h3 class="mt-4 text-xl">Single room</h3>
-          <p class="mt-2">We use the ENERGY STAR room air conditioner chart, which matches a room's floor area to a capacity in BTU per hour. Then we apply its four adjustments: take 10 percent off for a heavily shaded room, add 10 percent for a very sunny one, add 600 BTU for each regular occupant past two, and add 4,000 BTU for a kitchen.</p>
-          <ul class="mt-5 grid gap-2 text-sm sm:grid-cols-2">
-            <li class="pill !justify-start"><Icon name="arrow-down" size={16} class="text-brand-600" /> Shaded: 10% less</li>
-            <li class="pill !justify-start"><Icon name="arrow-up" size={16} class="text-heat-600" /> Very sunny: 10% more</li>
-            <li class="pill !justify-start"><Icon name="users" size={16} class="text-brand-600" /> 600 BTU per extra person</li>
-            <li class="pill !justify-start"><Icon name="chef-hat" size={16} class="text-heat-600" /> Kitchen: 4,000 BTU more</li>
-          </ul>
-          <p class="mt-5">Both modes then show the closest standard size, because nobody sells a 3.3 ton air conditioner.</p>
-        </div>
-      </div>
+      <p class="rounded-[var(--radius-field)] border-l-4 border-brand-600 bg-brand-50 px-4 py-3 text-ink">As a formula: <strong>tons = square feet × BTU per square foot ÷ 12,000</strong>.</p>
+      <h3>Single room</h3>
+      <p>We use the ENERGY STAR room air conditioner chart, which matches a room's floor area to a capacity in BTU per hour. Then we apply its four adjustments: take 10 percent off for a heavily shaded room, add 10 percent for a very sunny one, add 600 BTU for each regular occupant past two, and add 4,000 BTU for a kitchen.</p>
+      <p>Both modes then show the closest standard size, because nobody sells a 3.3 ton air conditioner.</p>
 
-      <h3 class="mt-16 text-center text-2xl">Worked example: a 2,000 square foot home</h3>
-      <p class="mx-auto mt-3 max-w-[720px] text-center">Say you live in a 2,000 square foot house in a mixed climate, like Tennessee or Virginia.</p>
-      <ol class="mx-auto mt-8 grid max-w-[960px] gap-4 sm:grid-cols-3">
-        <li class="card p-6">
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">1</span>
-          <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-muted">Cooling load</p>
-          <p class="mt-1 text-lg font-semibold text-ink">2,000 × 25 = 50,000 BTU per hour</p>
+      <h3 id="example">Worked example: a 2,000 square foot home</h3>
+      <p>Say you live in a 2,000 square foot house in a mixed climate, like Tennessee or Virginia.</p>
+      <ol class="not-prose my-6 space-y-2">
+        <li class="flex items-center gap-4 rounded-[var(--radius-field)] border border-line bg-surface px-4 py-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand-700">1</span>
+          <span class="text-ink">Cooling load: 2,000 × 25 = 50,000 BTU per hour</span>
         </li>
-        <li class="card p-6">
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">2</span>
-          <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-muted">Tons</p>
-          <p class="mt-1 text-lg font-semibold text-ink">50,000 ÷ 12,000 = 4.2 tons</p>
+        <li class="flex items-center gap-4 rounded-[var(--radius-field)] border border-line bg-surface px-4 py-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand-700">2</span>
+          <span class="text-ink">Tons: 50,000 ÷ 12,000 = 4.2 tons</span>
         </li>
-        <li class="card border-brand-600 p-6 ring-2 ring-brand-100">
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">3</span>
-          <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-muted">Closest standard size</p>
-          <p class="mt-1 text-lg font-semibold text-ink">4 tons</p>
+        <li class="flex items-center gap-4 rounded-[var(--radius-field)] border border-brand-600 bg-surface px-4 py-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">3</span>
+          <span class="font-semibold text-ink">Closest standard size: 4 tons</span>
         </li>
       </ol>
-      <p class="mx-auto mt-8 max-w-[760px] text-center">Move that same house to Phoenix and the hot climate rate gives 60,000 BTU per hour, or 5 tons. Move it to Minnesota and the cool rate gives 40,000 BTU per hour, about 3.3 tons. One house, three different answers, which is exactly why a single "tons per square foot" number can't fit every home.</p>
-    </div>
-  </section>
+      <p>Move that same house to Phoenix and the hot climate rate gives 60,000 BTU per hour, or 5 tons. Move it to Minnesota and the cool rate gives 40,000 BTU per hour, about 3.3 tons. One house, three different answers, which is exactly why a single "tons per square foot" number can't fit every home.</p>
 
-  <section class="band">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">Reference chart</span>
-        <h2>AC tonnage chart by house size</h2>
-        <p>Use this chart to check your result or to get a quick answer without the calculator. It uses the same three rates as the whole home mode, assumes 8 foot ceilings and average insulation, and rounds to one decimal.</p>
-      </div>
-      <div class="prose-site mx-auto max-w-[860px]">
+      <h2 id="chart">AC tonnage chart by house size</h2>
+      <p>Use this chart to check your result or to get a quick answer without the calculator. It uses the same three rates as the whole home mode, assumes 8 foot ceilings and average insulation, and rounds to one decimal.</p>
+      <div class="overflow-x-auto">
         <table>
           <thead>
             <tr><th scope="col">House size</th><th scope="col">Cool climate</th><th scope="col">Mixed climate</th><th scope="col">Hot climate</th></tr>
@@ -295,7 +252,7 @@ const schema = [
             {
               chart.map((r) => (
                 <tr>
-                  <td class="font-semibold text-ink">{r.size} sq ft</td>
+                  <td class="font-medium text-ink">{r.size} sq ft</td>
                   <td>{r.cool}</td>
                   <td>{r.mixed}</td>
                   <td>{r.hot}</td>
@@ -304,164 +261,126 @@ const schema = [
             }
           </tbody>
         </table>
-        <p class="text-center">Anything above 5 tons is bigger than a typical home system. Large houses in hot areas usually get two smaller systems, often one per floor, instead of one giant unit.</p>
       </div>
-    </div>
-  </section>
+      <p>Anything above 5 tons is bigger than a typical home system. Large houses in hot areas usually get two smaller systems, often one per floor, instead of one giant unit.</p>
 
-  <section class="band band-tint">
-    <div class="wrap grid items-center gap-12 lg:grid-cols-2">
-      <div>
-        <span class="kicker">The basics</span>
-        <h2 class="mt-3 text-3xl sm:text-4xl">What one ton of cooling really means</h2>
-        <div class="prose-site mt-5">
-          <p>A ton of air conditioning has nothing to do with weight. It describes how much heat the system can pull out of your home: 12,000 BTU every hour.</p>
-          <p>The name goes back to the days of ice houses. Melting one ton of ice over 24 hours absorbs about 288,000 BTU, which works out to 12,000 BTU per hour. So a 3 ton AC removes 36,000 BTU per hour, and a 2.5 ton unit removes 30,000.</p>
-          <p>If a spec sheet lists BTU and you think in tons, our <a href="/btu-to-tons-converter/">BTU to tons converter</a> switches between the two, along with watts and kilowatts.</p>
-        </div>
-      </div>
-      <div class="window" role="img" aria-label="Cooling output of common AC sizes in BTU per hour">
-        <div class="border-b border-line bg-page px-5 py-3 text-sm font-semibold text-ink">Tons to BTU per hour</div>
-        <ul class="divide-y divide-line">
-          {
-            [1.5, 2, 2.5, 3, 3.5, 4, 5].map((t) => (
-              <li class="flex items-center justify-between px-5 py-3">
-                <span class="font-semibold text-ink">{t} ton</span>
-                <span class="rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700">{(t * 12000).toLocaleString('en-US')} BTU/h</span>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-  </section>
+      <h2 id="one-ton">What one ton of cooling really means</h2>
+      <p>A ton of air conditioning has nothing to do with weight. It describes how much heat the system can pull out of your home: 12,000 BTU every hour.</p>
+      <p>The name goes back to the days of ice houses. Melting one ton of ice over 24 hours absorbs about 288,000 BTU, which works out to 12,000 BTU per hour. So a 3 ton AC removes 36,000 BTU per hour, and a 2.5 ton unit removes 30,000.</p>
+      <p>If a spec sheet lists BTU and you think in tons, our <a href="/btu-to-tons-converter/">BTU to tons converter</a> switches between the two, along with watts and kilowatts.</p>
 
-  <section class="band">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">Beyond square feet</span>
-        <h2>Why square footage is only a starting point</h2>
-        <p>Two houses with the same floor area can need very different air conditioners. These are the things that push the real number up or down:</p>
-      </div>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <h2 id="beyond-square-feet">Why square footage is only a starting point</h2>
+      <p>Two houses with the same floor area can need very different air conditioners. These are the things that push the real number up or down:</p>
+      <ul class="not-prose my-6 grid gap-x-6 gap-y-5 sm:grid-cols-2">
         {
           [
-            { icon: 'layers', t: 'Insulation and age', d: "An older home with thin attic insulation and leaky windows gains heat much faster than a new, tight one. If your home is drafty, use the next climate band up." },
-            { icon: 'sun', t: 'Windows and sun', d: 'Big west or south facing windows let in a lot of afternoon heat. Shade trees and low E glass cut it.' },
-            { icon: 'maximize', t: 'Ceiling height', d: 'Our numbers assume 8 foot ceilings. Vaulted rooms and 10 foot ceilings hold more air, so lean toward the higher end.' },
-            { icon: 'wind', t: 'Ductwork', d: 'Ducts running through a hot attic lose cooling before it reaches the rooms. Leaky ducts can waste a big share of what the AC makes.' },
-            { icon: 'users', t: 'People and cooking', d: "A busy household and a kitchen in daily use add heat that an empty floor plan doesn't show." },
-            { icon: 'house', t: 'Layout and stories', d: 'Upstairs rooms run warmer, and open plans move air differently from closed rooms.' },
+            { icon: 'layers', t: 'Insulation and age.', d: "An older home with thin attic insulation and leaky windows gains heat much faster than a new, tight one. If your home is drafty, use the next climate band up." },
+            { icon: 'sun', t: 'Windows and sun.', d: 'Big west or south facing windows let in a lot of afternoon heat. Shade trees and low E glass cut it.' },
+            { icon: 'maximize', t: 'Ceiling height.', d: 'Our numbers assume 8 foot ceilings. Vaulted rooms and 10 foot ceilings hold more air, so lean toward the higher end.' },
+            { icon: 'wind', t: 'Ductwork.', d: 'Ducts running through a hot attic lose cooling before it reaches the rooms. Leaky ducts can waste a big share of what the AC makes.' },
+            { icon: 'users', t: 'People and cooking.', d: "A busy household and a kitchen in daily use add heat that an empty floor plan doesn't show." },
+            { icon: 'house', t: 'Layout and stories.', d: 'Upstairs rooms run warmer, and open plans move air differently from closed rooms.' },
           ].map((f) => (
-            <div class="card p-6">
-              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                <Icon name={f.icon as any} />
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <Icon name={f.icon as any} size={16} />
               </span>
-              <h3 class="mt-4 text-lg">{f.t}</h3>
-              <p class="mt-1.5 text-sm">{f.d}</p>
-            </div>
+              <p class="text-[15px]"><strong class="text-ink">{f.t}</strong> {f.d}</p>
+            </li>
           ))
         }
-      </div>
-      <div class="mt-8 flex flex-col gap-4 rounded-[var(--radius-card)] bg-navy p-7 text-white/85 sm:flex-row sm:items-start">
-        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white"><Icon name="clipboard-list" /></span>
-        <p>A calculator like this one gives you a solid ballpark. Before you buy a central system, ask your contractor for an <strong class="text-white">ACCA Manual J load calculation</strong>. It looks at your walls, windows, insulation, ducts and local weather room by room. A good contractor runs one without being asked, and if someone sizes your home just by looking at the old unit, get another quote.</p>
-      </div>
-    </div>
-  </section>
+      </ul>
+      <p class="rounded-[var(--radius-card)] border border-line bg-page p-5">A calculator like this one gives you a solid ballpark. Before you buy a central system, ask your contractor for an ACCA Manual J load calculation. It looks at your walls, windows, insulation, ducts and local weather room by room. A good contractor runs one without being asked, and if someone sizes your home just by looking at the old unit, get another quote.</p>
 
-  <section class="band band-tint">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">Sizing mistakes</span>
-        <h2>Too big or too small: what goes wrong</h2>
-        <p>Bigger feels safer, but an oversized AC causes its own problems.</p>
-      </div>
-      <div class="grid gap-4 lg:grid-cols-3">
-        <div class="card min-w-0 p-7">
-          <p class="flex items-center gap-2 font-display text-lg font-bold text-bad"><Icon name="circle-x" /> Oversized</p>
-          <p class="mt-3">An oversized unit cools the air fast and shuts off before it has time to pull moisture out. The thermostat says 72, yet the house feels cool and clammy. All that starting and stopping, called short cycling, also wears out the compressor sooner and wastes energy.</p>
+      <h2 id="too-big-or-small">Too big or too small: what goes wrong</h2>
+      <p>Bigger feels safer, but an oversized AC causes its own problems.</p>
+      <div class="not-prose my-6 grid gap-3">
+        <div class="rounded-[var(--radius-card)] border border-line bg-surface p-5">
+          <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="arrow-up" size={18} class="text-heat-600" /> Oversized</p>
+          <p class="mt-2">An oversized unit cools the air fast and shuts off before it has time to pull moisture out. The thermostat says 72, yet the house feels cool and clammy. All that starting and stopping, called short cycling, also wears out the compressor sooner and wastes energy.</p>
         </div>
-        <div class="card min-w-0 p-7">
-          <p class="flex items-center gap-2 font-display text-lg font-bold text-bad"><Icon name="circle-x" /> Undersized</p>
-          <p class="mt-3">An undersized unit runs almost nonstop on hot afternoons and still can't hold the temperature you set. Your bills climb, and the system works harder than it was built to.</p>
+        <div class="rounded-[var(--radius-card)] border border-line bg-surface p-5">
+          <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="arrow-down" size={18} class="text-heat-600" /> Undersized</p>
+          <p class="mt-2">An undersized unit runs almost nonstop on hot afternoons and still can't hold the temperature you set. Your bills climb, and the system works harder than it was built to.</p>
         </div>
-        <div class="rounded-[var(--radius-card)] bg-brand-600 p-7 text-white shadow-[var(--shadow-lift)]">
-          <p class="flex items-center gap-2 font-display text-lg font-bold"><Icon name="circle-check" /> Right size</p>
-          <p class="mt-3 text-white/90">The right size runs in longer, steady cycles. That's what removes humidity, keeps rooms even and gives you the efficiency printed on the SEER2 label.</p>
+        <div class="rounded-[var(--radius-card)] border border-ok/30 bg-[#ecfdf3] p-5">
+          <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="circle-check" size={18} class="text-ok" /> Right size</p>
+          <p class="mt-2">The right size runs in longer, steady cycles. That's what removes humidity, keeps rooms even and gives you the efficiency printed on the SEER2 label.</p>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="band">
-    <div class="wrap grid items-center gap-12 lg:grid-cols-2">
-      <div>
-        <span class="kicker">Buying the unit</span>
-        <h2 class="mt-3 text-3xl sm:text-4xl">Standard AC sizes and how to find yours</h2>
-        <div class="prose-site mt-5">
-          <p>Central air conditioners for homes usually come in half ton steps from 1.5 to 5 tons: 1.5, 2, 2.5, 3, 3.5, 4 and 5. That's why the calculator rounds your result to a size you can actually buy.</p>
-          <p>Want to know what you have now? Look at the model number on the outdoor unit's data plate. Most brands include a two digit number for the capacity in thousands of BTU, such as 24, 30, 36, 42, 48 or 60. Divide it by 12 to get tons. A 36 means 36,000 BTU, so a 3 ton system.</p>
-          <p>Just don't assume your old size was right. Plenty of homes got oversized systems years ago, and new windows or extra insulation may have cut what you need since then.</p>
-        </div>
+      <h2 id="standard-sizes">Standard AC sizes and how to find yours</h2>
+      <p>Central air conditioners for homes usually come in half ton steps from 1.5 to 5 tons: 1.5, 2, 2.5, 3, 3.5, 4 and 5. That's why the calculator rounds your result to a size you can actually buy.</p>
+      <p>Want to know what you have now? Look at the model number on the outdoor unit's data plate. Most brands include a two digit number for the capacity in thousands of BTU, such as 24, 30, 36, 42, 48 or 60. Divide it by 12 to get tons. A 36 means 36,000 BTU, so a 3 ton system.</p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr><th scope="col">Code in model number</th><th scope="col">Capacity</th><th scope="col">Size</th></tr>
+          </thead>
+          <tbody>
+            {
+              [18, 24, 30, 36, 42, 48, 60].map((c) => (
+                <tr>
+                  <td class="font-medium text-ink">{c}</td>
+                  <td>{(c * 1000).toLocaleString('en-US')} BTU per hour</td>
+                  <td>{c / 12} {c / 12 === 1 ? 'ton' : 'tons'}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
       </div>
-      <div class="window p-7" role="img" aria-label="Example data plate where the number 36 in the model number means 36,000 BTU, a 3 ton unit">
-        <p class="text-xs font-bold uppercase tracking-[0.12em] text-muted">Example data plate</p>
-        <p class="mt-4 font-mono text-2xl font-semibold tracking-wider text-ink sm:text-3xl">XC<span class="rounded bg-heat-50 px-1 text-heat-600">36</span>-A1B2</p>
-        <div class="mt-6 grid grid-cols-3 gap-3 text-center">
-          <div class="rounded-[var(--radius-field)] bg-page p-3"><p class="text-xs text-muted">Code</p><p class="text-lg font-bold text-ink">36</p></div>
-          <div class="rounded-[var(--radius-field)] bg-page p-3"><p class="text-xs text-muted">Capacity</p><p class="text-lg font-bold text-ink">36,000 BTU</p></div>
-          <div class="rounded-[var(--radius-field)] bg-brand-50 p-3"><p class="text-xs text-brand-700">Size</p><p class="text-lg font-bold text-brand-700">3 tons</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
+      <p>Just don't assume your old size was right. Plenty of homes got oversized systems years ago, and new windows or extra insulation may have cut what you need since then.</p>
 
-  <section class="band band-tint">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">One room</span>
-        <h2>Sizing one room instead of the whole house</h2>
-        <p>Cooling a single bedroom, office or garage is a different job. Window units, portable units and ductless mini splits are sold in BTU rather than tons, and they're sized from the room's own floor area.</p>
-      </div>
-      <p class="mx-auto max-w-[720px] text-center">Switch the calculator to single room mode for a quick answer, or use our <a class="font-semibold text-brand-600 underline underline-offset-4" href="/ac-size-calculator/">room AC size tool</a> for a full breakdown with a sizing table. Both follow the room sizing chart published by <a class="font-semibold text-brand-600 underline underline-offset-4" href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR</a>, which assumes 8 foot ceilings.</p>
-      <h3 class="mt-14 text-xl">More HVAC calculators</h3>
-      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {more.map((tool) => <ToolCard tool={tool} headingLevel="h3" />)}
-      </div>
-    </div>
-  </section>
+      <h2 id="one-room">Sizing one room instead of the whole house</h2>
+      <p>Cooling a single bedroom, office or garage is a different job. Window units, portable units and ductless mini splits are sold in BTU rather than tons, and they're sized from the room's own floor area.</p>
+      <p>Switch the calculator to single room mode for a quick answer, or use our <a href="/ac-size-calculator/">room AC size tool</a> for a full breakdown with a sizing table. Both follow the room sizing chart published by <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR</a>, which assumes 8 foot ceilings.</p>
 
-  <section class="band" aria-labelledby="faqs">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">FAQ</span>
+      <section aria-labelledby="faqs">
         <h2 id="faqs">Frequently asked questions</h2>
-      </div>
-      <div class="mx-auto max-w-[820px] space-y-3">
-        {
-          faqs.map((f, i) => (
-            <details class="card group px-6 py-5" open={i === 0}>
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-                <h3 class="text-base font-semibold">{f.q}</h3>
-                <Icon name="chevron-down" size={18} class="shrink-0 text-muted transition group-open:rotate-180" />
-              </summary>
-              <p class="mt-3">{f.a}</p>
-            </details>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+        <div class="not-prose space-y-2">
+          {
+            faqs.map((f) => (
+              <details class="group rounded-[var(--radius-card)] border border-line bg-surface px-5 py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
+                  <h3 class="text-base font-semibold">{f.q}</h3>
+                  <Icon name="chevron-down" size={18} class="shrink-0 text-muted transition group-open:rotate-180" />
+                </summary>
+                <p class="mt-3">{f.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </section>
+    </article>
 
-  <section class="bg-gradient-to-br from-brand-700 to-navy">
-    <div class="wrap py-20 text-center text-white">
-      <h2 class="text-3xl text-white sm:text-4xl">Know your size before the quotes come in.</h2>
-      <p class="mx-auto mt-4 max-w-xl text-lg text-white/80">Run the numbers in under a minute, then check every quote against them.</p>
-      <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <a href="#calculator" class="btn bg-white !text-ink hover:bg-white/90">Calculate my tonnage</a>
-        <a href="/calculators/" class="inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] border border-white/30 px-5 py-2.5 font-semibold text-white hover:bg-white/10">Browse all calculators</a>
+    <aside class="hidden lg:block">
+      <div class="sticky top-24 space-y-6">
+        <nav aria-label="On this page" class="card p-5">
+          <p class="mb-3 text-sm font-semibold text-ink">On this page</p>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#what-size" class="hover:text-ink">What size AC do I need?</a></li>
+            <li><a href="#how-it-works" class="hover:text-ink">How it works</a></li>
+            <li><a href="#chart" class="hover:text-ink">Tonnage chart</a></li>
+            <li><a href="#one-ton" class="hover:text-ink">What one ton means</a></li>
+            <li><a href="#beyond-square-feet" class="hover:text-ink">Beyond square feet</a></li>
+            <li><a href="#too-big-or-small" class="hover:text-ink">Too big or too small</a></li>
+            <li><a href="#standard-sizes" class="hover:text-ink">Standard sizes</a></li>
+            <li><a href="#one-room" class="hover:text-ink">Sizing one room</a></li>
+            <li><a href="#faqs" class="hover:text-ink">FAQs</a></li>
+          </ul>
+        </nav>
+        <a href="#calculator" class="flex items-center justify-between rounded-[var(--radius-card)] bg-brand-600 px-5 py-4 text-sm font-semibold text-white hover:bg-brand-700">
+          Back to the calculator <Icon name="arrow-up" size={16} />
+        </a>
       </div>
+    </aside>
+  </div>
+
+  <section class="wrap mt-16" aria-labelledby="more-tools">
+    <h2 id="more-tools" class="text-2xl">More HVAC calculators</h2>
+    <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {more.map((tool) => <ToolCard tool={tool} headingLevel="h3" />)}
     </div>
   </section>
 </BaseLayout>

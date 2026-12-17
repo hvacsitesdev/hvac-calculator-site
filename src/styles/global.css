@@ -18,8 +18,6 @@
   --color-brand-600: #1e5eff;
   --color-brand-700: #1849cc;
 
-  --color-navy: #0b1b3a;
-  --color-navy-700: #13284f;
   --color-tint: #f2f6ff;
 
   --color-heat-50: #fff4ec;
@@ -82,66 +80,35 @@
   @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] bg-brand-600 px-5 py-2.5 font-semibold text-white transition hover:bg-brand-700 focus-visible:ring-4 focus-visible:ring-brand-100;
 }
 
-@utility btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] border border-line bg-surface px-5 py-2.5 font-semibold text-ink transition hover:border-ink/30 hover:bg-page;
-}
-
-@utility kicker {
-  @apply inline-block text-xs font-bold uppercase tracking-[0.12em] text-brand-600;
-}
-
-@utility pill {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink;
-}
-
 @utility band {
   @apply py-20 sm:py-24;
-}
-
-@utility band-tint {
-  @apply bg-tint;
 }
 
 @utility wrap {
   @apply mx-auto max-w-[1200px] px-4 sm:px-6;
 }
 
-@utility section-head {
-  @apply mx-auto mb-12 max-w-[720px] text-center;
-}
-
-@utility hero-glow {
-  background: radial-gradient(1200px 500px at 50% -10%, #dfe9ff 0%, rgba(223, 233, 255, 0) 70%), linear-gradient(#f5f8ff, #ffffff);
-}
-
-@utility window {
-  @apply overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_24px_60px_-20px_rgb(16_24_40/0.25)];
-}
-
 @layer components {
-  .section-head h2 {
-    @apply mt-3 text-3xl sm:text-4xl;
-  }
-  .section-head p {
-    @apply mt-4 text-lg;
-  }
   .field[aria-invalid='true'] {
     border-color: var(--color-bad);
   }
   .prose-site {
-    @apply max-w-[720px] text-body;
+    @apply max-w-[760px] text-body;
   }
-  .prose-site h2 {
-    @apply mt-12 mb-4 text-2xl font-semibold;
-    scroll-margin-top: 6rem;
+  .prose-site > h2,
+  .prose-site > section > h2 {
+    @apply mt-14 mb-4 scroll-mt-24 text-2xl font-bold sm:text-[28px];
   }
-  .prose-site h3 {
-    @apply mt-8 mb-3 text-xl font-semibold;
+  .prose-site > h2:first-child {
+    @apply mt-0;
   }
-  .prose-site p {
+  .prose-site > h3 {
+    @apply mt-8 mb-3 scroll-mt-24 text-xl font-semibold;
+  }
+  .prose-site > p {
     @apply mb-4;
   }
-  .prose-site ul {
+  .prose-site > ul {
     @apply mb-4 list-disc space-y-1.5 pl-6;
   }
   .prose-site a {
