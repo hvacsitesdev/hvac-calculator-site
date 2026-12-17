@@ -76,7 +76,7 @@ const schema = [
         <span class="pill"><Icon name="snowflake" size={16} class="text-brand-600" /> Free HVAC sizing tool</span>
         <h1 class="mt-6 text-5xl font-extrabold leading-[1.05] sm:text-6xl"><span class="text-brand-600">AC Tonnage</span> Calculator</h1>
         <p class="mx-auto mt-6 max-w-[680px] text-lg sm:text-xl">
-          Need to know what size air conditioner your home needs? Enter the square footage, choose your climate and this AC tonnage calculator gives you an estimate in tons and BTU per hour, plus the nearest size sold. You can switch to single room mode to size a window or portable unit too.
+          Need to know what size air conditioner your home needs? Enter the square footage and choose your climate, and this AC tonnage calculator gives you an estimated cooling capacity in tons and BTU per hour, along with a reference size for comparing air conditioner options. You can switch to single room mode to size a window or portable unit too.
         </p>
         <ul class="mt-7 flex flex-wrap justify-center gap-2">
           <li class="pill"><Icon name="check" size={16} class="text-ok" /> No sign up</li>
@@ -170,14 +170,14 @@ const schema = [
             </label>
           </div>
 
-          <button type="submit" class="btn mt-6 w-full sm:w-auto">Calculate tonnage</button>
+          <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
         </form>
           <section id="tonnage-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:self-start" aria-live="polite">
           <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Cooling you need</p>
           <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="tons">4.2</span> <span class="text-2xl font-medium text-body">tons</span></p>
           <p class="mt-1 text-lg text-ink"><span data-out="btu">50,000</span> BTU per hour</p>
           <div class="mt-5 rounded-[var(--radius-field)] bg-surface p-4">
-            <p class="text-sm text-muted">Closest size sold</p>
+            <p class="text-sm text-muted">Reference AC size</p>
             <p class="text-xl font-semibold text-ink" data-out="size">4 ton central AC</p>
           </div>
           <p class="mt-4 text-sm" data-out="method">2,000 sq ft × 25 BTU per sq ft ÷ 12,000</p>
@@ -229,7 +229,7 @@ const schema = [
         <div class="card min-w-0 p-7">
           <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="house" /></span>
           <h3 class="mt-4 text-xl">Whole home</h3>
-          <p class="mt-2">Your cooled floor area is multiplied by a cooling rate for your climate, then divided by 12,000 to turn BTU per hour into tons. We picked the three rates from separate rules of thumb that HVAC sources publish. They aren't one industry formula, and none of them replaces a load calculation.</p>
+          <p class="mt-2">Multiply the cooled floor area by the BTU rate for your climate to estimate the cooling capacity in BTU per hour. Divide that figure by 12,000 to convert it into tons. We picked the three rates from separate rules of thumb that HVAC sources publish. They aren't one industry formula, and none of them replaces a load calculation.</p>
           <div class="prose-site mt-5 max-w-none overflow-x-auto">
             <table>
               <thead>
@@ -254,7 +254,7 @@ const schema = [
             <li class="pill !justify-start"><Icon name="users" size={16} class="text-brand-600" /> 600 BTU per extra person</li>
             <li class="pill !justify-start"><Icon name="chef-hat" size={16} class="text-heat-600" /> Kitchen: 4,000 BTU more</li>
           </ul>
-          <p class="mt-5">Both modes then point to the nearest size on the market, since a 3.3 ton air conditioner doesn't exist. That size is a reference for comparing quotes.</p>
+          <p class="mt-5">Both methods give an estimated capacity you can compare with the equipment sizes on offer. The result is a sizing reference, not a final equipment selection.</p>
         </div>
       </div>
 
@@ -273,7 +273,7 @@ const schema = [
         </li>
         <li class="card border-brand-600 p-6 ring-2 ring-brand-100">
           <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">3</span>
-          <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-muted">Nearest size sold</p>
+          <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-muted">Reference size</p>
           <p class="mt-1 text-lg font-semibold text-ink">4 tons, to confirm</p>
         </li>
       </ol>
@@ -286,7 +286,7 @@ const schema = [
       <div class="section-head">
         <span class="kicker">Reference chart</span>
         <h2>AC tonnage chart by house size and climate</h2>
-        <p>Check your result here, or get a quick answer without the calculator. Every figure comes from the same formula as whole home mode, assuming 8 foot ceilings and average insulation, rounded to one decimal.</p>
+        <p>Check your result here, or get a quick answer without the calculator. Every figure comes from the same formula as whole home mode, rounded to one decimal. The rates assume 8 foot ceilings and average insulation. Neither the chart nor the calculator checks those for your home.</p>
       </div>
       <div class="prose-site mx-auto max-w-[860px]">
         <table>
@@ -318,7 +318,7 @@ const schema = [
         <h2 class="mt-3 text-3xl sm:text-4xl">What one ton of cooling really means</h2>
         <div class="prose-site mt-5">
           <p>A ton of air conditioning has nothing to do with weight. It describes how much heat the system can pull out of your home: 12,000 BTU every hour.</p>
-          <p>A 2 ton unit provides 24,000 BTU per hour and a 3 ton unit 36,000. The term comes from the heat it takes to melt a ton of ice in a day. Central systems are usually sold by the ton, while spec sheets list BTU per hour.</p>
+          <p>A 2 ton unit provides 24,000 BTU per hour and a 3 ton unit 36,000. The term comes from the cooling once linked to melting one ton of ice over 24 hours. Central systems are usually sold by the ton, while spec sheets list BTU per hour.</p>
           <p>If a spec sheet lists BTU and you think in tons, our <a href="/btu-to-tons-converter/">BTU to tons converter</a> switches between the two, along with watts and kilowatts.</p>
         </div>
       </div>
@@ -343,7 +343,7 @@ const schema = [
       <div class="section-head">
         <span class="kicker">Sizing factors</span>
         <h2>Why square footage is only a starting point</h2>
-        <p>Two houses with the same floor area can need very different air conditioners. Heat gain, not floor space, sets the real cooling load.</p>
+        <p>Two homes with the same floor area can have very different cooling needs. How much heat gets into the house matters just as much as its size.</p>
       </div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {
@@ -352,7 +352,7 @@ const schema = [
             { icon: 'sun', t: 'Windows and sun', d: 'Sunlight through glass is heat your AC has to remove. Large west facing windows catch the hottest afternoon sun, so those rooms can need far more cooling than rooms of the same size with small or shaded windows. Low E glass and shade trees help.' },
             { icon: 'maximize', t: 'Ceiling height', d: 'Our numbers assume 8 foot ceilings. Vaulted rooms and 10 foot ceilings hold more air, so lean toward the higher end.' },
             { icon: 'wind', t: 'Ductwork', d: 'Leaky or poorly insulated ducts lose cooled air before it reaches the rooms, especially in a hot attic. The AC can then struggle to keep up even when its rated capacity looks big enough on paper.' },
-            { icon: 'users', t: 'People and cooking', d: "Each person gives off heat, and so does a stove or oven in daily use. A household of six and a kitchen that cooks every night add load that a floor plan doesn't show." },
+            { icon: 'users', t: 'People and cooking', d: "Each person adds some heat, and cooking appliances add more. A kitchen in frequent use can raise the cooling load even though the floor area stays the same." },
             { icon: 'house', t: 'Layout and stories', d: 'Heat rises, so upstairs rooms in a two story home often run several degrees warmer. Open plans and closed rooms also move cooled air differently, which affects how even the temperature feels.' },
           ].map((f) => (
             <div class="card p-6">
@@ -376,7 +376,7 @@ const schema = [
     <div class="wrap">
       <div class="section-head">
         <span class="kicker">Oversizing and undersizing</span>
-        <h2>Too big or too small: what goes wrong</h2>
+        <h2>What happens when an AC is too big or too small?</h2>
         <p>Many homeowners pick the larger unit to be safe. That choice causes problems of its own.</p>
       </div>
       <div class="grid gap-4 lg:grid-cols-3">
@@ -390,7 +390,7 @@ const schema = [
         </div>
         <div class="rounded-[var(--radius-card)] bg-brand-600 p-7 text-white shadow-[var(--shadow-lift)]">
           <p class="flex items-center gap-2 font-display text-lg font-bold"><Icon name="circle-check" /> Right size</p>
-          <p class="mt-3 text-white/90">A correctly sized system runs longer, steadier cycles, which removes more humidity and keeps rooms even. Good installation, sealed ducts and regular maintenance still matter for comfort and bills.</p>
+          <p class="mt-3 text-white/90">A properly selected system can run longer, more consistent cycles, which helps hold a comfortable temperature and pull moisture from the air. Good installation, sealed ducts and regular maintenance still matter for comfort and bills.</p>
         </div>
       </div>
     </div>
@@ -402,9 +402,9 @@ const schema = [
         <span class="kicker">Buying the unit</span>
         <h2 class="mt-3 text-3xl sm:text-4xl">Standard AC sizes and how to find yours</h2>
         <div class="prose-site mt-5">
-          <p>Central air conditioners for homes usually come in half ton steps from 1.5 to 5 tons: 1.5, 2, 2.5, 3, 3.5, 4 and 5. That's why the calculator rounds your result to a size you can actually buy.</p>
+          <p>Home central air conditioners come in nominal capacities from about 1.5 to 5 tons, mostly in half ton steps. The sizes on offer vary by manufacturer and product line, and 4.5 ton units are uncommon, so the calculator compares your result with 1.5, 2, 2.5, 3, 3.5, 4 and 5 tons.</p>
           <p>Want to know what you have now? Check the data plate on the outdoor unit. Many model numbers include two digits for nominal capacity in thousands of BTU, such as 24, 30, 36, 42, 48 or 60, so a 36 would point to 36,000 BTU, or 3 tons. Conventions vary by manufacturer, though, so confirm with the plate's listed capacity or the product spec sheet.</p>
-          <p>Just don't assume your old size was right. Plenty of homes got oversized systems years ago, and new windows or extra insulation may have cut what you need since then.</p>
+          <p>An existing system isn't necessarily the right size for your home today. Added insulation, replacement windows, air sealing or a change in layout may have shifted its cooling needs since it went in.</p>
         </div>
       </div>
       <div class="window p-7" role="img" aria-label="Illustrative model number where the number 36 in the model number means 36,000 BTU, a 3 ton unit">
@@ -462,7 +462,7 @@ const schema = [
       <ul class="space-y-3">
         {
           [
-            { t: 'Capacity against the load', d: "Compare the unit's rated BTU per hour with the home's calculated cooling load, not just its tonnage on the quote." },
+            { t: 'Capacity against the load', d: "Compare the equipment's rated cooling capacity in BTU per hour with the home's calculated cooling load. Don't rely on the tonnage written on a quote alone." },
             { t: 'A Manual J calculation', d: 'Ask for one in writing. A quote based only on square footage or the old unit is a guess.' },
             { t: 'SEER2 rating', d: 'Higher SEER2 means better cooling efficiency under standard test conditions. Compare it across quotes for the same size.' },
             { t: 'Duct condition', d: 'Leaky or uninsulated ducts waste cooling no matter which unit you choose. Ask if they will be tested or sealed.' },
