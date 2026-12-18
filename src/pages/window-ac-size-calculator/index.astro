@@ -16,7 +16,7 @@ const rooms = [
   'Large living room',
   'Open living and dining area',
   'Large open-plan space',
-  'Past most window units; see big rooms below',
+  'See the guidance for large rooms below',
 ];
 const chart = ENERGY_STAR_CHART.slice(0, 10).map((r, i) => ({
   area: `${r.min.toLocaleString('en-US')} to ${r.max.toLocaleString('en-US')} sq ft`,
@@ -27,7 +27,7 @@ const chart = ENERGY_STAR_CHART.slice(0, 10).map((r, i) => ({
 const faqs = [
   {
     q: 'How many BTU do I need for a 12x12 room?',
-    a: 'A room measuring 12 by 12 feet is 144 sq ft, which the ENERGY STAR chart puts at 5,000 BTU/h. With strong sun, a hot attic overhead and a hot climate, the estimate rises to about 7,260 BTU/h, between 7,000 and 8,000 BTU/h window units.',
+    a: 'A room measuring 12 by 12 feet is 144 sq ft, which the ENERGY STAR chart puts at 5,000 BTU/h, assuming an 8-foot ceiling, average insulation and two occupants. With strong sun, a hot attic overhead and a hot climate, the estimate rises to about 7,260 BTU/h, between 7,000 and 8,000 BTU/h window units.',
   },
   {
     q: 'How many square feet does a 5,000 BTU window AC cool?',
@@ -272,15 +272,16 @@ const faqs = [
       </tbody>
     </table>
   </div>
-  <p>A few sizes are easy to miss in stores. Shelves jump from 6,000 to 8,000 and from 8,000 to 10,000, but 7,000 and 9,000 BTU/h units exist, and they're often the better match for a room in between.</p>
+  <p>A few sizes are easy to miss in stores. Stores often stock 6,000, 8,000 and 10,000 BTU/h models, but 7,000 and 9,000 BTU/h units exist, and they're often the better match for a room in between.</p>
+  <p>Where two rows meet, such as exactly 250 sq ft, the calculator uses the higher row, so 250 sq ft counts as 7,000 BTU/h.</p>
   <p>ENERGY STAR's chart continues past 1,200 sq ft, up to 34,000 BTU/h for 2,000 to 2,500 sq ft, but many residential window air conditioners have capacities of 24,000 BTU/h or less. Larger models exist, though choices and installation requirements get more restrictive as capacity rises. The calculator still estimates loads that large and then points you toward two units, a mini-split or a central system.</p>
 
   <h2 id="charts-disagree">Why window AC size charts don't agree</h2>
   <p>Look up one room size online and you'll often find three different answers. Each comes from a different source.</p>
   <ul>
     <li><strong>The rule of 20 BTU/h per square foot.</strong> Many guides multiply floor area by 20. It's easy to remember but runs low for small rooms: a room measuring 12 by 12 feet comes out at 2,880 BTU/h, which is below the capacity of most readily available window units.</li>
-    <li><strong>The ENERGY STAR chart.</strong> It's the published federal guidance, and it gives more for small rooms: 5,000 BTU/h for that 12 by 12 room and 8,000 BTU/h for 300 sq ft, where the rule of 20 BTU/h per square foot gives 6,000.</li>
-    <li><strong>The number on the box.</strong> Most 8,000 BTU/h listings say "cools up to 350 sq ft", the top of the ENERGY STAR row. Read a box claim as the most a unit handles in good conditions, not a target.</li>
+    <li><strong>The ENERGY STAR chart.</strong> It's the published federal guidance, and it recommends more cooling capacity for small rooms: 5,000 BTU/h for that 12 by 12 room and 8,000 BTU/h for 300 sq ft, where the rule of 20 BTU/h per square foot gives 6,000.</li>
+    <li><strong>The number on the box.</strong> Most 8,000 BTU/h listings say "cools up to 350 sq ft", the top of the ENERGY STAR row. Treat the advertised room coverage as a general sizing guide rather than a guarantee. Your actual cooling needs depend on sunlight, insulation, ceiling height and other room conditions.</li>
   </ul>
   <p>This calculator starts from the ENERGY STAR chart, then adjusts for your room.</p>
 
@@ -298,7 +299,7 @@ const faqs = [
         <tr><td>Strong sunlight</td><td>10% more</td><td>ENERGY STAR</td></tr>
         <tr><td>Extra occupants</td><td>600 BTU/h per person beyond two</td><td>ENERGY STAR</td></tr>
         <tr><td>Kitchen</td><td>4,000 BTU/h more</td><td>ENERGY STAR</td></tr>
-        <tr><td>Cool or hot climate</td><td>20% less or 20% more, with climate groups based on International Energy Conservation Code (IECC) zones</td><td>Calculator assumption</td></tr>
+        <tr><td>Cool or hot climate</td><td>20% less or 20% more; the climate groups use International Energy Conservation Code (IECC) zones for geographic context only, and those zones don't set these percentages</td><td>Calculator assumption</td></tr>
         <tr><td>Good or poor insulation</td><td>10% less or 10% more</td><td>Calculator assumption</td></tr>
         <tr><td>Attic or roof above</td><td>10% more</td><td>Calculator assumption</td></tr>
         <tr><td>Ceiling height</td><td>Half the extra volume above 8 feet, so 10 feet adds 12.5%</td><td>Calculator assumption</td></tr>
@@ -308,11 +309,11 @@ const faqs = [
   </div>
   <p>Humidity also affects how comfortable a room feels. An air conditioner removes moisture as well as heat, but this calculator doesn't estimate the moisture-removal load separately. Keep that limitation in mind if you live in a particularly humid climate.</p>
   <p>Last, it shows the window unit sizes on either side of your load. Window units come in fixed steps: 5,000, 6,000, 7,000, 8,000, 9,000, 10,000, 12,000, 14,000, 15,000, 18,000 and 24,000 BTU/h. These are shopping references rather than final equipment recommendations, so check each model's rated cooling capacity, installation requirements and electrical specifications before you choose.</p>
-  <p><strong>Example: a bedroom measuring 14 by 16 feet.</strong> At 224 sq ft, the chart gives 6,000 BTU/h. Two people sleep there, the window gets average sun, and the house sits in a mixed climate like Tennessee, so nothing else changes and the estimate stays at 6,000 BTU/h. Move the same room under a hot attic in Phoenix with afternoon sun and the adjustments multiply: 6,000 × 1.2 for the hot climate × 1.1 for the attic × 1.1 for the sun = 8,712 BTU/h. That sits between 8,000 and 9,000 BTU/h window units.</p>
+  <p><strong>Example: a bedroom measuring 14 by 16 feet</strong>, with an 8-foot ceiling, average insulation and two occupants. At 224 sq ft, the chart gives 6,000 BTU/h. The window gets average sun, and the home is in a mixed climate, such as Nashville, Tennessee, so nothing else changes and the estimate stays at 6,000 BTU/h. Move the same room under a hot attic in Phoenix with afternoon sun and the adjustments multiply: 6,000 × 1.2 for the hot climate × 1.1 for the attic × 1.1 for the sun = 8,712 BTU/h. That sits between 8,000 and 9,000 BTU/h window units.</p>
   <p>If you'd rather think in tons, 12,000 BTU/h equals one ton, and you can <a href="/btu-to-tons-converter/">convert BTU to tons</a> for any size.</p>
 
   <h2 id="size-up">Should you size up to be safe?</h2>
-  <p>Usually not. Conventional window units use a single-speed compressor that is either fully on or off. An oversized one cools the air fast, reaches the thermostat setting and shuts off before it has pulled much moisture out. The room feels cold and damp, and the constant on-and-off cycling, called short cycling, wears the compressor faster.</p>
+  <p>Usually not. Conventional window units use a single-speed compressor that is either fully on or off. An oversized one cools the air fast, reaches the thermostat setting and shuts off before it has pulled much moisture out. The room may feel cold and damp, and frequent on-and-off cycling, known as short cycling, can increase wear on the compressor and other components.</p>
   <p>Size up only for a reason you can name:</p>
   <ul>
     <li>The room gets strong afternoon sun through a west-facing window.</li>
@@ -320,7 +321,7 @@ const faqs = [
     <li>Three or more people use it regularly.</li>
     <li>It holds a stove, a gaming PC or other gear that runs for hours.</li>
   </ul>
-  <p>The calculator already accounts for these conditions when you enter them, so there's no need to add extra capacity automatically. Compare nearby unit sizes with your estimated cooling load, and consider a variable-speed model if you're between sizes. If you do buy bigger, choose an inverter window air conditioner, which has a variable-speed compressor. Its compressor can slow down as the room approaches the set temperature, allowing longer cooling cycles that may help control humidity.</p>
+  <p>The calculator already accounts for these conditions when you enter them, so there's no need to add extra capacity automatically. Compare nearby unit sizes with your estimated cooling load, and consider a variable-speed model if you're between sizes. If you're considering a larger inverter window air conditioner, check its minimum cooling capacity as well as its rated output. A variable-speed compressor can slow down as the room approaches the set temperature, allowing longer cooling cycles that may help control humidity.</p>
 
   <h2 id="window-outlet">Will it fit your window and your outlet?</h2>
   <p>A unit that cools the room is no use if it won't go in the window or run on the wall outlet. Check both before you buy.</p>
@@ -362,9 +363,9 @@ const faqs = [
       </thead>
       <tbody>
         <tr><td class="font-semibold text-ink">Window unit</td><td>A vertically sliding window</td><td>Use this calculator</td></tr>
-        <tr><td class="font-semibold text-ink">Through-the-wall unit</td><td>A sleeve built into an outside wall</td><td>Same BTU math as a window unit</td></tr>
+        <tr><td class="font-semibold text-ink">Through-the-wall unit</td><td>A sleeve built into an outside wall</td><td>Same basic cooling capacity calculation as a window unit</td></tr>
         <tr><td class="font-semibold text-ink">Portable unit</td><td>A room with a suitable outdoor exhaust opening</td><td>Rated by Seasonally Adjusted Cooling Capacity (SACC), which reads lower than older BTU figures, so compare the SACC number with your load</td></tr>
-        <tr><td class="font-semibold text-ink">Ductless mini-split</td><td>A small hole in the wall, no window needed</td><td>Available capacities vary by manufacturer; consider both rated and minimum cooling capacity for a small room</td></tr>
+        <tr><td class="font-semibold text-ink">Ductless mini-split</td><td>Indoor and outdoor units connected through an exterior wall</td><td>Available capacities vary by manufacturer; consider both rated and minimum cooling capacity for a small room</td></tr>
       </tbody>
     </table>
   </div>
