@@ -36,13 +36,13 @@ export const calculators: Calculator[] = [
     keywords: ['ac tonnage', 'tons', 'central air', 'whole house', 'square feet', 'btu', 'ac size'],
   },
   {
-    slug: 'ac-size-calculator',
-    name: 'AC Size Calculator',
-    short: 'BTU and tons for one room, using the ENERGY STAR sizing chart.',
+    slug: 'window-ac-size-calculator',
+    name: 'Window AC Size Calculator',
+    short: 'BTU, window unit size and plug type for one room.',
     category: 'cooling',
     live: true,
     popular: true,
-    keywords: ['ac size', 'btu', 'window ac', 'room', 'tonnage', 'air conditioner'],
+    keywords: ['window ac', 'window unit', 'btu', 'room', 'air conditioner', 'through the wall', 'ac size'],
   },
   {
     slug: 'btu-to-tons-converter',

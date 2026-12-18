@@ -25,7 +25,16 @@ Climate bands map to IECC climate zones: hot = zones 1 and 2, mixed = zones 3 an
 
 Tests: `src/lib/calc/tests/load.test.ts`.
 
-## AC Size Calculator (`src/lib/calc/acSize.ts`)
+## Window AC Size Calculator (`/window-ac-size-calculator/`, `src/lib/calc/load.ts`)
+
+1. Room load: `calculateRoomLoad`, the same engine as the homepage single-room mode (ENERGY STAR chart, ENERGY STAR adjustments, labelled site estimates, electronics at 3.412142 BTU/h per watt).
+2. Window size: `matchWindowUnit` picks the smallest of 5,000, 6,000, 7,000, 8,000, 9,000, 10,000, 12,000, 14,000, 15,000, 18,000 and 24,000 BTU that is at least 95% of the load (site rule), and shows the next size up. Above 24,000 BTU it returns no size.
+3. Plug note: `windowPlug` is typical, not a rule: up to 10,000 BTU a standard 115-volt plug; 12,000 to 15,000 BTU 115 volts with a dedicated circuit advised, some models 230 volts; 18,000 BTU and up usually a 230-volt outlet (retailer listings for 18,000 to 24,000 BTU units state a special 230V outlet is required).
+4. The old `/ac-size-calculator/` URL redirects here (301, `public/_redirects`).
+
+Tests: `src/lib/calc/tests/window.test.ts` checks the matching rule, the plug bands and every example number written on the page.
+
+## AC Size Calculator (engine kept in `acSize.ts`; the page was replaced by the Window AC Size Calculator) (`src/lib/calc/acSize.ts`)
 
 Source: ENERGY STAR, Room Air Conditioners, https://www.energystar.gov/products/room_air_conditioners (checked December 17, 2026).
 

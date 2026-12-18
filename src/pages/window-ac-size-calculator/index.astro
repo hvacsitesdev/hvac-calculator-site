@@ -1,0 +1,570 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import CallCta from '../../components/CallCta.astro';
+import Icon from '../../components/Icon.astro';
+import { APPLIANCE_WATTS } from '../../lib/calc/load';
+import { ENERGY_STAR_CHART } from '../../lib/calc/acSize';
+
+const rooms = [
+  'Small bedroom, home office',
+  'Standard bedroom',
+  'Large bedroom',
+  'Primary bedroom, small studio',
+  'Small living room',
+  'Living room, studio apartment',
+  'Large living room',
+  'Open living and dining area',
+  'Large open-plan space',
+  'Past most window units; see big rooms below',
+];
+const chart = ENERGY_STAR_CHART.slice(0, 10).map((r, i) => ({
+  area: `${r.min.toLocaleString('en-US')} to ${r.max.toLocaleString('en-US')} sq ft`,
+  btu: `${r.btu.toLocaleString('en-US')} BTU/h`,
+  room: rooms[i],
+}));
+
+const faqs = [
+  {
+    q: 'How many BTU do I need for a 12x12 room?',
+    a: 'A 12 by 12 ft room is 144 sq ft, which the ENERGY STAR chart puts at 5,000 BTU/h. With strong sun, a hot attic overhead and a hot climate, the load rises past 7,000 BTU/h, so a 7,000 BTU unit fits better.',
+  },
+  {
+    q: 'How many square feet does a 5,000 BTU window AC cool?',
+    a: 'ENERGY STAR rates 5,000 BTU/h for rooms of 100 to 150 sq ft. Many boxes claim more, so treat a higher number on the box as a best case for a shaded room.',
+  },
+  {
+    q: 'Is 8,000 BTU enough for a living room?',
+    a: 'For a living room just under 300 sq ft with three or four people, yes. A 350 sq ft living room with four people needs about 10,000 BTU.',
+  },
+  {
+    q: 'What size window AC do I need for 500 square feet?',
+    a: 'About 12,000 BTU for a bedroom or quiet room. A busy living room with four people and a TV comes out near 14,000 BTU, and a hot climate pushes it to 14,000 or 15,000.',
+  },
+  {
+    q: 'Can a window AC be too big for a room?',
+    a: 'Yes. It cools the air before it removes enough moisture, so the room feels cold and clammy, and the frequent cycling wears the compressor faster.',
+  },
+  {
+    q: 'Does a window air conditioner need its own circuit?',
+    a: 'Small units usually run fine on a shared 115-volt circuit. Units of about 12,000 BTU and up draw enough current that a circuit of their own is safer, and many 18,000 BTU and larger units need a 230-volt outlet. The spec sheet lists the exact plug and amps.',
+  },
+  {
+    q: 'Can one window AC cool two rooms?',
+    a: "Not well. Air from a window unit doesn't turn corners or pass through doorways easily. Size it for the room it sits in and give a second closed room its own unit.",
+  },
+  {
+    q: 'Do window air conditioners have SEER ratings?',
+    a: 'No. Room air conditioners are rated by CEER, the Combined Energy Efficiency Ratio. SEER and SEER2 apply to central systems and heat pumps.',
+  },
+];
+---
+
+<CalculatorLayout
+  slug="window-ac-size-calculator"
+  title="Window AC Size Calculator: How Many BTU Does My Room Need?"
+  description="Use our window AC size calculator to find the BTU your room needs. Enter the room size, sun and people, then see the unit size to buy and the plug it takes."
+  h1="Window AC Size Calculator"
+  updated="2026-12-18"
+  toc={[
+    { id: 'size-chart', label: 'Size chart' },
+    { id: 'charts-disagree', label: "Why charts don't agree" },
+    { id: 'how-it-works', label: 'How it works' },
+    { id: 'size-up', label: 'Should you size up?' },
+    { id: 'window-outlet', label: 'Window and outlet' },
+    { id: 'special-rooms', label: 'Rooms that break the chart' },
+    { id: 'compare', label: 'Other room units' },
+    { id: 'efficiency', label: 'Efficiency (CEER)' },
+    { id: 'faqs', label: 'FAQs' },
+  ]}
+  faqs={faqs}
+>
+  <p slot="intro">
+    Use this window AC size calculator to find the BTU your room needs, the window unit size to look for and the kind of outlet that size usually plugs into. Most bedrooms land between 5,000 and 8,000 BTU, and living rooms often need 10,000 to 14,000.
+  </p>
+
+  <section slot="tool" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Window AC size calculator">
+    <div class="card min-w-0 p-5 sm:p-7">
+<form id="window-form" class="min-w-0" novalidate aria-label="Window AC size calculator">
+            
+
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div role="radiogroup" aria-label="Enter size as" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                  <input type="radio" name="sizeby" value="dims" class="sr-only" checked /> Length and width
+                </label>
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                  <input type="radio" name="sizeby" value="area" class="sr-only" /> Floor area
+                </label>
+              </div>
+              <div role="radiogroup" aria-label="Units" class="ml-auto inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                  <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
+                </label>
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                  <input type="radio" name="units" value="m" class="sr-only" /> Meters
+                </label>
+              </div>
+            </div>
+
+            <div class="mt-4 grid gap-4 sm:grid-cols-3">
+              <div data-size="dims" class="hidden">
+                <label for="length" class="label">Room length</label>
+                <div class="relative">
+                  <input id="length" type="number" inputmode="decimal" min="0" step="any" value="14" class="field pr-12" aria-describedby="length-err" />
+                  <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+                </div>
+                <p id="length-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+              <div data-size="dims" class="hidden">
+                <label for="width" class="label">Room width</label>
+                <div class="relative">
+                  <input id="width" type="number" inputmode="decimal" min="0" step="any" value="16" class="field pr-12" aria-describedby="width-err" />
+                  <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+                </div>
+                <p id="width-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+              <div data-size="area" class="hidden sm:col-span-2">
+                <label for="area" class="label">Room floor area</label>
+                <div class="relative">
+                  <input id="area" type="number" inputmode="decimal" min="0" step="any" value="224" class="field pr-16" aria-describedby="area-err" />
+                  <span data-unit="area" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">sq ft</span>
+                </div>
+                <p id="area-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+              <div>
+                <label for="ceiling" class="label">Ceiling height</label>
+                <div class="relative">
+                  <input id="ceiling" type="number" inputmode="decimal" min="0" step="any" value="8" class="field pr-12" aria-describedby="ceiling-err" />
+                  <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+                </div>
+                <p id="ceiling-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+            </div>
+            <p class="hint mt-1" data-size="dims" hidden>Area: <span data-out="dims-area">224 sq ft</span></p>
+
+            <fieldset class="mt-5">
+              <legend class="label">Your climate</legend>
+              <div class="grid gap-2 sm:grid-cols-3">
+                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                  <input type="radio" name="climate" value="cool" class="sr-only" />
+                  <span class="block font-semibold text-ink">Cool</span>
+                  <span class="block text-xs text-muted">IECC zones 5 to 8: Chicago, Denver, Boston, Minneapolis</span>
+                </label>
+                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                  <input type="radio" name="climate" value="mixed" class="sr-only" checked />
+                  <span class="block font-semibold text-ink">Mixed</span>
+                  <span class="block text-xs text-muted">IECC zones 3 and 4: Atlanta, Dallas, Nashville, Washington, DC</span>
+                </label>
+                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                  <input type="radio" name="climate" value="hot" class="sr-only" />
+                  <span class="block font-semibold text-ink">Hot</span>
+                  <span class="block text-xs text-muted">IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="insulation" class="label">Insulation and air sealing</label>
+                <select id="insulation" class="field">
+                  <option value="good">Good: newer or upgraded home</option>
+                  <option value="average" selected>Average</option>
+                  <option value="poor">Poor: older, drafty, thin attic insulation</option>
+                </select>
+              </div>
+              <div>
+                <label for="above" class="label">Directly above the room</label>
+                <select id="above" class="field">
+                  <option value="room" selected>Another room</option>
+                  <option value="attic">Attic or roof</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label for="roomtype" class="label">Room type</label>
+                  <select id="roomtype" class="field">
+                    <option value="bedroom" selected>Bedroom</option>
+                    <option value="living">Living room</option>
+                    <option value="office">Home office</option>
+                    <option value="kitchen">Kitchen</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="sun" class="label">Sun exposure</label>
+                  <select id="sun" class="field">
+                    <option value="shaded">Heavily shaded</option>
+                    <option value="average" selected>Average</option>
+                    <option value="sunny">Very sunny</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="occupants" class="label">People in the room</label>
+                  <input id="occupants" type="number" inputmode="numeric" min="0" step="1" value="2" class="field" aria-describedby="occupants-err" />
+                  <p id="occupants-err" class="mt-1 text-xs text-bad" hidden></p>
+                </div>
+              </div>
+
+              <details class="group mt-4 rounded-[var(--radius-field)] border border-line">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                  <span>Electronics in the room <span class="font-normal text-muted">(optional)</span></span>
+                  <Icon name="chevron-down" size={16} class="text-muted transition group-open:rotate-180" />
+                </summary>
+                <div class="grid grid-cols-2 gap-3 border-t border-line p-4 sm:grid-cols-5">
+                  {[
+                    { id: 'tv', l: 'TVs', w: APPLIANCE_WATTS.tv },
+                    { id: 'computer', l: 'Computers', w: APPLIANCE_WATTS.computer },
+                    { id: 'console', l: 'Game consoles', w: APPLIANCE_WATTS.console },
+                    { id: 'fridge', l: 'Mini fridges', w: APPLIANCE_WATTS.fridge },
+                  ].map((a) => (
+                    <div>
+                      <label for={`ap-${a.id}`} class="label">{a.l}</label>
+                      <input id={`ap-${a.id}`} data-watts={a.w} type="number" inputmode="numeric" min="0" step="1" value="0" class="field" />
+                      <p class="hint">about {a.w} W each</p>
+                    </div>
+                  ))}
+                  <div>
+                    <label for="ap-other" class="label">Other (watts)</label>
+                    <input id="ap-other" type="number" inputmode="numeric" min="0" step="any" value="0" class="field" />
+                    <p class="hint">lamps, aquarium</p>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
+          </form>    </div>
+    <section id="window-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
+      <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Estimated cooling load</p>
+      <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="btu">6,000</span> <span class="text-2xl font-medium text-body">BTU/h</span></p>
+      <p class="mt-1 text-sm text-body">About <span data-out="tons">0.50</span> tons</p>
+
+      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes">
+        <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-sm text-muted">Window unit to look for</span><span class="font-semibold text-ink">6,000 BTU</span></div>
+        <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-sm text-muted">Next size up</span><span class="font-semibold text-ink">7,000 BTU</span></div>
+      </div>
+      <p class="mt-3 flex gap-2 text-sm text-ink"><Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" /><span data-out="plug">Usually a standard 115-volt plug. Check the plug type and amps on the spec sheet.</span></p>
+
+      <CallCta variant="result" />
+
+      <div class="mt-5">
+        <p class="text-sm font-semibold text-ink">Where the load comes from</p>
+        <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-surface" data-out="bar" aria-hidden="true"></div>
+        <ul class="mt-3 space-y-1.5 text-sm" data-out="items"></ul>
+      </div>
+
+      <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
+      <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
+      <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">A preliminary estimate from room details. Check the window size and plug on the product listing before you buy.</p>
+    </section>
+  </section>
+
+  <h2 id="size-chart">Window air conditioner size chart</h2>
+  <p>Start with floor area. Measure the length and width of the room in feet and multiply them, so a 14 by 16 ft bedroom is 224 sq ft. Then find your row below. These capacities come from the ENERGY STAR room air conditioner chart, which assumes 8-foot ceilings, two people and average sun.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th scope="col">Room area</th><th scope="col">Cooling capacity</th><th scope="col">Typical room</th></tr>
+      </thead>
+      <tbody>
+        {
+          chart.map((r) => (
+            <tr>
+              <td class="font-semibold text-ink">{r.area}</td>
+              <td>{r.btu}</td>
+              <td>{r.room}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p>A few sizes are easy to miss in stores. Shelves jump from 6,000 to 8,000 and from 8,000 to 10,000, but 7,000 and 9,000 BTU units exist, and they're often the better match for a room in between.</p>
+
+  <h2 id="charts-disagree">Why window AC size charts don't agree</h2>
+  <p>Look up one room size online and you'll often find three different answers. Each comes from a different source.</p>
+  <ul>
+    <li><strong>The 20 BTU per square foot rule.</strong> Many guides multiply floor area by 20. It's easy to remember but runs low for small rooms: a 12 by 12 ft room comes out at 2,880 BTU, and no window unit that small is sold.</li>
+    <li><strong>The ENERGY STAR chart.</strong> It's the published federal guidance, and it gives more for small rooms: 5,000 BTU/h for that 12 by 12 room and 8,000 BTU/h for 300 sq ft, where the 20-per-foot rule gives 6,000.</li>
+    <li><strong>The number on the box.</strong> Most 8,000 BTU listings say "cools up to 350 sq ft", the top of the ENERGY STAR row. Read a box claim as the most a unit handles in good conditions, not a target.</li>
+  </ul>
+  <p>This calculator starts from the ENERGY STAR chart, then adjusts for your room.</p>
+
+  <h2 id="how-it-works">How the window AC size calculator works</h2>
+  <p>Your result starts with the ENERGY STAR capacity for your floor area. ENERGY STAR then adds four adjustments of its own: take 10% off for a heavily shaded room, add 10% for a very sunny one, add 600 BTU/h for each regular occupant beyond two, and add 4,000 BTU/h for a kitchen.</p>
+  <p>On top of that, the calculator lets you account for things the chart can't see: your climate, insulation, an attic or roof directly overhead, a ceiling higher than 8 feet, and electronics running in the room. Those are our own simplified estimates, not published standards, and the result labels each one so you can see exactly what moved the number.</p>
+  <p>Last, it matches the load to a window unit you can buy. Window units come in fixed steps: 5,000, 6,000, 7,000, 8,000, 9,000, 10,000, 12,000, 14,000, 15,000, 18,000 and 24,000 BTU. We pick the smallest size that covers at least 95% of the load, and show the next size up beside it.</p>
+  <p><strong>Example: a 14 by 16 ft bedroom.</strong> At 224 sq ft, the chart gives 6,000 BTU/h. Two people sleep there, the window gets average sun, and the house sits in a mixed climate like Tennessee, so nothing else changes and the answer is a 6,000 BTU unit. Move the same room under a hot attic in Phoenix with afternoon sun and the load climbs past 8,700 BTU/h, which points to a 9,000 BTU unit instead.</p>
+  <p>If you'd rather think in tons, 12,000 BTU/h equals one ton, and you can <a href="/btu-to-tons-converter/">convert BTU to tons</a> for any size.</p>
+
+  <h2 id="size-up">Should you size up to be safe?</h2>
+  <p>Usually not. Most window units have a single-speed compressor that is either fully on or off. An oversized one cools the air fast, reaches the thermostat setting and shuts off before it has pulled much moisture out. The room feels cold and damp, and the constant on-and-off cycling, called short cycling, wears the compressor faster.</p>
+  <p>Size up only for a reason you can name:</p>
+  <ul>
+    <li>The room gets strong afternoon sun through a west-facing window.</li>
+    <li>It sits under a hot roof or attic.</li>
+    <li>Three or more people use it regularly.</li>
+    <li>It holds a stove, a gaming PC or other gear that runs for hours.</li>
+  </ul>
+  <p>The calculator already adds these when you enter them, so if none apply, trust the smaller size. If you do buy bigger, choose a model with a variable-speed compressor. It slows down instead of switching off, which keeps humidity under control.</p>
+
+  <h2 id="window-outlet">Will it fit your window and your outlet?</h2>
+  <p>A unit that cools the room is no use if it won't go in the window or run on the wall outlet. Check both before you buy.</p>
+  <h3>Measure the window</h3>
+  <ol class="mb-4 list-decimal space-y-1.5 pl-6">
+    <li>Raise the lower sash and measure the width between the inside edges of the frame.</li>
+    <li>Measure the height from the sill to the bottom of the raised sash.</li>
+    <li>Compare both with the minimum window size printed in the product listing. Bigger units need wider and taller openings.</li>
+    <li>Check for a storm window frame that sits higher than the sill. The unit has to clear it.</li>
+  </ol>
+  <p>Standard window units need a window that slides up and down. A casement window that cranks open or a narrow slider needs a unit built for that shape, or a different type of air conditioner.</p>
+  <h3>Check the outlet</h3>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th scope="col">Unit size</th><th scope="col">What to expect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="font-semibold text-ink">5,000 to 10,000 BTU</td><td>Usually a standard 115-volt plug</td></tr>
+        <tr><td class="font-semibold text-ink">12,000 to 15,000 BTU</td><td>Usually 115 volts, but it draws enough current that a circuit of its own is wise; some models need 230 volts</td></tr>
+        <tr><td class="font-semibold text-ink">18,000 to 24,000 BTU</td><td>Usually a special 230-volt outlet</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>These are typical, so read the plug type and amps on the spec sheet before you buy. Most manuals also say not to run a window unit on an extension cord.</p>
+
+  <h2 id="special-rooms">Rooms that break the chart</h2>
+  <p>Some rooms don't fit a floor-area chart, and these are the ones that cause most buying mistakes.</p>
+  <p><strong>Rooms under 150 sq ft.</strong> Manufacturers rarely make window units smaller than 5,000 BTU, so a small bedroom gets a 5,000 even if it needs less. Run it on low fan speed, or pick a variable-speed model.</p>
+  <p><strong>Studios and open kitchens.</strong> If the stove shares the room, count it as a kitchen. A 290 sq ft studio comes out at 7,000 BTU/h as a bedroom and 11,000 BTU/h as a kitchen, which points to a 12,000 BTU unit.</p>
+  <p><strong>Two rooms through a doorway.</strong> A window unit blows air in one direction, and a doorway is a small opening. If two spaces open into each other with no door between them, add their floor areas and enter the total. A second room behind a door usually needs its own unit.</p>
+  <p><strong>Big rooms.</strong> Window units top out around 24,000 BTU, and choices thin out above 15,000. If your load goes past that, or the space has corners the air can't reach, two smaller units in two windows cool it more evenly than one large one. For a whole floor or a whole house, a <a href="/">whole-home tonnage estimate</a> will point you toward a mini-split or central system instead.</p>
+
+  <h2 id="compare">Window units compared with other room air conditioners</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th scope="col">Type</th><th scope="col">Fits</th><th scope="col">Sizing note</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="font-semibold text-ink">Window unit</td><td>A window that slides up and down</td><td>Use this calculator</td></tr>
+        <tr><td class="font-semibold text-ink">Through-the-wall unit</td><td>A sleeve built into an outside wall</td><td>Same BTU math as a window unit</td></tr>
+        <tr><td class="font-semibold text-ink">Portable unit</td><td>Any room with a window for the exhaust hose</td><td>Rated by Seasonally Adjusted Cooling Capacity (SACC), which reads lower than older BTU figures, so compare the SACC number with your load</td></tr>
+        <tr><td class="font-semibold text-ink">Ductless mini-split</td><td>A small hole in the wall, no window needed</td><td>Smallest indoor units are usually 9,000 BTU</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="efficiency">How window AC efficiency is rated</h2>
+  <p>Window and other room units use the Combined Energy Efficiency Ratio (CEER), not the SEER rating used for central air. CEER counts the power used while cooling and the small amount used on standby. A higher CEER means lower running costs for the same cooling, and <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR certified room air conditioners</a> list it with every model.</p>
+</CalculatorLayout>
+
+<script>
+  import { calculateRoomLoad, matchWindowUnit, windowPlug, type Insulation, type Above, type LoadItem, type Source } from '../../lib/calc/load';
+  import { AcSizeError, type SunExposure } from '../../lib/calc/acSize';
+  import type { Climate } from '../../lib/calc/wholeHome';
+  import { metersToFeet, sqmToSqft } from '../../lib/calc/units';
+
+  const form = document.getElementById('window-form') as HTMLFormElement;
+  const result = document.getElementById('window-result') as HTMLElement;
+  const out = (k: string) => result.querySelector(`[data-out="${k}"]`) as HTMLElement;
+  const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
+  const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
+  const checked = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value;
+
+  const SOURCE_LABEL: Record<Source, string> = {
+    'energy-star': 'ENERGY STAR',
+    'rule-of-thumb': 'Rule of thumb',
+    physics: 'Watts to BTU',
+    estimate: 'Estimate',
+  };
+  const COLORS = ['#1e5eff', '#5b8cff', '#e8590c', '#f59f00', '#12b886', '#7950f2', '#e64980', '#868e96', '#15aabf'];
+  const PLUG = {
+    standard: 'Usually a standard 115-volt plug. Check the plug type and amps on the spec sheet.',
+    dedicated: 'Usually 115 volts, but it draws enough current that a circuit of its own is wise. Some models need 230 volts, so check the spec sheet.',
+    'high-voltage': 'Usually needs a special 230-volt outlet. Check the plug type on the spec sheet before you buy.',
+  };
+
+  function setError(id: string, msg: string) {
+    const input = $(id);
+    const err = document.getElementById(`${id}-err`);
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (err) {
+      err.textContent = msg;
+      err.hidden = !msg;
+    }
+  }
+
+  function fail(msg: string) {
+    out('error').textContent = msg;
+    out('error').classList.remove('hidden');
+    result.classList.add('opacity-60');
+  }
+
+  function num(id: string): number | null {
+    const raw = $(id).value.trim();
+    const v = Number(raw);
+    return raw === '' || !Number.isFinite(v) ? null : v;
+  }
+
+  function syncForm() {
+    const metric = checked('units') === 'm';
+    const sizeBy = checked('sizeby');
+    form.querySelectorAll<HTMLElement>('[data-size="dims"]').forEach((el) => {
+      el.classList.toggle('hidden', sizeBy !== 'dims');
+      el.hidden = sizeBy !== 'dims';
+    });
+    form.querySelectorAll<HTMLElement>('[data-size="area"]').forEach((el) => el.classList.toggle('hidden', sizeBy !== 'area'));
+    form.querySelectorAll<HTMLElement>('[data-unit="len"]').forEach((el) => (el.textContent = metric ? 'm' : 'ft'));
+    form.querySelectorAll<HTMLElement>('[data-unit="area"]').forEach((el) => (el.textContent = metric ? 'sq m' : 'sq ft'));
+  }
+
+  function row(label: string, value: string) {
+    return `<div class="flex items-center justify-between gap-3 px-4 py-3"><span class="whitespace-nowrap text-sm text-muted">${label}</span><span class="text-right font-semibold text-ink">${value}</span></div>`;
+  }
+
+  function showItems(items: LoadItem[], total: number) {
+    const positive = items.filter((i) => i.btu > 0);
+    const sum = positive.reduce((a, b) => a + b.btu, 0);
+    out('bar').innerHTML = positive
+      .map((i) => `<span style="width:${(i.btu / sum) * 100}%;background:${COLORS[items.indexOf(i) % COLORS.length]}"></span>`)
+      .join('');
+    out('items').innerHTML =
+      items
+        .map((i) => {
+          const sign = i.key === 'base' ? '' : i.btu >= 0 ? '+' : '−';
+          const tag = `<span class="ml-1.5 whitespace-nowrap rounded bg-surface px-1.5 py-0.5 text-[11px] font-medium text-muted">${SOURCE_LABEL[i.source]}</span>`;
+          return `<li class="flex items-center justify-between gap-3"><span class="flex min-w-0 items-center gap-2"><i class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${COLORS[items.indexOf(i) % COLORS.length]}"></i><span class="truncate">${i.label}</span>${tag}</span><span class="shrink-0 font-medium text-ink">${sign}${n0(Math.abs(i.btu))}</span></li>`;
+        })
+        .join('') + `<li class="flex justify-between gap-3 border-t border-heat-600/20 pt-1.5 font-semibold text-ink"><span>Total</span><span>${n0(total)} BTU/h</span></li>`;
+  }
+
+  function run() {
+    syncForm();
+    out('error').classList.add('hidden');
+    out('note').classList.add('hidden');
+    result.classList.remove('opacity-60');
+    ['area', 'length', 'width', 'ceiling', 'occupants'].forEach((id) => setError(id, ''));
+
+    const metric = checked('units') === 'm';
+    let areaSqft: number;
+    if (checked('sizeby') === 'dims') {
+      const l = num('length');
+      const w = num('width');
+      if (l === null || l <= 0) {
+        setError('length', 'Enter a length greater than zero.');
+        return fail('Check the room length.');
+      }
+      if (w === null || w <= 0) {
+        setError('width', 'Enter a width greater than zero.');
+        return fail('Check the room width.');
+      }
+      areaSqft = metric ? metersToFeet(l) * metersToFeet(w) : l * w;
+      (form.querySelector('[data-out="dims-area"]') as HTMLElement).textContent = metric
+        ? `${(l * w).toFixed(1)} sq m (${n0(areaSqft)} sq ft)`
+        : `${n0(areaSqft)} sq ft`;
+    } else {
+      const a = num('area');
+      if (a === null || a <= 0) {
+        setError('area', 'Enter a floor area greater than zero.');
+        return fail('Check the floor area.');
+      }
+      areaSqft = metric ? sqmToSqft(a) : a;
+    }
+
+    const c = num('ceiling');
+    const ceilingFt = c === null ? NaN : metric ? metersToFeet(c) : c;
+    if (!(ceilingFt >= 7 && ceilingFt <= 20)) {
+      setError('ceiling', metric ? 'Enter a height between 2.1 and 6.1 m.' : 'Enter a height between 7 and 20 ft.');
+      return fail('Check the ceiling height.');
+    }
+
+    const occ = num('occupants');
+    if (occ === null || !Number.isInteger(occ) || occ < 0) {
+      setError('occupants', 'Enter a whole number of people, such as 2.');
+      return fail('Check the number of people.');
+    }
+    let watts = 0;
+    form.querySelectorAll<HTMLInputElement>('[data-watts]').forEach((el) => {
+      const n = Number(el.value);
+      if (Number.isFinite(n) && n > 0) watts += n * Number(el.dataset.watts);
+    });
+    const other = Number($('ap-other').value);
+    if (Number.isFinite(other) && other > 0) watts += other;
+
+    try {
+      const r = calculateRoomLoad({
+        areaSqft,
+        ceilingFt,
+        climate: checked('climate') as Climate,
+        insulation: $<HTMLSelectElement>('insulation').value as Insulation,
+        above: $<HTMLSelectElement>('above').value as Above,
+        sun: $<HTMLSelectElement>('sun').value as SunExposure,
+        occupants: occ,
+        kitchen: $<HTMLSelectElement>('roomtype').value === 'kitchen',
+        applianceWatts: watts,
+      });
+      const m = matchWindowUnit(r.totalBtu);
+      out('btu').textContent = n0(r.totalBtu);
+      out('tons').textContent = r.tons.toFixed(2);
+      showItems(r.items, r.totalBtu);
+
+      if (m.size) {
+        out('sizes').innerHTML =
+          row('Window unit to look for', `${n0(m.size)} BTU`) + (m.nextUp ? row('Next size up', `${n0(m.nextUp)} BTU`) : row('Next size up', 'None, this is the largest'));
+        out('plug').textContent = PLUG[windowPlug(m.size)];
+      } else {
+        out('sizes').innerHTML = row('Window unit to look for', 'Above 24,000 BTU');
+        out('plug').textContent = 'No single window unit is this large. Two smaller units, a mini-split or a central system will do the job better.';
+      }
+
+      if (r.totalBtu < 5000 * 0.95 || r.belowChart) {
+        out('note').textContent = 'Your room is at or below the smallest window unit sold. A 5,000 BTU unit on low fan speed, or a variable-speed model, is the best fit.';
+        out('note').classList.remove('hidden');
+      } else if (m.size && m.size >= 15000) {
+        out('note').textContent = 'Large window units are heavy and need a wide window. For a big or oddly shaped room, two smaller units often cool more evenly.';
+        out('note').classList.remove('hidden');
+      }
+    } catch (e) {
+      if (e instanceof AcSizeError) return fail(e.message);
+      throw e;
+    }
+  }
+
+  let lastUnits = checked('units');
+  form.querySelectorAll('input[name="units"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const next = checked('units');
+      if (next === lastUnits) return;
+      const toM = next === 'm';
+      const ft = metersToFeet(1);
+      const conv = (id: string, factor: number, digits: number) => {
+        const v = Number($(id).value);
+        if ($(id).value !== '' && Number.isFinite(v)) $(id).value = String(Math.round((toM ? v / factor : v * factor) * 10 ** digits) / 10 ** digits);
+      };
+      conv('length', ft, 2);
+      conv('width', ft, 2);
+      conv('ceiling', ft, 2);
+      conv('area', ft * ft, toM ? 1 : 0);
+      lastUnits = next;
+    }),
+  );
+  form.querySelectorAll('input[name="sizeby"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const l = Number($('length').value);
+      const w = Number($('width').value);
+      if (checked('sizeby') === 'area' && l > 0 && w > 0) $('area').value = String(Math.round(l * w * 10) / 10);
+    }),
+  );
+
+  form.addEventListener('input', run);
+  form.addEventListener('change', run);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run();
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  run();
+</script>

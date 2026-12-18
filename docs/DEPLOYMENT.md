@@ -36,8 +36,8 @@ FTP works too: upload everything inside `dist` into the document root with FileZ
 
 ## 5. Test the live site
 
-- Open `/`, `/calculators/`, `/ac-size-calculator/` and `/btu-to-tons-converter/`.
-- Open `/ac-size-calculator` without the slash: it should redirect to the version with the slash.
+- Open `/`, `/calculators/`, `/window-ac-size-calculator/` and `/btu-to-tons-converter/`.
+- Open `/window-ac-size-calculator` without the slash: it should redirect to the version with the slash.
 - Open `http://` and `www.` versions: both should land on `https://daformshub.com/`.
 - Open a made up URL such as `/test-404/`: you should see the custom 404 page.
 - Use each calculator once with real numbers.

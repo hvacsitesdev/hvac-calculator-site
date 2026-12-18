@@ -50,7 +50,7 @@ Press `Ctrl + C` in the terminal to stop the local server.
 
 1. Write the formula as a function in `src/lib/calc/` and add tests in `src/lib/calc/tests/`.
 2. Add an entry to `src/data/calculators.ts` with `live: true`.
-3. Copy `src/pages/ac-size-calculator/` to a new folder named after the URL, then change the form, the script and the content.
+3. Copy `src/pages/window-ac-size-calculator/` to a new folder named after the URL, then change the form, the script and the content.
 4. Run `npm run check`.
 
 The homepage, category pages, menus, footer, related links and sitemap update on their own.

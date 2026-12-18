@@ -169,3 +169,30 @@ export function calculateHomeLoad(input: HomeInput): HomeResult {
 
 /** Typical running watts for common heat sources. Approximate; users can override with their own total. */
 export const APPLIANCE_WATTS = { tv: 100, computer: 150, console: 150, lights: 60, fridge: 100 } as const;
+
+/**
+ * Window unit matching. Site rule: the smallest common window size that covers at least 95% of the load,
+ * because a single-speed unit slightly under the load dries the air better than one a full size over.
+ */
+export const WINDOW_SIZES = [5000, 6000, 7000, 8000, 9000, 10000, 12000, 14000, 15000, 18000, 24000];
+export const WINDOW_MATCH_SHARE = 0.95;
+
+export interface WindowMatch {
+  size: number | null;
+  nextUp: number | null;
+}
+
+export function matchWindowUnit(loadBtu: number): WindowMatch {
+  const i = WINDOW_SIZES.findIndex((s) => s >= loadBtu * WINDOW_MATCH_SHARE);
+  if (i === -1) return { size: null, nextUp: null };
+  return { size: WINDOW_SIZES[i], nextUp: WINDOW_SIZES[i + 1] ?? null };
+}
+
+export type PlugNote = 'standard' | 'dedicated' | 'high-voltage';
+
+/** Typical plug for a window unit of this size. Model dependent: always check the spec sheet. */
+export function windowPlug(sizeBtu: number): PlugNote {
+  if (sizeBtu <= 10000) return 'standard';
+  if (sizeBtu <= 15000) return 'dedicated';
+  return 'high-voltage';
+}
