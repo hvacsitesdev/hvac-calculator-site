@@ -44,7 +44,7 @@ const faqs = [
   },
   {
     q: 'Do heat pumps use the same tonnage as air conditioners?',
-    a: 'Yes, heat pumps are rated in tons the same way, and their cooling capacity is measured the same way. In cold climates, though, the winter heating load is often bigger than the summer cooling load, so a heat pump there may need to be sized for heating instead.',
+    a: "Yes. Heat pumps use the same cooling capacity measurements as air conditioners, with one ton equal to 12,000 BTU per hour. Because a heat pump also heats your home, though, choosing one should account for your winter heating load, your summer cooling load and how the system performs at your area's design temperatures.",
   },
   {
     q: 'Does ceiling height affect AC sizing?',
@@ -52,7 +52,7 @@ const faqs = [
   },
   {
     q: 'How accurate is an online AC calculator?',
-    a: "It gives you a preliminary estimate, not a substitute for a professional load calculation. Our whole-home mode uses floor area, a broad climate band, an insulation rating and ceiling height. It can't measure your window area and direction, actual air leakage, duct condition or your area's design temperatures, and each of those can move the real load by a lot. A Manual J calculation measures them, which is why it's the standard for sizing central AC. Use this estimate as a starting point when comparing systems.",
+    a: "It gives you a preliminary estimate, not a substitute for a professional load calculation. Our whole-home mode uses floor area, a broad climate band, an insulation rating and ceiling height. It can't measure your window area and direction, actual air leakage, duct condition or your area's design temperatures, and each of those can move the real load by a lot. A Manual J calculation accounts for these factors, using your home's construction and local design conditions, to estimate its heating and cooling loads more accurately. Use this estimate as a starting point when comparing systems.",
   },
 ];
 
@@ -182,7 +182,7 @@ const schema = [
                 <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
                   <input type="radio" name="climate" value="hot" class="sr-only" />
                   <span class="block font-semibold text-ink">Hot</span>
-                  <span class="block text-xs text-muted">IECC zones 1 and 2: Florida, Houston, New Orleans, Phoenix</span>
+                  <span class="block text-xs text-muted">IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix</span>
                 </label>
               </div>
             </fieldset>
@@ -363,23 +363,24 @@ const schema = [
                 <tr><th scope="col">Climate</th><th scope="col">Cooling rate</th><th scope="col">Sq ft per ton</th><th scope="col">Similar rule published by</th></tr>
               </thead>
               <tbody>
-                <tr><td>Cool</td><td>{CLIMATE_RATES.cool} BTU per sq ft</td><td>600</td><td>Carrier's general sizing rule</td></tr>
-                <tr><td>Mixed</td><td>{CLIMATE_RATES.mixed} BTU per sq ft</td><td>480</td><td>Angi's AC tonnage formula</td></tr>
-                <tr><td>Hot</td><td>{CLIMATE_RATES.hot} BTU per sq ft</td><td>400</td><td>Common hot climate rule of 1 ton per 400 sq ft</td></tr>
+                <tr><td>Cool</td><td>{CLIMATE_RATES.cool} BTU/h per sq ft</td><td>600</td><td>Carrier's general sizing rule</td></tr>
+                <tr><td>Mixed</td><td>{CLIMATE_RATES.mixed} BTU/h per sq ft</td><td>480</td><td>Angi's AC tonnage formula</td></tr>
+                <tr><td>Hot</td><td>{CLIMATE_RATES.hot} BTU/h per sq ft</td><td>400</td><td>Common hot climate rule of 1 ton per 400 sq ft</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="rounded-[var(--radius-field)] bg-page px-4 py-3 text-ink">As a formula: <strong>tons = square feet × BTU per square foot ÷ 12,000</strong>.</p>
+          <p class="rounded-[var(--radius-field)] bg-page px-4 py-3 text-ink">As a formula: <strong>tons = square feet × BTU/h per square foot ÷ 12,000</strong>.</p>
+          <p class="mt-3 text-sm">The climate groups used here are simplified categories for estimating cooling demand. IECC climate zones provide geographic context, but they don't set the cooling rates used by this calculator.</p>
         </div>
         <div class="card min-w-0 p-7">
           <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="ruler" /></span>
           <h3 class="mt-4 text-xl">Single room</h3>
-          <p class="mt-2">For a single room we start with the ENERGY STAR room air conditioner sizing chart, which matches floor area to a capacity. ENERGY STAR's own four adjustments come next. On top of those, the calculator lets you account for climate, insulation, an attic overhead, ceiling height and electronics, each shown as its own line in your result.</p>
+          <p class="mt-2">For a single room, we start with the ENERGY STAR room air conditioner sizing chart, which matches floor area to a capacity. ENERGY STAR's own four adjustments come next. On top of those, the calculator lets you account for climate, insulation, an attic overhead, ceiling height and electronics, each shown as its own line in your result.</p>
           <ul class="mt-5 grid gap-2 text-sm sm:grid-cols-2">
             <li class="pill !justify-start"><Icon name="arrow-down" size={16} class="text-brand-600" /> Shaded: 10% less</li>
             <li class="pill !justify-start"><Icon name="arrow-up" size={16} class="text-heat-600" /> Very sunny: 10% more</li>
-            <li class="pill !justify-start"><Icon name="users" size={16} class="text-brand-600" /> 600 BTU per extra person</li>
-            <li class="pill !justify-start"><Icon name="chef-hat" size={16} class="text-heat-600" /> Kitchen: 4,000 BTU more</li>
+            <li class="pill !justify-start"><Icon name="users" size={16} class="text-brand-600" /> 600 BTU/h per person beyond two</li>
+            <li class="pill !justify-start"><Icon name="chef-hat" size={16} class="text-heat-600" /> Kitchen: 4,000 BTU/h more</li>
           </ul>
           <p class="mt-5">Both methods give an estimated capacity you can compare with the equipment sizes on offer. The result is a sizing reference, not a final equipment selection.</p>
         </div>
@@ -408,7 +409,7 @@ const schema = [
       </div>
 
       <h3 class="mt-16 text-center text-2xl">Worked example: a 2,000-square-foot home</h3>
-      <p class="mx-auto mt-3 max-w-[720px] text-center">Say you live in a 2,000-square-foot house in a mixed climate, like Tennessee or Virginia.</p>
+      <p class="mx-auto mt-3 max-w-[720px] text-center">Say you live in a 2,000-square-foot house in a mixed climate, like Tennessee or Virginia, with average insulation and 8-foot ceilings, so no adjustments apply.</p>
       <ol class="mx-auto mt-8 grid max-w-[960px] gap-4 sm:grid-cols-3">
         <li class="card p-6">
           <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">1</span>
@@ -447,7 +448,7 @@ const schema = [
           {
             [1.5, 2, 2.5, 3, 3.5, 4, 5].map((t) => (
               <li class="flex items-center justify-between px-5 py-3">
-                <span class="font-semibold text-ink">{t} ton</span>
+                <span class="font-semibold text-ink">{t} {t === 1 ? 'ton' : 'tons'}</span>
                 <span class="rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700">{(t * 12000).toLocaleString('en-US')} BTU/h</span>
               </li>
             ))
@@ -469,7 +470,7 @@ const schema = [
           [
             { icon: 'thermometer', t: 'Climate and humidity', d: "Hotter climates mean more heat to remove, but humidity matters too. Part of an AC's work is pulling moisture out of the air, called the latent load. Lowering the air temperature is the sensible load. A home in humid Houston may need substantially more moisture removal than one in dry Phoenix at the same temperature. Our calculator doesn't estimate latent load directly, which is one more reason to get a Manual J." },
             { icon: 'layers', t: 'Insulation and age', d: "Attic insulation, measured by its R-value, can have a large effect on cooling demand. An older home with thin insulation and gaps around doors and windows lets summer heat in all day, so it can need noticeably more cooling than a newer, tighter house of the same size." },
-            { icon: 'sun', t: 'Windows and sun', d: 'Sunlight through glass, called solar heat gain, is heat your AC has to remove. Large west-facing windows catch the hottest afternoon sun, so those rooms can need far more cooling than rooms of the same size with small or shaded windows. low-E glass and shade trees help.' },
+            { icon: 'sun', t: 'Windows and sun', d: 'Sunlight through glass, called solar heat gain, is heat your AC has to remove. Large west-facing windows catch the hottest afternoon sun, so those rooms can need far more cooling than rooms of the same size with small or shaded windows. Low-E glass and shade trees help.' },
             { icon: 'maximize', t: 'Ceiling height', d: 'Vaulted rooms and 10-foot ceilings hold more air and have taller walls to gain heat through. Enter your real ceiling height in the calculator rather than assuming 8 feet.' },
             { icon: 'wind', t: 'Ductwork and layout', d: 'Leaky or poorly insulated ducts lose cooled air before it reaches the rooms, especially in a hot attic. Layout matters too: upstairs rooms in a two-story home often run several degrees warmer, and open plans move air differently from closed rooms.' },
             { icon: 'users', t: 'People and cooking', d: "Each person adds some heat, and frequent cooking adds more that your air conditioner has to remove. A big household and a busy kitchen add load that a floor plan doesn't show." },
@@ -486,7 +487,7 @@ const schema = [
       </div>
       <div class="mt-8 flex flex-col gap-4 rounded-[var(--radius-card)] bg-navy p-7 text-white/85 sm:flex-row sm:items-start">
         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white"><Icon name="clipboard-list" /></span>
-        <p>A calculator like this one gives you a solid ballpark. Before you buy a central system, ask your contractor for a <strong class="text-white">Manual J load calculation</strong> from the Air Conditioning Contractors of America (ACCA). It looks at your walls, windows, insulation, ducts and local weather room by room. A good contractor runs one without being asked, and if someone sizes your home just by looking at the old unit, get another quote.</p>
+        <p>This calculator gives you a preliminary estimate of your home's cooling needs. Before you buy a central system, ask your contractor for a <strong class="text-white">Manual J load calculation</strong> from the Air Conditioning Contractors of America (ACCA). It looks at your walls, windows, insulation, ducts and local weather room by room. A good contractor runs one without being asked, and if someone sizes your home just by looking at the old unit, get another quote.</p>
       </div>
     </div>
   </section>
@@ -496,7 +497,7 @@ const schema = [
       <div class="section-head">
         <span class="kicker">Oversizing and undersizing</span>
         <h2>What happens when an AC is too big or too small?</h2>
-        <p>Plenty of homeowners lean toward the larger unit, figuring extra capacity can't hurt. In practice an oversized system brings its own comfort problems, and an undersized one struggles on the hottest days.</p>
+        <p>Plenty of homeowners lean toward the larger unit, figuring extra capacity can't hurt. In practice, an oversized system brings its own comfort problems, and an undersized one struggles on the hottest days.</p>
       </div>
       <div class="grid gap-4 lg:grid-cols-3">
         <div class="card min-w-0 p-7">
@@ -522,7 +523,7 @@ const schema = [
         <h2 class="mt-3 text-3xl sm:text-4xl">Standard AC sizes and how to find your AC's tonnage</h2>
         <div class="prose-site mt-5">
           <p>Home central air conditioners come in nominal capacities from about 1.5 to 5 tons, mostly in half-ton increments. Available sizes vary by manufacturer and product line, and 4.5-ton units are uncommon, so the calculator compares your result with 1.5, 2, 2.5, 3, 3.5, 4 and 5 tons.</p>
-          <p>Want to know what you have now? Check the data plate on the outdoor unit. Many model numbers include two digits for nominal capacity in thousands of BTU, such as 24, 30, 36, 42, 48 or 60, so a 36 would point to 36,000 BTU, or 3 tons. Conventions vary by manufacturer, though, so confirm with the plate's listed capacity or the product spec sheet.</p>
+          <p>Want to know what you have now? Check the data plate on the outdoor unit. Many model numbers include two digits for nominal capacity in thousands of BTU, such as 24, 30, 36, 42, 48 or 60, so a 36 would point to 36,000 BTU/h, or 3 tons. Conventions vary by manufacturer, though, so confirm with the plate's listed capacity or the product spec sheet.</p>
           <p>Just don't assume your old size was right. Added insulation, replacement windows, air sealing or a change in layout may have shifted your home's cooling needs since that system went in.</p>
         </div>
       </div>
@@ -545,7 +546,7 @@ const schema = [
           <span class="kicker">One room</span>
           <h2 id="one-room" class="mt-3 text-3xl sm:text-4xl">How to size an air conditioner for one room</h2>
           <p class="mt-4 text-lg">Cooling a single bedroom, office or garage is a different job. A central system is sized for the whole home's cooling load, while window, portable and ductless units are chosen by their BTU per hour rating for the room they'll serve.</p>
-          <p class="mt-4">Portable units need one extra check. Since 2017 the U.S. Department of Energy has rated them by Seasonally Adjusted Cooling Capacity, or SACC, which reads lower than the older BTU figure some boxes still show. The unit hasn't changed, only the test, so compare the SACC number with your room's load.</p>
+          <p class="mt-4">Portable units need one extra check. Since 2017, the U.S. Department of Energy has rated them by Seasonally Adjusted Cooling Capacity, or SACC, which reads lower than the older BTU figure some boxes still show. The unit hasn't changed, only the test, so compare the SACC number with your room's load.</p>
           <p class="mt-4">Single-room mode above starts from the room sizing chart published by <a class="font-semibold text-brand-600 underline underline-offset-4" href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR</a>, then lets you add climate, insulation, ceiling height and electronics, and shows the matching window unit and mini-split sizes. If you only want the ENERGY STAR chart and its own adjustments, our <a class="font-semibold text-brand-600 underline underline-offset-4" href="/ac-size-calculator/">room AC size tool</a> keeps it that simple.</p>
         </div>
         <div class="card min-w-0 p-6">
@@ -633,7 +634,7 @@ const schema = [
   <section class="bg-gradient-to-br from-brand-700 to-navy">
     <div class="wrap py-20 text-center text-white">
       <h2 class="text-3xl text-white sm:text-4xl">Know your size before the quotes come in.</h2>
-      <p class="mx-auto mt-4 max-w-xl text-lg text-white/80">Run the numbers in under a minute, then check every quote against them.</p>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-white/80">Get a preliminary estimate in under a minute, so you know what questions to ask when comparing AC installation quotes.</p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a href="#calculator" class="btn bg-white !text-ink hover:bg-white/90">Calculate my tonnage</a>
         <a href="/calculators/" class="inline-flex items-center justify-center gap-2 rounded-[var(--radius-field)] border border-white/30 px-5 py-2.5 font-semibold text-white hover:bg-white/10">Browse all calculators</a>
