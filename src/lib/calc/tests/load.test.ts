@@ -23,7 +23,7 @@ describe('calculateRoomLoad', () => {
     expect(r.totalBtu).toBe(6000);
     expect(r.items).toHaveLength(1);
     expect(r.windowUnit).toBe(6000);
-    expect(r.miniSplit).toBe(9000);
+    expect(r.miniSplit).toBe(6000);
   });
   it('uses climate factors derived from the whole home rates', () => {
     expect(CLIMATE_FACTOR.hot).toBeCloseTo(1.2);
@@ -62,7 +62,8 @@ describe('calculateRoomLoad', () => {
 
 describe('miniSplitSize', () => {
   it('picks the smallest size at or above the load', () => {
-    expect(miniSplitSize(5000)).toBe(9000);
+    expect(miniSplitSize(5000)).toBe(6000);
+    expect(miniSplitSize(6001)).toBe(9000);
     expect(miniSplitSize(9000)).toBe(9000);
     expect(miniSplitSize(9001)).toBe(12000);
   });

@@ -1,0 +1,687 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import CallCta from '../../components/CallCta.astro';
+import Icon from '../../components/Icon.astro';
+import MobileResultBar from '../../components/MobileResultBar.astro';
+import { APPLIANCE_WATTS, nearbyHeadSizes } from '../../lib/calc/load';
+import { ENERGY_STAR_CHART } from '../../lib/calc/acSize';
+
+const n = (v: number) => v.toLocaleString('en-US');
+const chart = ENERGY_STAR_CHART.map((r) => {
+  const h = nearbyHeadSizes(r.btu);
+  let heads = '';
+  if (h.lower === null) heads = `${n(h.upper!)} (smallest common head)`;
+  else if (h.lower === h.upper) heads = n(h.upper!);
+  else heads = `${n(h.lower)} or ${n(h.upper!)}`;
+  return { area: `${n(r.min)} to ${n(r.max)} sq ft`, btu: `${n(r.btu)} BTU/h`, heads };
+});
+
+const faqs = [
+  {
+    q: 'How many square feet does a 12,000 BTU mini split cool?',
+    a: 'Under typical conditions, a 12,000 BTU/h head fits a room of about 450 to 550 sq ft. That assumes an 8-foot ceiling, average insulation, average sun and two occupants. A sunny room, a hot climate or an attic overhead lowers the area one head can handle.',
+  },
+  {
+    q: 'What size mini split do I need for 500 square feet?',
+    a: 'A 500-square-foot room starts at 12,000 BTU/h, so a 12,000 BTU/h head is the usual match. In a hot climate the estimate rises to 14,400 BTU/h, which sits between 12,000 and 15,000 BTU/h heads.',
+  },
+  {
+    q: 'What size mini split do I need for 1,000 square feet?',
+    a: 'One open 1,000-square-foot space comes out at about 21,000 BTU/h, between 18,000 and 24,000 BTU/h heads. If those 1,000 sq ft are split into separate rooms, size each room on its own and use a multi-zone system instead of one large head.',
+  },
+  {
+    q: 'Is it better to oversize or undersize a mini split?',
+    a: "Neither. An oversized head cycles on and off in mild weather and removes less moisture. An undersized one runs flat out and may not hold the temperature on the hottest or coldest days. Aim for the nearest size to your load and check the unit's minimum capacity.",
+  },
+  {
+    q: 'Can one mini split cool a whole house?',
+    a: "Rarely. One wall-mounted head cools the room it's in and the open space around it, but its air doesn't travel well through doorways and down hallways. A house with closed rooms usually needs a head in each room, or a ducted mini split air handler.",
+  },
+  {
+    q: 'How many zones can one outdoor unit run?',
+    a: "It depends on the model. Multi-zone outdoor units are commonly sold with two to five connections, and some larger models accept up to eight heads. Each maker's combination table lists which head sizes a given outdoor unit accepts.",
+  },
+  {
+    q: 'Do mini splits work in cold weather?',
+    a: 'Yes, but heating output drops as the outdoor temperature falls. ENERGY STAR cold-climate models keep at least 70% of their 47°F heating capacity at 5°F. Check the 5°F capacity on the spec sheet if you live in a cold climate.',
+  },
+  {
+    q: 'How many BTU is a 1-ton mini split?',
+    a: 'One ton of cooling equals 12,000 BTU/h, so a 1-ton mini split is a 12,000 BTU/h unit. A 9,000 BTU/h head is 0.75 ton, and a 24,000 BTU/h head is 2 tons.',
+  },
+];
+---
+
+<CalculatorLayout
+  slug="mini-split-size-calculator"
+  title="Mini Split Size Calculator: What Size Mini Split Do I Need?"
+  description="Use our mini split size calculator to estimate the BTU and tonnage you need based on square footage, climate, insulation, and ceiling height."
+  h1="Mini Split Size Calculator"
+  faqs={faqs}
+>
+  <p slot="intro">
+    Tell us about each room you want to cool, and you'll get a preliminary estimate of its cooling load in BTU per hour, along with nearby indoor head sizes. Use this mini split size calculator for one room, or add up to five rooms to see the total load and the outdoor unit sizes that fit a ductless multi-zone system.
+  </p>
+
+  <section slot="tool" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Mini split size calculator">
+    <div class="card min-w-0 p-5 sm:p-7">
+      <form id="ms-form" class="min-w-0" novalidate aria-label="Mini split size calculator">
+        <div role="radiogroup" aria-label="Rooms to size" class="grid grid-cols-2 rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-semibold">
+          <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+            <input type="radio" name="mode" value="single" class="sr-only" checked /> One room
+          </label>
+          <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+            <input type="radio" name="mode" value="multi" class="sr-only" /> Several rooms
+          </label>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
+          <div role="radiogroup" aria-label="Enter size as" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+              <input type="radio" name="sizeby" value="dims" class="sr-only" checked /> Length and width
+            </label>
+            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+              <input type="radio" name="sizeby" value="area" class="sr-only" /> Floor area
+            </label>
+          </div>
+          <div role="radiogroup" aria-label="Units" class="ml-auto inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+              <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
+            </label>
+            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+              <input type="radio" name="units" value="m" class="sr-only" /> Meters
+            </label>
+          </div>
+        </div>
+
+        <fieldset class="mt-5">
+          <legend class="label">Your climate</legend>
+          <div class="grid gap-2 sm:grid-cols-3">
+            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="climate" value="cool" class="sr-only" />
+              <span class="block font-semibold text-ink">Cool</span>
+              <span class="block text-xs text-muted">IECC zones 5 to 8: Chicago, Denver, Boston, Minneapolis</span>
+            </label>
+            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="climate" value="mixed" class="sr-only" checked />
+              <span class="block font-semibold text-ink">Mixed</span>
+              <span class="block text-xs text-muted">IECC zones 3 and 4: Atlanta, Dallas, Nashville, Washington, DC</span>
+            </label>
+            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="climate" value="hot" class="sr-only" />
+              <span class="block font-semibold text-ink">Hot</span>
+              <span class="block text-xs text-muted">IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="mt-4">
+          <label for="insulation" class="label">Insulation and air sealing</label>
+          <select id="insulation" class="field">
+            <option value="good">Good: newer or upgraded home</option>
+            <option value="average" selected>Average</option>
+            <option value="poor">Poor: older, drafty, thin attic insulation</option>
+          </select>
+        </div>
+
+        <div id="rooms" class="mt-5 space-y-4"></div>
+
+        <button type="button" id="add-room" class="btn-outline mt-4 hidden w-full !py-2 text-sm" hidden>
+          <Icon name="plus" size={16} /> Add a room
+        </button>
+
+        <details id="electronics" class="group mt-4 rounded-[var(--radius-field)] border border-line">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            <span>Electronics in the room <span class="font-normal text-muted">(optional)</span></span>
+            <Icon name="chevron-down" size={16} class="text-muted transition group-open:rotate-180" />
+          </summary>
+          <div class="grid grid-cols-2 gap-3 border-t border-line p-4 sm:grid-cols-5">
+            {[
+              { id: 'tv', l: 'TVs', w: APPLIANCE_WATTS.tv },
+              { id: 'computer', l: 'Computers', w: APPLIANCE_WATTS.computer },
+              { id: 'console', l: 'Game consoles', w: APPLIANCE_WATTS.console },
+              { id: 'fridge', l: 'Mini fridges', w: APPLIANCE_WATTS.fridge },
+            ].map((a) => (
+              <div>
+                <label for={`ap-${a.id}`} class="label">{a.l}</label>
+                <input id={`ap-${a.id}`} data-watts={a.w} type="number" inputmode="numeric" min="0" step="1" value="0" class="field" />
+                <p class="hint">about {a.w} W each</p>
+              </div>
+            ))}
+            <div>
+              <label for="ap-other" class="label">Other (watts)</label>
+              <input id="ap-other" type="number" inputmode="numeric" min="0" step="any" value="0" class="field" />
+              <p class="hint">lamps, aquarium</p>
+            </div>
+          </div>
+        </details>
+
+        <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
+      </form>
+
+      <template id="room-tpl">
+        <div class="rounded-[var(--radius-field)] border border-line p-4" data-room>
+          <div class="flex items-center justify-between gap-3">
+            <label class="sr-only" data-for="name">Room name</label>
+            <input data-f="name" type="text" maxlength="30" class="w-full min-w-0 border-0 bg-transparent p-0 font-semibold text-ink focus:outline-none focus:ring-0" />
+            <button type="button" data-remove class="shrink-0 rounded-lg p-1.5 text-muted hover:bg-page hover:text-ink" aria-label="Remove this room">
+              <Icon name="x" size={16} />
+            </button>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-3">
+            <div data-size="dims">
+              <label class="label" data-for="length">Length</label>
+              <div class="relative">
+                <input data-f="length" type="number" inputmode="decimal" min="0" step="any" class="field pr-12" />
+                <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+              </div>
+            </div>
+            <div data-size="dims">
+              <label class="label" data-for="width">Width</label>
+              <div class="relative">
+                <input data-f="width" type="number" inputmode="decimal" min="0" step="any" class="field pr-12" />
+                <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+              </div>
+            </div>
+            <div data-size="area" class="col-span-2">
+              <label class="label" data-for="area">Floor area</label>
+              <div class="relative">
+                <input data-f="area" type="number" inputmode="decimal" min="0" step="any" class="field pr-16" />
+                <span data-unit="area" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">sq ft</span>
+              </div>
+            </div>
+            <div>
+              <label class="label" data-for="ceiling">Ceiling height</label>
+              <div class="relative">
+                <input data-f="ceiling" type="number" inputmode="decimal" min="0" step="any" value="8" class="field pr-12" />
+                <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+              </div>
+            </div>
+          </div>
+          <p class="hint mt-1" data-size="dims">Area: <span data-o="area">0 sq ft</span></p>
+          <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div>
+              <label class="label" data-for="type">Room type</label>
+              <select data-f="type" class="field">
+                <option value="bedroom">Bedroom</option>
+                <option value="living">Living room</option>
+                <option value="office">Home office</option>
+                <option value="kitchen">Kitchen</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" data-for="sun">Sun</label>
+              <select data-f="sun" class="field">
+                <option value="shaded">Heavy shade</option>
+                <option value="average" selected>Average</option>
+                <option value="sunny">Very sunny</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" data-for="occupants">People</label>
+              <input data-f="occupants" type="number" inputmode="numeric" min="0" step="1" value="2" class="field" />
+            </div>
+            <div>
+              <label class="label" data-for="above">Above it</label>
+              <select data-f="above" class="field">
+                <option value="room" selected>A room</option>
+                <option value="attic">Attic or roof</option>
+              </select>
+            </div>
+          </div>
+          <p class="mt-2 text-xs text-bad" data-o="error" hidden></p>
+        </div>
+      </template>
+    </div>
+
+    <section id="ms-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
+      <p class="text-sm font-semibold uppercase tracking-wide text-heat-600" data-out="label">Estimated cooling load</p>
+      <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="btu">8,000</span> <span class="text-2xl font-medium text-body">BTU/h</span></p>
+      <p class="mt-1 text-sm text-body">About <span data-out="tons">0.7</span> tons</p>
+
+      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes"></div>
+      <p class="mt-2 text-xs text-muted" data-out="sizes-note">Nearby head sizes are shopping references, not a final equipment choice.</p>
+
+      <div class="mt-5 hidden" data-out="zones-wrap">
+        <p class="text-sm font-semibold text-ink">Room by room</p>
+        <ul class="mt-2 divide-y divide-line rounded-[var(--radius-field)] bg-surface text-sm" data-out="zones"></ul>
+      </div>
+
+      <CallCta variant="result" />
+
+      <div class="mt-5" data-out="breakdown">
+        <p class="text-sm font-semibold text-ink">Where the load comes from</p>
+        <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-surface" data-out="bar" aria-hidden="true"></div>
+        <ul class="mt-3 space-y-1.5 text-sm" data-out="items"></ul>
+      </div>
+
+      <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
+      <p class="mt-4 hidden flex gap-2 text-sm text-ink" data-out="heat"><Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" /><span data-out="heat-text"></span></p>
+      <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
+      <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">A preliminary estimate from room details. A contractor's ACCA Manual J load calculation confirms the final size.</p>
+    </section>
+    <MobileResultBar resultId="ms-result" formId="ms-form" />
+  </section>
+
+  <h2 id="what-size">What size mini split do I need?</h2>
+  <p>Most single rooms need a head between 6,000 and 18,000 BTU/h. A 300-square-foot bedroom with average sun, average insulation, an 8-foot ceiling and two occupants comes out at about 8,000 BTU/h, which sits between 6,000 and 9,000 BTU/h heads.</p>
+  <p>Find your room in this mini split sizing chart for a quick starting point. The cooling capacity column uses the ENERGY STAR room air conditioner chart, the federal sizing guidance for cooling a single room. It assumes 8-foot ceilings, two people and average sun.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th scope="col">Room area</th><th scope="col">Cooling capacity</th><th scope="col">Nearby head sizes (BTU/h)</th></tr>
+      </thead>
+      <tbody>
+        {
+          chart.map((r) => (
+            <tr>
+              <td class="font-semibold text-ink">{r.area}</td>
+              <td>{r.btu}</td>
+              <td>{r.heads}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p>Where two rows meet, the calculator uses the higher row. Above about 18,000 BTU/h, one wall-mounted head struggles to reach every corner, so large spaces often get two heads on a multi-zone system.</p>
+
+  <h2 id="how-it-works">How the mini split size calculator works</h2>
+  <p>Like any mini split BTU calculator, this one starts with floor area. It takes the ENERGY STAR capacity for each room's size, then applies four ENERGY STAR adjustments: 10% less for heavy shade, 10% more for strong sun, 600 BTU/h for each regular occupant beyond two and 4,000 BTU/h for a kitchen.</p>
+  <p>Next come the details a floor-area chart can't see: your climate, insulation, an attic or roof directly overhead, a ceiling higher than 8 feet and electronics running in the room. These are our own simplified estimates, not published standards, and the result labels each one.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th scope="col">Adjustment</th><th scope="col">Calculation</th><th scope="col">Basis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Heavy shade or strong sun</td><td>10% less or 10% more</td><td>ENERGY STAR</td></tr>
+        <tr><td>Extra occupants</td><td>600 BTU/h per person beyond two</td><td>ENERGY STAR</td></tr>
+        <tr><td>Kitchen</td><td>4,000 BTU/h more</td><td>ENERGY STAR</td></tr>
+        <tr><td>Cool or hot climate</td><td>20% less or 20% more; International Energy Conservation Code (IECC) zones only show where each group applies</td><td>Calculator assumption</td></tr>
+        <tr><td>Good or poor insulation</td><td>10% less or 10% more</td><td>Calculator assumption</td></tr>
+        <tr><td>Attic or roof above</td><td>10% more</td><td>Calculator assumption</td></tr>
+        <tr><td>Ceiling height</td><td>Half the extra volume above 8 feet, so 10 feet adds 12.5%</td><td>Calculator assumption</td></tr>
+        <tr><td>Electronics</td><td>Running watts × 3.412; appliance wattages are approximate</td><td>Unit conversion</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Percentage adjustments are multiplied in this order: climate, insulation, attic or roof, ceiling height, then sun. Fixed amounts for people, a kitchen and electronics are added last. The calculator then lists the head sizes on either side of the load: 6,000, 9,000, 12,000, 15,000, 18,000, 24,000, 30,000 and 36,000 BTU/h. Not every brand sells every size, and 6,000 BTU/h heads are the hardest to find.</p>
+  <p><strong>Example: a primary bedroom measuring 15 by 20 feet</strong>, with an 8-foot ceiling, average insulation and two occupants. At 300 sq ft, the chart gives 8,000 BTU/h in a mixed climate. Put the same room in a hot climate under an attic, with strong afternoon sun, and the adjustments multiply: 8,000 × 1.2 × 1.1 × 1.1 = 11,616 BTU/h. That sits between 9,000 and 12,000 BTU/h heads.</p>
+  <p>Humidity matters too. A mini split removes moisture while it cools, but this calculator doesn't estimate the moisture load separately, so keep that in mind in a very humid area.</p>
+
+  <h2 id="charts-disagree">Why sizing charts give different answers</h2>
+  <p>Check three websites and you may get three sizes for the same room. Most mini split makers use a rule of 20 to 25 BTU/h per square foot, and each prints its own bands.</p>
+  <ul>
+    <li><strong>Rules of thumb drift apart.</strong> At 25 BTU/h per square foot, a 500-square-foot room needs 12,500 BTU/h. At 20, it needs 10,000.</li>
+    <li><strong>Makers' charts round differently.</strong> Trane's chart puts 360 to 480 sq ft at 12,000 BTU/h. Carrier's chart puts 450 to 600 sq ft at 15,000 to 18,000 BTU/h, even though its own 25 BTU/h rule gives 12,500 for 500 sq ft.</li>
+    <li><strong>Charts ignore your room.</strong> None of them knows about your sun, your attic or the number of people in the room.</li>
+  </ul>
+  <p>This calculator uses one published chart and shows every adjustment, so you can see why your number differs from a quick rule.</p>
+
+  <h2 id="multi-zone">Multi-zone mini split sizing</h2>
+  <p>A multi-zone system connects two or more indoor heads to one outdoor unit. Size it in two steps: first a head for each room, then an outdoor unit for the whole group.</p>
+  <ol class="mb-4 list-decimal space-y-1.5 pl-6">
+    <li><strong>Size each head for its own room.</strong> A head only cools the room it's in, so each one gets its own load.</li>
+    <li><strong>Add the room loads.</strong> The total is a starting point for the outdoor unit, which commonly comes in 18,000 to 48,000 BTU/h sizes.</li>
+    <li><strong>Check the maker's combination table.</strong> Outdoor units accept a range of connected heads, and many allow the heads to add up to more than the outdoor rating because rooms rarely need full cooling at the same time. LG's Multi F line, for example, accepts connected heads from 40% to 133% of the outdoor unit's nominal capacity.</li>
+  </ol>
+  <p><strong>Example: three rooms in a mixed climate.</strong> A sunny 440-square-foot living room used by four people comes out at 12,200 BTU/h. A 224-square-foot bedroom needs 6,000 BTU/h, and a 144-square-foot bedroom needs 5,000 BTU/h. Together that's 23,200 BTU/h, between 18,000 and 24,000 BTU/h outdoor units.</p>
+  <p>Picking the next size up for each room gives 15,000 + 6,000 + 6,000 = 27,000 BTU/h of heads, or 112.5% of a 24,000 BTU/h outdoor unit. Many multi-zone lines start their wall heads at 7,000 or 9,000 BTU/h, though, so the small bedrooms may get heads larger than their loads. In that case, check each head's minimum capacity and the outdoor unit's combination table before you buy.</p>
+
+  <h3>How many mini splits do I need?</h3>
+  <p>Count closed rooms, not square feet. A wall-mounted head throws air across the room it's in, but that air doesn't turn corners or pass through doorways well. Each bedroom with a door usually needs its own head. An open kitchen, dining and living area can often share one or two heads, depending on its size and shape. For a house full of small rooms, a ducted mini split air handler serving several rooms may cost less than a head in each one.</p>
+
+  <h2 id="size-up">Should you round up to the next size?</h2>
+  <p>Only by a small step, and only after checking the minimum capacity. Most mini splits use an inverter compressor, which speeds up and slows down to match the load. That helps, but every unit has a floor. One maker lists its heads running between 30% and 100% of their rated capacity. If a room's load sits below a head's minimum, the unit cycles on and off and removes less moisture.</p>
+  <p>Trane advises keeping a ductless system within half a ton (6,000 BTU/h) of the calculated load. If your load falls between two heads, compare their minimum capacities on the spec sheets. The smaller head may run longer and control humidity better, while the larger one gives more margin for a hot west-facing room.</p>
+
+  <h2 id="heating">Heating with a mini split heat pump</h2>
+  <p>Most mini splits are heat pumps, so they heat as well as cool. Their heating ratings are measured at 47°F, and output drops as the outdoor temperature falls. To earn the <a href="https://www.energystar.gov/products/heating_cooling/heat_pumps_air_source/key_product_criteria" rel="noopener">ENERGY STAR cold-climate</a> label, a heat pump must keep at least 70% of its 47°F heating capacity at 5°F. A head rated at 12,000 BTU/h of heat at 47°F would still deliver at least 8,400 BTU/h at 5°F.</p>
+  <p>In cool climates, the heating load can be larger than the cooling load, and then heating decides the size. This calculator estimates cooling only, so ask a contractor for a heating load as part of an ACCA Manual J calculation, and choose equipment with Manual S. When you compare models, look at SEER2 (Seasonal Energy Efficiency Ratio 2) for cooling, HSPF2 (Heating Seasonal Performance Factor 2) for heating and the 5°F heating capacity.</p>
+
+  <h2 id="compare">Mini splits compared with window units and central air</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th scope="col">System</th><th scope="col">Best for</th><th scope="col">How it's sized</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="font-semibold text-ink">Single-zone mini split</td><td>One room or open area with no ducts</td><td>One head sized to the room's load</td></tr>
+        <tr><td class="font-semibold text-ink">Multi-zone mini split</td><td>Two to five rooms on one outdoor unit</td><td>A head per room, outdoor unit from the total and the maker's combination table</td></tr>
+        <tr><td class="font-semibold text-ink">Window unit</td><td>One room, lowest upfront cost</td><td>The same room load; window units come in smaller steps from 5,000 BTU/h</td></tr>
+        <tr><td class="font-semibold text-ink">Central air</td><td>A whole house with ductwork</td><td>Tons for the whole home, from 1.5 to 5 tons</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>If a mini split costs more than you want to spend for one room, you can <a href="/window-ac-size-calculator/">size a window air conditioner</a> with the same room details. For a home that already has ducts, start with a <a href="/">central AC tonnage</a> estimate instead.</p>
+</CalculatorLayout>
+
+<script>
+  import {
+    calculateRoomLoad,
+    calculateZones,
+    nearbyHeadSizes,
+    nearbyOutdoorSizes,
+    COLD_CLIMATE_CAPACITY_RATIO,
+    type Insulation,
+    type Above,
+    type LoadItem,
+    type Source,
+    type RoomInput,
+    type Nearby,
+  } from '../../lib/calc/load';
+  import { AcSizeError, type SunExposure } from '../../lib/calc/acSize';
+  import type { Climate } from '../../lib/calc/wholeHome';
+  import { metersToFeet, sqmToSqft } from '../../lib/calc/units';
+
+  const MAX_ROOMS = 5;
+  const form = document.getElementById('ms-form') as HTMLFormElement;
+  const result = document.getElementById('ms-result') as HTMLElement;
+  const roomsEl = document.getElementById('rooms') as HTMLElement;
+  const tpl = document.getElementById('room-tpl') as HTMLTemplateElement;
+  const addBtn = document.getElementById('add-room') as HTMLButtonElement;
+  const electronics = document.getElementById('electronics') as HTMLDetailsElement;
+  const out = (k: string) => result.querySelector(`[data-out="${k}"]`) as HTMLElement;
+  const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
+  const checked = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value;
+  const show = (el: HTMLElement, on: boolean) => {
+    el.classList.toggle('hidden', !on);
+    el.hidden = !on;
+  };
+
+  const SOURCE_LABEL: Record<Source, string> = {
+    'energy-star': 'ENERGY STAR',
+    'rule-of-thumb': 'Rule of thumb',
+    physics: 'Watts to BTU',
+    estimate: 'Estimate',
+  };
+  const COLORS = ['#1e5eff', '#5b8cff', '#e8590c', '#f59f00', '#12b886', '#7950f2', '#e64980', '#868e96', '#15aabf'];
+
+  let uid = 0;
+  const DEFAULTS = [
+    { name: 'Primary bedroom', length: 15, width: 20, type: 'bedroom' },
+    { name: 'Living room', length: 20, width: 22, type: 'living' },
+    { name: 'Bedroom 2', length: 14, width: 16, type: 'bedroom' },
+    { name: 'Bedroom 3', length: 12, width: 12, type: 'bedroom' },
+    { name: 'Home office', length: 10, width: 12, type: 'office' },
+  ];
+
+  function addRoom() {
+    const count = roomsEl.children.length;
+    if (count >= MAX_ROOMS) return;
+    const d = DEFAULTS[count] ?? { name: `Room ${count + 1}`, length: 12, width: 12, type: 'bedroom' };
+    const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const id = `r${++uid}`;
+    node.querySelectorAll<HTMLElement>('[data-f]').forEach((el) => (el.id = `${id}-${el.dataset.f}`));
+    node.querySelectorAll<HTMLLabelElement>('[data-for]').forEach((l) => (l.htmlFor = `${id}-${l.dataset.for}`));
+    const f = (k: string) => node.querySelector(`[data-f="${k}"]`) as HTMLInputElement;
+    const metric = checked('units') === 'm';
+    const ft = metersToFeet(1);
+    f('name').value = d.name;
+    f('length').value = String(metric ? Math.round((d.length / ft) * 100) / 100 : d.length);
+    f('width').value = String(metric ? Math.round((d.width / ft) * 100) / 100 : d.width);
+    f('area').value = String(metric ? Math.round(((d.length * d.width) / ft / ft) * 10) / 10 : d.length * d.width);
+    f('ceiling').value = String(metric ? Math.round((8 / ft) * 100) / 100 : 8);
+    (node.querySelector('[data-f="type"]') as HTMLSelectElement).value = d.type;
+    node.querySelector('[data-remove]')!.addEventListener('click', () => {
+      node.remove();
+      run();
+    });
+    roomsEl.appendChild(node);
+  }
+
+  function syncForm() {
+    const multi = checked('mode') === 'multi';
+    if (!multi) while (roomsEl.children.length > 1) roomsEl.lastElementChild!.remove();
+    if (multi && roomsEl.children.length < 2) {
+      while (roomsEl.children.length < 3) addRoom();
+    }
+    const count = roomsEl.children.length;
+    show(addBtn, multi && count < MAX_ROOMS);
+    show(electronics, !multi);
+    const metric = checked('units') === 'm';
+    const sizeBy = checked('sizeby');
+    roomsEl.querySelectorAll<HTMLElement>('[data-room]').forEach((r) => {
+      r.classList.toggle('border-0', !multi);
+      r.classList.toggle('p-4', multi);
+      r.classList.toggle('p-0', !multi);
+      (r.querySelector('[data-f="name"]')!.parentElement as HTMLElement).classList.toggle('hidden', !multi);
+      (r.querySelector('[data-remove]') as HTMLElement).classList.toggle('invisible', count <= 2);
+    });
+    form.querySelectorAll<HTMLElement>('[data-size="dims"]').forEach((el) => show(el, sizeBy === 'dims'));
+    form.querySelectorAll<HTMLElement>('[data-size="area"]').forEach((el) => show(el, sizeBy === 'area'));
+    form.querySelectorAll<HTMLElement>('[data-unit="len"]').forEach((el) => (el.textContent = metric ? 'm' : 'ft'));
+    form.querySelectorAll<HTMLElement>('[data-unit="area"]').forEach((el) => (el.textContent = metric ? 'sq m' : 'sq ft'));
+  }
+
+  const barMain = document.querySelector('[data-mrb-main]') as HTMLElement | null;
+  const barSub = document.querySelector('[data-mrb-sub]') as HTMLElement | null;
+  const setBar = (t: string, sub = 'Your estimate') => {
+    if (barMain) barMain.textContent = t;
+    if (barSub) barSub.textContent = sub;
+  };
+
+  function fail(msg: string) {
+    setBar(msg);
+    out('error').textContent = msg;
+    show(out('error'), true);
+    result.classList.add('opacity-60');
+  }
+
+  function row(label: string, value: string) {
+    return `<div class="flex items-center justify-between gap-3 px-4 py-3"><span class="whitespace-nowrap text-sm text-muted">${label}</span><span class="text-right font-semibold text-ink">${value}</span></div>`;
+  }
+
+  function nearbyRows(m: Nearby, noun: string, max: string) {
+    if (m.upper === null) return row(`${noun} sizes`, `Above ${max} BTU/h`);
+    if (m.lower === m.upper) return row('Matching size', `${n0(m.upper)} BTU/h`);
+    return (m.lower ? row('Nearest size below', `${n0(m.lower)} BTU/h`) : '') + row('Nearest size above', `${n0(m.upper)} BTU/h`);
+  }
+
+  function showItems(items: LoadItem[], total: number) {
+    const positive = items.filter((i) => i.btu > 0);
+    const sum = positive.reduce((a, b) => a + b.btu, 0);
+    out('bar').innerHTML = positive
+      .map((i) => `<span style="width:${(i.btu / sum) * 100}%;background:${COLORS[items.indexOf(i) % COLORS.length]}"></span>`)
+      .join('');
+    out('items').innerHTML =
+      items
+        .map((i) => {
+          const sign = i.key === 'base' ? '' : i.btu >= 0 ? '+' : '−';
+          const tag = `<span class="ml-1.5 whitespace-nowrap rounded bg-surface px-1.5 py-0.5 text-[11px] font-medium text-muted">${SOURCE_LABEL[i.source]}</span>`;
+          return `<li class="flex items-center justify-between gap-3"><span class="flex min-w-0 items-center gap-2"><i class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${COLORS[items.indexOf(i) % COLORS.length]}"></i><span class="truncate">${i.label}</span>${tag}</span><span class="shrink-0 font-medium text-ink">${sign}${n0(Math.abs(i.btu))}</span></li>`;
+        })
+        .join('') + `<li class="flex justify-between gap-3 border-t border-heat-600/20 pt-1.5 font-semibold text-ink"><span>Total</span><span>${n0(total)} BTU/h</span></li>`;
+  }
+
+  function escapeHtml(s: string) {
+    return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  }
+
+  function readRoom(r: HTMLElement, index: number, metric: boolean, multi: boolean): RoomInput | string {
+    const f = (k: string) => r.querySelector(`[data-f="${k}"]`) as HTMLInputElement;
+    const num = (k: string) => {
+      const raw = f(k).value.trim();
+      const v = Number(raw);
+      return raw === '' || !Number.isFinite(v) ? null : v;
+    };
+    const label = multi ? f('name').value.trim() || `Room ${index + 1}` : 'the room';
+    r.querySelectorAll('[data-f]').forEach((el) => el.setAttribute('aria-invalid', 'false'));
+    const bad = (k: string, msg: string) => {
+      f(k).setAttribute('aria-invalid', 'true');
+      return msg;
+    };
+    let areaSqft: number;
+    if (checked('sizeby') === 'dims') {
+      const l = num('length');
+      const w = num('width');
+      if (l === null || l <= 0) return bad('length', `Check the length of ${label}.`);
+      if (w === null || w <= 0) return bad('width', `Check the width of ${label}.`);
+      areaSqft = metric ? metersToFeet(l) * metersToFeet(w) : l * w;
+      (r.querySelector('[data-o="area"]') as HTMLElement).textContent = metric ? `${(l * w).toFixed(1)} sq m (${n0(areaSqft)} sq ft)` : `${n0(areaSqft)} sq ft`;
+    } else {
+      const a = num('area');
+      if (a === null || a <= 0) return bad('area', `Check the floor area of ${label}.`);
+      areaSqft = metric ? sqmToSqft(a) : a;
+    }
+    const c = num('ceiling');
+    const ceilingFt = c === null ? NaN : metric ? Math.round(metersToFeet(c) * 10) / 10 : c;
+    if (!(ceilingFt >= 7 && ceilingFt <= 20)) return bad('ceiling', metric ? `Use a ceiling height between 2.1 and 6.1 m for ${label}.` : `Use a ceiling height between 7 and 20 ft for ${label}.`);
+    const occ = num('occupants');
+    if (occ === null || !Number.isInteger(occ) || occ < 0) return bad('occupants', `Enter a whole number of people for ${label}.`);
+
+    let watts = 0;
+    if (!multi) {
+      form.querySelectorAll<HTMLInputElement>('[data-watts]').forEach((el) => {
+        const v = Number(el.value);
+        if (Number.isFinite(v) && v > 0) watts += v * Number(el.dataset.watts);
+      });
+      const other = Number((document.getElementById('ap-other') as HTMLInputElement).value);
+      if (Number.isFinite(other) && other > 0) watts += other;
+    }
+    return {
+      areaSqft,
+      ceilingFt,
+      climate: checked('climate') as Climate,
+      insulation: (document.getElementById('insulation') as HTMLSelectElement).value as Insulation,
+      above: (r.querySelector('[data-f="above"]') as HTMLSelectElement).value as Above,
+      sun: (r.querySelector('[data-f="sun"]') as HTMLSelectElement).value as SunExposure,
+      occupants: occ,
+      kitchen: (r.querySelector('[data-f="type"]') as HTMLSelectElement).value === 'kitchen',
+      applianceWatts: watts,
+    };
+  }
+
+  function headLabel(m: Nearby) {
+    if (m.upper === null) return 'Above 36,000';
+    if (m.lower === m.upper || m.lower === null) return n0(m.upper);
+    return `${n0(m.lower)} or ${n0(m.upper)}`;
+  }
+
+  function run() {
+    syncForm();
+    ['error', 'note', 'heat'].forEach((k) => show(out(k), false));
+    result.classList.remove('opacity-60');
+    const multi = checked('mode') === 'multi';
+    const metric = checked('units') === 'm';
+    const roomEls = [...roomsEl.querySelectorAll<HTMLElement>('[data-room]')];
+    roomEls.forEach((r) => show(r.querySelector('[data-o="error"]') as HTMLElement, false));
+
+    const inputs: RoomInput[] = [];
+    for (const [i, r] of roomEls.entries()) {
+      const v = readRoom(r, i, metric, multi);
+      if (typeof v === 'string') {
+        const e = r.querySelector('[data-o="error"]') as HTMLElement;
+        e.textContent = v;
+        show(e, true);
+        return fail(v);
+      }
+      inputs.push(v);
+    }
+
+    try {
+      if (!multi) {
+        const r = calculateRoomLoad(inputs[0]);
+        const m = nearbyHeadSizes(r.totalBtu);
+        out('label').textContent = 'Estimated cooling load';
+        out('btu').textContent = n0(r.totalBtu);
+        out('tons').textContent = r.tons.toFixed(1);
+        out('sizes').innerHTML = nearbyRows(m, 'Head', '36,000');
+        out('sizes-note').textContent = 'Nearby head sizes are shopping references, not a final equipment choice.';
+        show(out('zones-wrap'), false);
+        show(out('breakdown'), true);
+        showItems(r.items, r.totalBtu);
+        setBar(`${n0(r.totalBtu)} BTU/h`, m.upper === null ? 'Above most single heads' : `Mini split head: ${headLabel(m)} BTU`);
+        if (m.lower === null) {
+          out('note').textContent = "This load is below the smallest common head. Check the unit's minimum capacity on the spec sheet so it can slow down instead of cycling on and off.";
+          show(out('note'), true);
+        } else if (m.upper === null) {
+          out('note').textContent = 'This is more than one wall-mounted head usually covers. Two heads on a multi-zone system, or a ducted system, will spread the cooling more evenly.';
+          show(out('note'), true);
+        } else if (m.upper >= 24000) {
+          out('note').textContent = 'One large head may leave far corners warm. For a big or L-shaped space, two smaller heads often cool more evenly.';
+          show(out('note'), true);
+        }
+      } else {
+        const z = calculateZones(inputs);
+        out('label').textContent = 'Total cooling load';
+        out('btu').textContent = n0(z.totalBtu);
+        out('tons').textContent = z.tons.toFixed(1);
+        out('sizes').innerHTML =
+          (z.outdoor.upper === null ? row('Outdoor unit sizes', 'Above 48,000 BTU/h') : nearbyRows(z.outdoor, 'Outdoor unit', '48,000').replace(/Nearest size/g, 'Outdoor unit').replace('Matching size', 'Matching outdoor unit')) +
+          (z.headSum ? row('Heads, next size up', `${n0(z.headSum)} BTU/h`) : '');
+        out('sizes-note').textContent = "Each maker's combination table decides which heads an outdoor unit accepts.";
+        show(out('zones-wrap'), true);
+        show(out('breakdown'), false);
+        out('zones').innerHTML = z.rooms
+          .map((r, i) => {
+            const name = escapeHtml((roomEls[i].querySelector('[data-f="name"]') as HTMLInputElement).value.trim() || `Room ${i + 1}`);
+            return `<li class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="min-w-0"><span class="block truncate font-medium text-ink">${name}</span><span class="block text-xs text-muted">${n0(r.totalBtu)} BTU/h load</span></span><span class="shrink-0 text-right font-semibold text-ink">${headLabel(nearbyHeadSizes(r.totalBtu))}<span class="block text-xs font-normal text-muted">head size</span></span></li>`;
+          })
+          .join('');
+        setBar(`${n0(z.totalBtu)} BTU/h total`, z.outdoor.upper === null ? 'Above most outdoor units' : `Outdoor unit: ${headLabel(z.outdoor)} BTU`);
+        if (z.outdoor.upper === null) {
+          out('note').textContent = 'This is more than most multi-zone outdoor units carry. Two outdoor units, or a ducted or central system, may suit the house better.';
+          show(out('note'), true);
+        } else if (z.rooms.some((r) => r.totalBtu < 6000)) {
+          out('note').textContent = "Some rooms need less than the smallest head. Many multi-zone lines start at 7,000 or 9,000 BTU/h, so check each head's minimum capacity.";
+          show(out('note'), true);
+        }
+      }
+      if (checked('climate') === 'cool') {
+        out('heat-text').textContent = `In a cool climate, heating may decide the size. Heat pump ratings are taken at 47°F, and ENERGY STAR cold-climate models keep at least ${COLD_CLIMATE_CAPACITY_RATIO * 100}% of that capacity at 5°F. Check the 5°F heating capacity on the spec sheet.`;
+        show(out('heat'), true);
+      }
+    } catch (e) {
+      if (e instanceof AcSizeError) return fail(e.message);
+      throw e;
+    }
+  }
+
+  let lastUnits = checked('units');
+  form.querySelectorAll('input[name="units"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const next = checked('units');
+      if (next === lastUnits) return;
+      const toM = next === 'm';
+      const ft = metersToFeet(1);
+      roomsEl.querySelectorAll<HTMLElement>('[data-room]').forEach((r) => {
+        const conv = (k: string, factor: number, digits: number) => {
+          const input = r.querySelector(`[data-f="${k}"]`) as HTMLInputElement;
+          const v = Number(input.value);
+          if (input.value !== '' && Number.isFinite(v)) input.value = String(Math.round((toM ? v / factor : v * factor) * 10 ** digits) / 10 ** digits);
+        };
+        conv('length', ft, 2);
+        conv('width', ft, 2);
+        conv('ceiling', ft, 2);
+        conv('area', ft * ft, toM ? 1 : 0);
+      });
+      lastUnits = next;
+    }),
+  );
+  form.querySelectorAll('input[name="sizeby"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      if (checked('sizeby') !== 'area') return;
+      roomsEl.querySelectorAll<HTMLElement>('[data-room]').forEach((r) => {
+        const l = Number((r.querySelector('[data-f="length"]') as HTMLInputElement).value);
+        const w = Number((r.querySelector('[data-f="width"]') as HTMLInputElement).value);
+        if (l > 0 && w > 0) (r.querySelector('[data-f="area"]') as HTMLInputElement).value = String(Math.round(l * w * 10) / 10);
+      });
+    }),
+  );
+  addBtn.addEventListener('click', () => {
+    addRoom();
+    run();
+  });
+
+  addRoom();
+  form.addEventListener('input', run);
+  form.addEventListener('change', run);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run();
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  run();
+</script>

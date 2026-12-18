@@ -496,7 +496,7 @@ const faqs = [
     }
 
     const c = num('ceiling');
-    const ceilingFt = c === null ? NaN : metric ? metersToFeet(c) : c;
+    const ceilingFt = c === null ? NaN : metric ? Math.round(metersToFeet(c) * 10) / 10 : c;
     if (!(ceilingFt >= 7 && ceilingFt <= 20)) {
       setError('ceiling', metric ? 'Enter a height between 2.1 and 6.1 m.' : 'Enter a height between 7 and 20 ft.');
       return fail('Check the ceiling height.');

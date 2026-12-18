@@ -37,9 +37,52 @@ export function ceilingFactor(ceilingFt: number): number {
   return 1 + 0.5 * (ceilingFt / 8 - 1);
 }
 
-export const MINI_SPLIT_SIZES = [9000, 12000, 15000, 18000, 24000, 30000, 36000];
+/** Common indoor head (single-zone) capacities, BTU/h. 6,000 exists but fewer brands sell it. */
+export const MINI_SPLIT_SIZES = [6000, 9000, 12000, 15000, 18000, 24000, 30000, 36000];
 export function miniSplitSize(btu: number): number | null {
   return MINI_SPLIT_SIZES.find((s) => s >= btu) ?? null;
+}
+
+/** Common multi-zone outdoor unit capacities, BTU/h. */
+export const OUTDOOR_UNIT_SIZES = [18000, 24000, 30000, 36000, 42000, 48000];
+
+export interface Nearby {
+  lower: number | null;
+  upper: number | null;
+}
+
+function nearby(ladder: number[], load: number): Nearby {
+  const lower = [...ladder].reverse().find((s) => s <= load) ?? null;
+  const upper = ladder.find((s) => s >= load) ?? null;
+  return { lower, upper };
+}
+
+export function nearbyHeadSizes(loadBtu: number): Nearby {
+  return nearby(MINI_SPLIT_SIZES, loadBtu);
+}
+
+export function nearbyOutdoorSizes(loadBtu: number): Nearby {
+  return nearby(OUTDOOR_UNIT_SIZES, loadBtu);
+}
+
+/** ENERGY STAR cold climate heat pumps keep at least 70% of their 47°F heating capacity at 5°F. */
+export const COLD_CLIMATE_CAPACITY_RATIO = 0.7;
+
+export interface ZoneResult {
+  rooms: RoomResult[];
+  totalBtu: number;
+  tons: number;
+  /** Sum of the next head size up for every room (null when a room is above the largest head). */
+  headSum: number | null;
+  outdoor: Nearby;
+}
+
+export function calculateZones(rooms: RoomInput[]): ZoneResult {
+  const results = rooms.map((r) => calculateRoomLoad(r));
+  const totalBtu = results.reduce((a, r) => a + r.totalBtu, 0);
+  const heads = results.map((r) => r.miniSplit);
+  const headSum = heads.every((h) => h !== null) ? (heads as number[]).reduce((a, h) => a + h, 0) : null;
+  return { rooms: results, totalBtu, tons: btuToTons(totalBtu), headSum, outdoor: nearbyOutdoorSizes(totalBtu) };
 }
 
 export interface LoadItem {

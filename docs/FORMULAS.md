@@ -61,3 +61,13 @@ Site choices, not from ENERGY STAR:
 ## Tests
 
 `src/lib/calc/tests/calc.test.ts` covers every chart boundary, each adjustment, the worked example on the page, invalid inputs and the unit factors. Run `npm test`.
+
+## Mini split size calculator (/mini-split-size-calculator/)
+
+- Room load: same `calculateRoomLoad` engine as the window page.
+- Indoor head sizes (`MINI_SPLIT_SIZES`): 6,000, 9,000, 12,000, 15,000, 18,000, 24,000, 30,000, 36,000 BTU/h. `nearbyHeadSizes` returns the largest size at or below the load and the smallest at or above it.
+- Multi-zone (`calculateZones`): sums the room loads; `headSum` adds the next head size up for each room; `nearbyOutdoorSizes` brackets the total against 18,000 to 48,000 BTU/h outdoor units.
+- Combination tables decide the final match. Example on the page: LG Multi F accepts connected indoor capacity from 40% to 133% of outdoor nominal capacity.
+- Cold climate note: ENERGY STAR cold-climate heat pumps keep at least 70% of 47°F heating capacity at 5°F (`COLD_CLIMATE_CAPACITY_RATIO`).
+- Metric ceilings are rounded to 0.1 ft after conversion so 2.44 m reads as 8.0 ft (applies to all room calculators).
+- Every number in the page copy is checked in `src/lib/calc/tests/miniSplit.test.ts`.

@@ -769,7 +769,7 @@ const schema = [
     }
 
     const c = num('ceiling');
-    const ceilingFt = c === null ? NaN : metric ? metersToFeet(c) : c;
+    const ceilingFt = c === null ? NaN : metric ? Math.round(metersToFeet(c) * 10) / 10 : c;
     if (!(ceilingFt >= 7 && ceilingFt <= 20)) {
       setError('ceiling', metric ? 'Enter a height between 2.1 and 6.1 m.' : 'Enter a height between 7 and 20 ft.');
       return fail('Check the ceiling height.');
@@ -834,7 +834,7 @@ const schema = [
         showItems(r.items, r.totalBtu);
         setBar(`${n0(r.totalBtu)} BTU/h`, r.windowUnit ? `Window unit: ${n0(r.windowUnit)} BTU` : 'Single room estimate');
         if (r.miniSplit && r.miniSplit >= r.totalBtu * 1.5) {
-          out('note').textContent = 'Most brands start ductless units at 9,000 BTU, which is well above this load. If you go ductless, choose an inverter model so it can slow down instead of short cycling.';
+          out('note').textContent = 'The smallest ductless heads are about 6,000 BTU/h, which is well above this load. If you go ductless, check the minimum capacity on the spec sheet so the unit can slow down instead of short cycling.';
           out('note').classList.remove('hidden');
         }
       }

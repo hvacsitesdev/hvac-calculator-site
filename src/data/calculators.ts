@@ -97,6 +97,15 @@ export const calculators: Calculator[] = [
     keywords: ['window ac', 'window unit', 'btu', 'room', 'air conditioner', 'through the wall', 'ac size'],
   },
   {
+    slug: 'mini-split-size-calculator',
+    name: 'Mini Split Size Calculator',
+    short: 'BTU and head size for each room, plus the outdoor unit for several zones.',
+    category: 'cooling',
+    live: true,
+    popular: true,
+    keywords: ['mini split', 'ductless', 'heat pump', 'multi zone', 'btu', 'head size'],
+  },
+  {
     slug: 'btu-to-tons-converter',
     name: 'BTU to Tons Converter',
     short: 'Switch between BTU per hour, tons, watts and kilowatts.',
