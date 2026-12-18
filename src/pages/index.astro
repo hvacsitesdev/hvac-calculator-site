@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolCard from '../components/ToolCard.astro';
 import CallCta from '../components/CallCta.astro';
+import MobileResultBar from '../components/MobileResultBar.astro';
 import Icon from '../components/Icon.astro';
 import { liveCalculators } from '../data/calculators';
 import { site } from '../data/site';
@@ -78,13 +79,13 @@ const schema = [
 >
   <section class="hero-glow border-b border-line">
     <div class="wrap pt-14 pb-16 sm:pt-20">
-      <div class="mx-auto max-w-[820px] text-center">
+      <div class="mx-auto max-w-[820px] sm:text-center">
         <span class="pill"><Icon name="snowflake" size={16} class="text-brand-600" /> Free HVAC sizing tool</span>
         <h1 class="mt-6 text-5xl font-extrabold leading-[1.05] sm:text-6xl"><span class="text-brand-600">AC Tonnage</span> Calculator</h1>
         <p class="mx-auto mt-6 max-w-[680px] text-lg sm:text-xl">
           Not sure what size air conditioner you need? Enter your home's square footage, climate, insulation and ceiling height, and this AC tonnage calculator estimates its cooling needs in tons and BTU per hour. It can size a single room too.
         </p>
-        <ul class="mt-7 flex flex-wrap justify-center gap-2">
+        <ul class="mt-7 flex flex-wrap gap-2 sm:justify-center">
           <li class="pill"><Icon name="check" size={16} class="text-ok" /> No account needed</li>
           <li class="pill"><Icon name="check" size={16} class="text-ok" /> Whole home or one room</li>
           <li class="pill"><Icon name="check" size={16} class="text-ok" /> Formula shown with every result</li>
@@ -282,6 +283,7 @@ const schema = [
             <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
             <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">Homes with the same floor area can need different sizes. Ask for a Manual J load calculation before buying central AC.</p>
           </section>
+          <MobileResultBar resultId="tonnage-result" formId="tonnage-form" />
         </div>
       </div>
     </div>
@@ -675,7 +677,15 @@ const schema = [
     }
   }
 
+  const barMain = document.querySelector('[data-mrb-main]') as HTMLElement | null;
+  const barSub = document.querySelector('[data-mrb-sub]') as HTMLElement | null;
+  const setBar = (t: string, sub = 'Your estimate') => {
+    if (barMain) barMain.textContent = t;
+    if (barSub) barSub.textContent = sub;
+  };
+
   function fail(msg: string) {
+    setBar(msg);
     out('error').textContent = msg;
     out('error').classList.remove('hidden');
     result.classList.add('opacity-60');
@@ -782,6 +792,7 @@ const schema = [
         else if (r.aboveLargest) out('sizes').innerHTML = row('Central AC or heat pump', 'Above 5 tons, see note');
         else out('sizes').innerHTML = lower === upper ? tonRow(lower!) : tonRow(lower!) + tonRow(upper!);
         showItems(r.items, r.totalBtu);
+        setBar(`${r.tons.toFixed(1)} tons · ${n0(r.totalBtu)} BTU/h`, 'Whole home estimate');
         if (r.aboveLargest) {
           out('note').textContent = 'This is above the largest common single home unit. Loads this size are often split into two systems or zones, depending on layout and ductwork.';
           out('note').classList.remove('hidden');
@@ -821,6 +832,7 @@ const schema = [
           row('Ductless mini-split', r.miniSplit ? `${n0(r.miniSplit)} BTU<span class="block text-xs font-normal text-muted">${r.miniSplit / 12000} ${r.miniSplit / 12000 === 1 ? 'ton' : r.miniSplit < 12000 ? 'ton' : 'tons'}</span>` : 'Multi-zone system') +
           row('Central AC', 'Sized for the whole home');
         showItems(r.items, r.totalBtu);
+        setBar(`${n0(r.totalBtu)} BTU/h`, r.windowUnit ? `Window unit: ${n0(r.windowUnit)} BTU` : 'Single room estimate');
         if (r.miniSplit && r.miniSplit >= r.totalBtu * 1.5) {
           out('note').textContent = 'Most brands start ductless units at 9,000 BTU, which is well above this load. If you go ductless, choose an inverter model so it can slow down instead of short cycling.';
           out('note').classList.remove('hidden');

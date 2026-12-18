@@ -17,12 +17,12 @@ interface Props {
   title: string;
   description: string;
   h1: string;
-  updated: string;
-  toc: { id: string; label: string }[];
+  updated?: string;
+  toc?: { id: string; label: string }[];
   faqs?: Faq[];
 }
 
-const { slug, title, description, h1, updated, toc, faqs = [] } = Astro.props;
+const { slug, title, description, h1, faqs = [] } = Astro.props;
 const tool = calculators.find((c) => c.slug === slug);
 if (!tool) throw new Error(`Calculator ${slug} is not in the registry`);
 const cat = categoryBySlug(tool.category);
@@ -47,11 +47,6 @@ const schema = [
   },
 ];
 
-const updatedLabel = new Date(updated + 'T12:00:00Z').toLocaleDateString('en-US', {
-  month: 'long',
-  day: 'numeric',
-  year: 'numeric',
-});
 const more = related(slug);
 ---
 
@@ -59,13 +54,11 @@ const more = related(slug);
   <section class="hero-glow border-b border-line">
     <div class="wrap pt-8 pb-14">
       <Breadcrumbs items={crumbs} center />
-      <div class="mx-auto mt-8 max-w-[820px] text-center">
-        <span class="kicker">{cat.name} calculator</span>
-        <h1 class="mt-3 text-4xl font-extrabold sm:text-5xl">{h1}</h1>
+      <div class="mx-auto mt-8 max-w-[820px] sm:text-center">
+        <h1 class="text-4xl font-extrabold sm:text-5xl">{h1}</h1>
         <div class="mx-auto mt-5 max-w-[720px] text-lg">
           <slot name="intro" />
         </div>
-        <p class="mt-3 text-sm text-muted">Updated <time datetime={updated}>{updatedLabel}</time></p>
       </div>
       <div class="mx-auto mt-10 max-w-[1080px]">
         <slot name="tool" />
@@ -75,28 +68,6 @@ const more = related(slug);
 
   <div class="wrap band">
     <div class="mx-auto max-w-[860px]">
-      {
-        toc.length > 0 && (
-          <details class="card group mb-10 px-5 py-4" open>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
-              On this page
-              <Icon name="chevron-down" size={18} class="shrink-0 text-muted transition group-open:rotate-180" />
-            </summary>
-            <nav aria-label="On this page">
-              <ol class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-                {toc.map((t) => (
-                  <li>
-                    <a href={`#${t.id}`} class="hover:text-brand-600">
-                      {t.label}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </details>
-        )
-      }
-
       <article class="prose-site min-w-0 max-w-none">
         <slot />
         {

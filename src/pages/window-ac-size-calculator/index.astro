@@ -2,6 +2,7 @@
 import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 import CallCta from '../../components/CallCta.astro';
 import Icon from '../../components/Icon.astro';
+import MobileResultBar from '../../components/MobileResultBar.astro';
 import { APPLIANCE_WATTS } from '../../lib/calc/load';
 import { ENERGY_STAR_CHART } from '../../lib/calc/acSize';
 
@@ -64,18 +65,6 @@ const faqs = [
   title="Window AC Size Calculator: How Many BTU Does My Room Need?"
   description="Use our window AC size calculator to find the BTU your room needs. Enter the room size, sun and people, then see the unit size to buy and the plug it takes."
   h1="Window AC Size Calculator"
-  updated="2026-12-18"
-  toc={[
-    { id: 'size-chart', label: 'Size chart' },
-    { id: 'charts-disagree', label: "Why charts don't agree" },
-    { id: 'how-it-works', label: 'How it works' },
-    { id: 'size-up', label: 'Should you size up?' },
-    { id: 'window-outlet', label: 'Window and outlet' },
-    { id: 'special-rooms', label: 'Rooms needing extra care' },
-    { id: 'compare', label: 'Other room units' },
-    { id: 'efficiency', label: 'Efficiency (CEER)' },
-    { id: 'faqs', label: 'FAQs' },
-  ]}
   faqs={faqs}
 >
   <p slot="intro">
@@ -260,6 +249,7 @@ const faqs = [
       <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
       <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">A preliminary estimate from room details. Check the window size and plug on the product listing before you buy.</p>
     </section>
+    <MobileResultBar resultId="window-result" formId="window-form" />
   </section>
 
   <h2 id="size-chart">Window air conditioner size chart</h2>
@@ -418,7 +408,15 @@ const faqs = [
     }
   }
 
+  const barMain = document.querySelector('[data-mrb-main]') as HTMLElement | null;
+  const barSub = document.querySelector('[data-mrb-sub]') as HTMLElement | null;
+  const setBar = (t: string, sub = 'Your estimate') => {
+    if (barMain) barMain.textContent = t;
+    if (barSub) barSub.textContent = sub;
+  };
+
   function fail(msg: string) {
+    setBar(msg);
     out('error').textContent = msg;
     out('error').classList.remove('hidden');
     result.classList.add('opacity-60');
@@ -532,6 +530,14 @@ const faqs = [
       out('tons').textContent = r.tons.toFixed(1);
       showItems(r.items, r.totalBtu);
 
+      setBar(
+        `${n0(r.totalBtu)} BTU/h`,
+        m.upper === null
+          ? 'Above the largest window unit'
+          : m.lower === m.upper
+            ? `Window unit: ${n0(m.upper)} BTU`
+            : `Window units: ${m.lower ? n0(m.lower) + ' or ' : ''}${n0(m.upper)} BTU`,
+      );
       if (m.upper === null) {
         out('sizes').innerHTML = row('Window unit sizes', 'Above 24,000 BTU/h');
         out('plug').textContent = 'No single window unit is this large. Two smaller units, a mini-split or a central system will do the job better.';

@@ -15,17 +15,17 @@ const { items, center = false } = Astro.props;
 ---
 
 <nav aria-label="Breadcrumb" class="text-sm text-muted">
-  <ol class:list={["flex flex-wrap items-center gap-1", center && "justify-center"]}>
+  <ol class:list={["flex flex-wrap items-center gap-1", center && "sm:justify-center"]}>
     {
       items.map((c, i) => (
-        <li class="flex items-center gap-1">
+        <li class:list={["items-center gap-1", i > 0 && i < items.length - 1 ? "hidden sm:flex" : "flex min-w-0"]}>
           {i > 0 && <Icon name="chevron-right" size={14} />}
           {i < items.length - 1 ? (
             <a href={c.href} class="hover:text-ink">
               {c.name}
             </a>
           ) : (
-            <span aria-current="page" class="text-ink">
+            <span aria-current="page" class="truncate text-ink">
               {c.name}
             </span>
           )}
