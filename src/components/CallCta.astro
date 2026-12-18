@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+interface Props {
+  variant?: 'result' | 'band' | 'inline';
+}
+const { variant = 'inline' } = Astro.props;
+const { tel, display, note, disclosure } = site.call;
+const show = Boolean(tel && display);
+---
+
+{
+  show && variant === 'result' && (
+    <div class="mt-5 rounded-[var(--radius-field)] border border-brand-600/20 bg-surface p-4" data-call-cta="result">
+      <p class="text-sm font-semibold text-ink">Want the exact size and a price?</p>
+      <p class="mt-1 text-sm">Talk to a local HVAC pro about a proper load calculation and a free quote for your home.</p>
+      <a href={`tel:${tel}`} class="btn mt-3 w-full justify-center gap-2 text-lg" data-call="result">
+        <Icon name="phone" size={18} /> {display}
+      </a>
+      <p class="mt-2 text-center text-xs text-muted">{note} · Tap to call</p>
+      <p class="mt-2 text-[11px] leading-snug text-muted">{disclosure}</p>
+    </div>
+  )
+}
+
+{
+  show && variant === 'band' && (
+    <div class="mt-8 flex flex-col items-center gap-2" data-call-cta="band">
+      <a href={`tel:${tel}`} class="btn gap-2 bg-white px-6 py-3 text-lg !text-ink hover:bg-white/90" data-call="band">
+        <Icon name="phone" size={18} /> Call {display} for local quotes
+      </a>
+      <p class="text-sm text-white/75">{note}. {disclosure}</p>
+    </div>
+  )
+}
+
+{
+  show && variant === 'inline' && (
+    <aside class="my-8 flex flex-col gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between" data-call-cta="inline">
+      <div>
+        <p class="font-semibold text-ink">Getting quotes for a new AC?</p>
+        <p class="mt-1 text-sm">Speak to a local HVAC contractor about sizing and price. {note}.</p>
+        <p class="mt-1 text-[11px] text-muted">{disclosure}</p>
+      </div>
+      <a href={`tel:${tel}`} class="btn shrink-0 justify-center gap-2" data-call="inline">
+        <Icon name="phone" size={18} /> {display}
+      </a>
+    </aside>
+  )
+}
