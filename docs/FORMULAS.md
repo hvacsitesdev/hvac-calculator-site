@@ -2,6 +2,29 @@
 
 Every live calculator is listed here with its formula, source and test file.
 
+## Homepage AC Tonnage Calculator (`src/lib/calc/load.ts`)
+
+Every result lists each step with its source tag: ENERGY STAR, Rule of thumb, Watts to BTU or Estimate.
+
+Whole home mode:
+1. Floor area × climate rate (cool 20, mixed 25, hot 30 BTU/h per sq ft, see `wholeHome.ts`).
+2. Insulation: good × 0.9, average × 1.0, poor × 1.1. Site estimate.
+3. Ceiling height factor: 1 + 0.5 × (height ÷ 8 − 1). Site estimate: wall area and air leakage grow with height, floor and roof do not, so half the extra volume is counted. Allowed range 7 to 20 ft.
+4. Tons = BTU/h ÷ 12,000; reference size = nearest of 1.5, 2, 2.5, 3, 3.5, 4, 5 tons.
+
+Single room mode:
+1. ENERGY STAR chart capacity for the floor area (same chart as the AC Size Calculator).
+2. Climate factor: whole home rate ÷ mixed rate (cool 0.8, mixed 1.0, hot 1.2). Site estimate.
+3. Insulation (as above), attic or roof directly above × 1.1, ceiling height factor (as above). Site estimates.
+4. Sun: shaded × 0.9, very sunny × 1.1. ENERGY STAR.
+5. Add 600 BTU/h per person above two and 4,000 BTU/h for a kitchen. ENERGY STAR.
+6. Electronics: running watts × 3.412142 BTU/h (NIST). Typical watts used for counts: TV 100, computer 150, game console 150, mini fridge 100. Users can add their own watts.
+7. Reference sizes: window or portable unit = smallest of 5,000, 6,000, 8,000, 10,000, 12,000, 14,000, 15,000, 18,000, 24,000 BTU/h at or above the load. Ductless mini split = smallest of 9,000, 12,000, 15,000, 18,000, 24,000, 30,000, 36,000 BTU/h at or above the load (most brands start at 9,000).
+
+Climate bands map to IECC climate zones: hot = zones 1 and 2, mixed = zones 3 and 4, cool = zones 5 to 8.
+
+Tests: `src/lib/calc/tests/load.test.ts`.
+
 ## AC Size Calculator (`src/lib/calc/acSize.ts`)
 
 Source: ENERGY STAR, Room Air Conditioners, https://www.energystar.gov/products/room_air_conditioners (checked December 17, 2026).

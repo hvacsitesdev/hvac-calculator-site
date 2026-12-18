@@ -6,6 +6,7 @@ import { liveCalculators } from '../data/calculators';
 import { site } from '../data/site';
 import { calculateWholeHome, CLIMATE_RATES } from '../lib/calc/wholeHome';
 import { ENERGY_STAR_CHART } from '../lib/calc/acSize';
+import { APPLIANCE_WATTS } from '../lib/calc/load';
 
 const chartSizes = [600, 800, 1000, 1200, 1500, 1800, 2000, 2500, 3000];
 const oneDecimal = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
@@ -46,11 +47,11 @@ const faqs = [
   },
   {
     q: 'Does ceiling height affect AC sizing?',
-    a: "Yes, though less than you might expect. A 10 foot ceiling holds 25 percent more air than an 8 foot one, but the cooling load doesn't climb by the full 25 percent, because the roof and floor stay the same size. What adds heat is the taller wall and window area. Vaulted rooms also trap warm air up high, so they can feel warmer at head height. Our rates and the ENERGY STAR chart both assume 8 foot ceilings, so if yours are higher, treat the estimate as a floor and let a Manual J calculation account for the extra wall area.",
+    a: "Yes, though less than you might expect. A 10 foot ceiling holds 25 percent more air than an 8 foot one, but the cooling load doesn't climb by the full 25 percent, because the roof and floor stay the same size. What adds heat is the taller wall and window area. Vaulted rooms also trap warm air up high, so they can feel warmer at head height. The calculator reflects this by adding half the extra volume, so a 10 foot ceiling adds 12.5 percent rather than 25. That's our estimate, so a Manual J calculation is still the way to pin down the real effect of your wall and window area.",
   },
   {
     q: 'How accurate is an online AC calculator?',
-    a: "Close enough to plan with, not close enough to buy from. Our whole home mode uses only two inputs, floor area and a broad climate band. It can't see your insulation levels, window area and direction, air leaks, ceiling height, duct condition or your area's design temperatures, and each of those can move the real load by a lot. A Manual J calculation measures them, which is why it's the standard for sizing central AC and why the estimate here should be your starting point.",
+    a: "Close enough to plan with, not close enough to buy from. Our whole home mode uses floor area, a broad climate band, an insulation rating and ceiling height. It can't measure your window area and direction, actual air leakage, duct condition or your area's design temperatures, and each of those can move the real load by a lot. A Manual J calculation measures them, which is why it's the standard for sizing central AC and why the estimate here should be your starting point.",
   },
 ];
 
@@ -97,98 +98,187 @@ const schema = [
           </div>
           <span class="hidden whitespace-nowrap rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 sm:inline">Updates as you type</span>
         </div>
-        <div class="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div class="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_380px]">
           <form id="tonnage-form" class="min-w-0" novalidate aria-label="AC tonnage calculator">
-          <div role="radiogroup" aria-label="What are you sizing?" class="grid grid-cols-2 gap-1 rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-semibold">
-            <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-              <input type="radio" name="mode" value="home" class="sr-only" checked /> Whole home
-            </label>
-            <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-              <input type="radio" name="mode" value="room" class="sr-only" /> Single room
-            </label>
-          </div>
-
-          <div class="mt-6 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label for="area" class="label"><span data-mode-text="home">Cooled floor area</span><span data-mode-text="room" hidden>Room floor area</span></label>
-              <div class="relative">
-                <input id="area" name="area" type="number" inputmode="decimal" min="0" step="any" value="2000" class="field pr-16" aria-describedby="area-err area-hint" />
-                <span id="area-unit" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">sq ft</span>
-              </div>
-              <p id="area-hint" class="hint">Count only the rooms the AC will cool.</p>
-              <p id="area-err" class="mt-1 text-xs text-bad" hidden></p>
+            <div role="radiogroup" aria-label="What are you sizing?" class="grid grid-cols-2 gap-1 rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-semibold">
+              <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                <input type="radio" name="mode" value="home" class="sr-only" checked /> Whole home
+              </label>
+              <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                <input type="radio" name="mode" value="room" class="sr-only" /> Single room
+              </label>
             </div>
-            <div>
-              <span class="label">Units</span>
-              <div role="radiogroup" aria-label="Area units" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+
+            <div class="mt-6 flex flex-wrap items-end justify-between gap-3">
+              <div role="radiogroup" aria-label="Enter size as" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium" data-group="room">
                 <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-                  <input type="radio" name="units" value="ft" class="sr-only" checked /> sq ft
+                  <input type="radio" name="sizeby" value="dims" class="sr-only" checked /> Length and width
                 </label>
                 <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-                  <input type="radio" name="units" value="m" class="sr-only" /> sq m
+                  <input type="radio" name="sizeby" value="area" class="sr-only" /> Floor area
+                </label>
+              </div>
+              <div role="radiogroup" aria-label="Units" class="ml-auto inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                  <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
+                </label>
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                  <input type="radio" name="units" value="m" class="sr-only" /> Meters
                 </label>
               </div>
             </div>
-          </div>
 
-          <fieldset class="mt-5" data-group="home">
-            <legend class="label">Your climate</legend>
-            <div class="grid gap-2 sm:grid-cols-3">
-              <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                <input type="radio" name="climate" value="cool" class="sr-only" />
-                <span class="block font-semibold text-ink">Cool</span>
-                <span class="block text-xs text-muted">Northern states, Pacific Northwest</span>
-              </label>
-              <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                <input type="radio" name="climate" value="mixed" class="sr-only" checked />
-                <span class="block font-semibold text-ink">Mixed</span>
-                <span class="block text-xs text-muted">Mid-Atlantic, Midwest, Tennessee</span>
-              </label>
-              <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                <input type="radio" name="climate" value="hot" class="sr-only" />
-                <span class="block font-semibold text-ink">Hot</span>
-                <span class="block text-xs text-muted">Florida, Gulf Coast, Southwest</span>
-              </label>
-            </div>
-          </fieldset>
-
-          <div class="mt-5 hidden" data-group="room">
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="mt-4 grid gap-4 sm:grid-cols-3">
+              <div data-size="dims" class="hidden">
+                <label for="length" class="label">Room length</label>
+                <div class="relative">
+                  <input id="length" type="number" inputmode="decimal" min="0" step="any" value="14" class="field pr-12" aria-describedby="length-err" />
+                  <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+                </div>
+                <p id="length-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+              <div data-size="dims" class="hidden">
+                <label for="width" class="label">Room width</label>
+                <div class="relative">
+                  <input id="width" type="number" inputmode="decimal" min="0" step="any" value="16" class="field pr-12" aria-describedby="width-err" />
+                  <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+                </div>
+                <p id="width-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+              <div data-size="area" class="sm:col-span-2">
+                <label for="area" class="label"><span data-mode-text="home">Cooled floor area</span><span data-mode-text="room" hidden>Room floor area</span></label>
+                <div class="relative">
+                  <input id="area" type="number" inputmode="decimal" min="0" step="any" value="2000" class="field pr-16" aria-describedby="area-err area-hint" />
+                  <span data-unit="area" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">sq ft</span>
+                </div>
+                <p id="area-hint" class="hint" data-mode-text="home">Count only the rooms the AC will cool.</p>
+                <p id="area-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
               <div>
-                <label for="sun" class="label">Sun exposure</label>
-                <select id="sun" class="field">
-                  <option value="shaded">Heavily shaded</option>
+                <label for="ceiling" class="label">Ceiling height</label>
+                <div class="relative">
+                  <input id="ceiling" type="number" inputmode="decimal" min="0" step="any" value="8" class="field pr-12" aria-describedby="ceiling-err" />
+                  <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+                </div>
+                <p id="ceiling-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+            </div>
+            <p class="hint mt-1" data-size="dims" hidden>Area: <span data-out="dims-area">224 sq ft</span></p>
+
+            <fieldset class="mt-5">
+              <legend class="label">Your climate</legend>
+              <div class="grid gap-2 sm:grid-cols-3">
+                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                  <input type="radio" name="climate" value="cool" class="sr-only" />
+                  <span class="block font-semibold text-ink">Cool</span>
+                  <span class="block text-xs text-muted">Zones 5 to 8: Chicago, Denver, Boston, Minneapolis</span>
+                </label>
+                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                  <input type="radio" name="climate" value="mixed" class="sr-only" checked />
+                  <span class="block font-semibold text-ink">Mixed</span>
+                  <span class="block text-xs text-muted">Zones 3 and 4: Atlanta, Dallas, Nashville, Washington DC</span>
+                </label>
+                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                  <input type="radio" name="climate" value="hot" class="sr-only" />
+                  <span class="block font-semibold text-ink">Hot</span>
+                  <span class="block text-xs text-muted">Zones 1 and 2: Florida, Houston, New Orleans, Phoenix</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="insulation" class="label">Insulation and air sealing</label>
+                <select id="insulation" class="field">
+                  <option value="good">Good: newer or upgraded home</option>
                   <option value="average" selected>Average</option>
-                  <option value="sunny">Very sunny</option>
+                  <option value="poor">Poor: older, drafty, thin attic insulation</option>
                 </select>
               </div>
-              <div>
-                <label for="occupants" class="label">People who use the room</label>
-                <input id="occupants" type="number" inputmode="numeric" min="0" step="1" value="2" class="field" aria-describedby="occupants-err" />
-                <p id="occupants-err" class="mt-1 text-xs text-bad" hidden></p>
+              <div data-group="room">
+                <label for="above" class="label">Directly above the room</label>
+                <select id="above" class="field">
+                  <option value="room" selected>Another room</option>
+                  <option value="attic">Attic or roof</option>
+                </select>
               </div>
             </div>
-            <label class="mt-4 flex cursor-pointer items-center gap-3 text-sm">
-              <input type="checkbox" id="kitchen" class="h-4 w-4 accent-brand-600" />
-              <span class="font-medium text-ink">This room is a kitchen</span>
-            </label>
-          </div>
 
-          <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
-        </form>
-          <section id="tonnage-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:self-start" aria-live="polite">
-          <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Estimated cooling load</p>
-          <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="tons">4.2</span> <span class="text-2xl font-medium text-body">tons</span></p>
-          <p class="mt-1 text-lg text-ink"><span data-out="btu">50,000</span> BTU per hour</p>
-          <div class="mt-5 rounded-[var(--radius-field)] bg-surface p-4">
-            <p class="text-sm text-muted">Reference AC size</p>
-            <p class="text-xl font-semibold text-ink" data-out="size">4 tons, to compare with quotes</p>
-          </div>
-          <p class="mt-4 text-sm" data-out="method">2,000 sq ft × 25 BTU per sq ft ÷ 12,000</p>
-          <p class="mt-3 border-t border-heat-600/20 pt-3 text-xs">A starting point, not a final equipment choice. Homes with the same floor area can need different sizes, so ask for a Manual J load calculation before buying central AC.</p>
-          <p class="mt-3 hidden text-sm font-medium text-ink" data-out="note"></p>
-          <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
-        </section>
+            <div class="mt-4 hidden" data-group="room">
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label for="roomtype" class="label">Room type</label>
+                  <select id="roomtype" class="field">
+                    <option value="bedroom" selected>Bedroom</option>
+                    <option value="living">Living room</option>
+                    <option value="office">Home office</option>
+                    <option value="kitchen">Kitchen</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="sun" class="label">Sun exposure</label>
+                  <select id="sun" class="field">
+                    <option value="shaded">Heavily shaded</option>
+                    <option value="average" selected>Average</option>
+                    <option value="sunny">Very sunny</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="occupants" class="label">People in the room</label>
+                  <input id="occupants" type="number" inputmode="numeric" min="0" step="1" value="2" class="field" aria-describedby="occupants-err" />
+                  <p id="occupants-err" class="mt-1 text-xs text-bad" hidden></p>
+                </div>
+              </div>
+
+              <details class="group mt-4 rounded-[var(--radius-field)] border border-line">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                  <span>Electronics in the room <span class="font-normal text-muted">(optional)</span></span>
+                  <Icon name="chevron-down" size={16} class="text-muted transition group-open:rotate-180" />
+                </summary>
+                <div class="grid grid-cols-2 gap-3 border-t border-line p-4 sm:grid-cols-5">
+                  {[
+                    { id: 'tv', l: 'TVs', w: APPLIANCE_WATTS.tv },
+                    { id: 'computer', l: 'Computers', w: APPLIANCE_WATTS.computer },
+                    { id: 'console', l: 'Game consoles', w: APPLIANCE_WATTS.console },
+                    { id: 'fridge', l: 'Mini fridges', w: APPLIANCE_WATTS.fridge },
+                  ].map((a) => (
+                    <div>
+                      <label for={`ap-${a.id}`} class="label">{a.l}</label>
+                      <input id={`ap-${a.id}`} data-watts={a.w} type="number" inputmode="numeric" min="0" step="1" value="0" class="field" />
+                      <p class="hint">about {a.w} W each</p>
+                    </div>
+                  ))}
+                  <div>
+                    <label for="ap-other" class="label">Other (watts)</label>
+                    <input id="ap-other" type="number" inputmode="numeric" min="0" step="any" value="0" class="field" />
+                    <p class="hint">lamps, aquarium</p>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
+          </form>
+          <section id="tonnage-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
+            <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Estimated cooling load</p>
+            <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="tons">4.2</span> <span class="text-2xl font-medium text-body">tons</span></p>
+            <p class="mt-1 text-lg text-ink"><span data-out="btu">50,000</span> BTU per hour</p>
+
+            <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes">
+              <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-sm text-muted">Central AC</span><span class="font-semibold text-ink">4 tons</span></div>
+            </div>
+            <p class="mt-2 text-xs text-muted">Reference sizes to compare with quotes, not a final equipment choice.</p>
+
+            <div class="mt-5">
+              <p class="text-sm font-semibold text-ink">Where the load comes from</p>
+              <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-surface" data-out="bar" aria-hidden="true"></div>
+              <ul class="mt-3 space-y-1.5 text-sm" data-out="items"></ul>
+            </div>
+
+            <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
+            <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
+            <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">Homes with the same floor area can need different sizes. Ask for a Manual J load calculation before buying central AC.</p>
+          </section>
         </div>
       </div>
     </div>
@@ -233,7 +323,7 @@ const schema = [
         <div class="card min-w-0 p-7">
           <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="house" /></span>
           <h3 class="mt-4 text-xl">Whole home</h3>
-          <p class="mt-2">Multiply the cooled floor area by the BTU rate for your climate to estimate the cooling capacity in BTU per hour. Divide that figure by 12,000 to convert it into tons. We picked the three rates from separate rules of thumb that HVAC sources publish. They aren't one industry formula, and none of them replaces a load calculation.</p>
+          <p class="mt-2">Multiply the cooled floor area by the BTU rate for your climate to estimate the cooling capacity in BTU per hour. Divide that figure by 12,000 to convert it into tons. We picked the three rates from separate rules of thumb that HVAC sources publish. They aren't one industry formula, and none of them replaces a load calculation. Insulation and ceiling height then nudge the figure up or down, as the table below shows.</p>
           <div class="prose-site mt-5 max-w-none overflow-x-auto">
             <table>
               <thead>
@@ -251,7 +341,7 @@ const schema = [
         <div class="card min-w-0 p-7">
           <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="ruler" /></span>
           <h3 class="mt-4 text-xl">Single room</h3>
-          <p class="mt-2">For a single room we use the ENERGY STAR room air conditioner sizing chart. It starts with floor area, then adjusts for sunlight, shade, the number of people and kitchen use. Both the chart and the four adjustments below are ENERGY STAR's own.</p>
+          <p class="mt-2">For a single room we start with the ENERGY STAR room air conditioner sizing chart, which matches floor area to a capacity. ENERGY STAR's own four adjustments come next. On top of those, the calculator lets you account for climate, insulation, an attic overhead, ceiling height and electronics, each shown as its own line in your result.</p>
           <ul class="mt-5 grid gap-2 text-sm sm:grid-cols-2">
             <li class="pill !justify-start"><Icon name="arrow-down" size={16} class="text-brand-600" /> Shaded: 10% less</li>
             <li class="pill !justify-start"><Icon name="arrow-up" size={16} class="text-heat-600" /> Very sunny: 10% more</li>
@@ -259,6 +349,28 @@ const schema = [
             <li class="pill !justify-start"><Icon name="chef-hat" size={16} class="text-heat-600" /> Kitchen: 4,000 BTU more</li>
           </ul>
           <p class="mt-5">Both methods give an estimated capacity you can compare with the equipment sizes on offer. The result is a sizing reference, not a final equipment selection.</p>
+        </div>
+      </div>
+
+      <div class="mx-auto mt-12 max-w-[960px]">
+        <h3 class="text-center text-2xl">Every adjustment and where it comes from</h3>
+        <p class="mx-auto mt-3 max-w-[720px] text-center">Some adjustments come from ENERGY STAR, one is plain unit conversion, and the rest are our own estimates. We label each one in your result so you can see exactly what moved the number.</p>
+        <div class="prose-site mt-6 max-w-none overflow-x-auto">
+          <table>
+            <thead>
+              <tr><th scope="col">Input</th><th scope="col">What it does</th><th scope="col">Used in</th><th scope="col">Source</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Climate</td><td>Cool 20% less, hot 20% more, the same ratio as the whole home rates</td><td>Room</td><td>Our estimate</td></tr>
+              <tr><td>Insulation and air sealing</td><td>Good 10% less, poor 10% more</td><td>Both</td><td>Our estimate</td></tr>
+              <tr><td>Attic or roof above</td><td>10% more</td><td>Room</td><td>Our estimate</td></tr>
+              <tr><td>Ceiling height</td><td>Half the extra volume over 8 ft, so 10 ft adds 12.5% and 12 ft adds 25%</td><td>Both</td><td>Our estimate</td></tr>
+              <tr><td>Sun exposure</td><td>Heavily shaded 10% less, very sunny 10% more</td><td>Room</td><td>ENERGY STAR</td></tr>
+              <tr><td>People</td><td>600 BTU for each regular occupant past two</td><td>Room</td><td>ENERGY STAR</td></tr>
+              <tr><td>Kitchen</td><td>4,000 BTU more</td><td>Room</td><td>ENERGY STAR</td></tr>
+              <tr><td>Electronics</td><td>Running watts × 3.412 BTU per hour</td><td>Room</td><td>Unit conversion</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -290,7 +402,7 @@ const schema = [
       <div class="section-head">
         <span class="kicker">Reference chart</span>
         <h2>AC tonnage chart by house size and climate</h2>
-        <p>Check your result here, or get a quick answer without the calculator. Every figure comes from the same formula as whole home mode, rounded to one decimal. The rates assume 8 foot ceilings and average insulation. Neither the chart nor the calculator checks those for your home.</p>
+        <p>Check your result here, or get a quick answer without the calculator. Every figure comes from the same formula as whole home mode, rounded to one decimal. The rates assume 8 foot ceilings and average insulation. If your home differs, the calculator lets you set both.</p>
       </div>
       <div class="prose-site mx-auto max-w-[860px]">
         <table>
@@ -354,7 +466,7 @@ const schema = [
           [
             { icon: 'layers', t: 'Insulation and age', d: "Attic insulation is the big one. An older home with thin insulation and gaps around doors and windows lets summer heat in all day, so it can need noticeably more cooling than a newer, tighter house of the same size." },
             { icon: 'sun', t: 'Windows and sun', d: 'Sunlight through glass is heat your AC has to remove. Large west facing windows catch the hottest afternoon sun, so those rooms can need far more cooling than rooms of the same size with small or shaded windows. Low E glass and shade trees help.' },
-            { icon: 'maximize', t: 'Ceiling height', d: 'Our numbers assume 8 foot ceilings. Vaulted rooms and 10 foot ceilings hold more air, so lean toward the higher end.' },
+            { icon: 'maximize', t: 'Ceiling height', d: 'Vaulted rooms and 10 foot ceilings hold more air and have taller walls to gain heat through. Enter your real ceiling height in the calculator rather than assuming 8 feet.' },
             { icon: 'wind', t: 'Ductwork', d: 'Leaky or poorly insulated ducts lose cooled air before it reaches the rooms, especially in a hot attic. The AC can then struggle to keep up even when its rated capacity looks big enough on paper.' },
             { icon: 'users', t: 'People and cooking', d: "Each person adds some heat, and cooking appliances add more. A big household and a kitchen that cooks every night add load that a floor plan doesn't show." },
             { icon: 'house', t: 'Layout and stories', d: 'Heat rises, so upstairs rooms in a two story home often run several degrees warmer. Open plans and closed rooms also move cooled air differently, which affects how even the temperature feels.' },
@@ -430,7 +542,7 @@ const schema = [
           <span class="kicker">One room</span>
           <h2 id="one-room" class="mt-3 text-3xl sm:text-4xl">How to size an air conditioner for one room</h2>
           <p class="mt-4 text-lg">Cooling a single bedroom, office or garage is a different job. A central system is sized for the whole home's cooling load, while window, portable and ductless units are chosen by their BTU per hour rating for the room they'll serve.</p>
-          <p class="mt-4">Switch the calculator to single room mode for a quick answer, or use our <a class="font-semibold text-brand-600 underline underline-offset-4" href="/ac-size-calculator/">room AC size tool</a> for a full breakdown with a sizing table. Both follow the room sizing chart published by <a class="font-semibold text-brand-600 underline underline-offset-4" href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR</a>, which assumes 8 foot ceilings.</p>
+          <p class="mt-4">Single room mode above starts from the room sizing chart published by <a class="font-semibold text-brand-600 underline underline-offset-4" href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR</a>, then lets you add climate, insulation, ceiling height and electronics, and shows the matching window unit and mini split sizes. If you only want the ENERGY STAR chart and its own adjustments, our <a class="font-semibold text-brand-600 underline underline-offset-4" href="/ac-size-calculator/">room AC size tool</a> keeps it that simple.</p>
         </div>
         <div class="card min-w-0 p-6">
           <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="ruler" size={18} class="text-brand-600" /> Room size to BTU at a glance</p>
@@ -526,23 +638,34 @@ const schema = [
 </BaseLayout>
 
 <script>
-  import { calculateWholeHome, WholeHomeError, type Climate } from '../lib/calc/wholeHome';
-  import { AcSizeError, calculateAcSize, nextCommonSize, type SunExposure } from '../lib/calc/acSize';
-  import { sqmToSqft } from '../lib/calc/units';
+  import { calculateHomeLoad, calculateRoomLoad, type Insulation, type Above, type LoadItem, type Source } from '../lib/calc/load';
+  import { WholeHomeError, type Climate } from '../lib/calc/wholeHome';
+  import { AcSizeError, type SunExposure } from '../lib/calc/acSize';
+  import { metersToFeet, sqmToSqft } from '../lib/calc/units';
 
   const form = document.getElementById('tonnage-form') as HTMLFormElement;
   const result = document.getElementById('tonnage-result') as HTMLElement;
   const out = (k: string) => result.querySelector(`[data-out="${k}"]`) as HTMLElement;
+  const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
   const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
   const checked = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value;
-  const areaInput = document.getElementById('area') as HTMLInputElement;
+
+  const SOURCE_LABEL: Record<Source, string> = {
+    'energy-star': 'ENERGY STAR',
+    'rule-of-thumb': 'Rule of thumb',
+    physics: 'Watts to BTU',
+    estimate: 'Estimate',
+  };
+  const COLORS = ['#1e5eff', '#5b8cff', '#e8590c', '#f59f00', '#12b886', '#7950f2', '#e64980', '#868e96', '#15aabf'];
 
   function setError(id: string, msg: string) {
-    const input = document.getElementById(id) as HTMLInputElement;
-    const err = document.getElementById(`${id}-err`) as HTMLElement;
+    const input = $(id);
+    const err = document.getElementById(`${id}-err`);
     input.setAttribute('aria-invalid', msg ? 'true' : 'false');
-    err.textContent = msg;
-    err.hidden = !msg;
+    if (err) {
+      err.textContent = msg;
+      err.hidden = !msg;
+    }
   }
 
   function fail(msg: string) {
@@ -551,12 +674,46 @@ const schema = [
     result.classList.add('opacity-60');
   }
 
+  function num(id: string): number | null {
+    const raw = $(id).value.trim();
+    const v = Number(raw);
+    return raw === '' || !Number.isFinite(v) ? null : v;
+  }
+
   function syncMode() {
     const mode = checked('mode');
-    form.querySelector('[data-group="home"]')!.classList.toggle('hidden', mode !== 'home');
-    form.querySelector('[data-group="room"]')!.classList.toggle('hidden', mode !== 'room');
+    const metric = checked('units') === 'm';
+    const sizeBy = mode === 'room' ? checked('sizeby') : 'area';
+    form.querySelectorAll<HTMLElement>('[data-group="room"]').forEach((el) => {
+      el.classList.toggle('hidden', mode !== 'room');
+      el.hidden = mode !== 'room';
+    });
     form.querySelectorAll<HTMLElement>('[data-mode-text]').forEach((el) => (el.hidden = el.dataset.modeText !== mode));
-    (document.getElementById('area-unit') as HTMLElement).textContent = checked('units') === 'ft' ? 'sq ft' : 'sq m';
+    form.querySelectorAll<HTMLElement>('[data-size="dims"]').forEach((el) => {
+      el.classList.toggle('hidden', sizeBy !== 'dims');
+      el.hidden = sizeBy !== 'dims';
+    });
+    form.querySelectorAll<HTMLElement>('[data-size="area"]').forEach((el) => el.classList.toggle('hidden', sizeBy !== 'area'));
+    form.querySelectorAll<HTMLElement>('[data-unit="len"]').forEach((el) => (el.textContent = metric ? 'm' : 'ft'));
+    form.querySelectorAll<HTMLElement>('[data-unit="area"]').forEach((el) => (el.textContent = metric ? 'sq m' : 'sq ft'));
+  }
+
+  function row(label: string, value: string) {
+    return `<div class="flex items-center justify-between gap-3 px-4 py-3"><span class="whitespace-nowrap text-sm text-muted">${label}</span><span class="text-right font-semibold text-ink">${value}</span></div>`;
+  }
+
+  function showItems(items: LoadItem[], total: number) {
+    const positive = items.filter((i) => i.btu > 0);
+    out('bar').innerHTML = positive
+      .map((i) => `<span style="width:${(i.btu / positive.reduce((a, b) => a + b.btu, 0)) * 100}%;background:${COLORS[items.indexOf(i) % COLORS.length]}"></span>`)
+      .join('');
+    out('items').innerHTML = items
+      .map((i) => {
+        const sign = i.key === 'base' ? '' : i.btu >= 0 ? '+' : '−';
+        const tag = `<span class="ml-1.5 whitespace-nowrap rounded bg-surface px-1.5 py-0.5 text-[11px] font-medium text-muted">${SOURCE_LABEL[i.source]}</span>`;
+        return `<li class="flex items-center justify-between gap-3"><span class="flex min-w-0 items-center gap-2"><i class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${COLORS[items.indexOf(i) % COLORS.length]}"></i><span class="truncate">${i.label}</span>${tag}</span><span class="shrink-0 font-medium text-ink">${sign}${n0(Math.abs(i.btu))}</span></li>`;
+      })
+      .join('') + `<li class="flex justify-between gap-3 border-t border-heat-600/20 pt-1.5 font-semibold text-ink"><span>Total</span><span>${n0(total)} BTU/h</span></li>`;
   }
 
   function run() {
@@ -564,23 +721,57 @@ const schema = [
     out('error').classList.add('hidden');
     out('note').classList.add('hidden');
     result.classList.remove('opacity-60');
+    ['area', 'length', 'width', 'ceiling', 'occupants'].forEach((id) => setError(id, ''));
 
-    const raw = areaInput.value.trim();
-    const entered = Number(raw);
-    if (raw === '' || !Number.isFinite(entered) || entered <= 0) {
-      setError('area', 'Enter a floor area greater than zero.');
-      return fail('Check the floor area.');
+    const mode = checked('mode');
+    const metric = checked('units') === 'm';
+    const sizeBy = mode === 'room' ? checked('sizeby') : 'area';
+
+    let areaSqft: number;
+    if (sizeBy === 'dims') {
+      const l = num('length');
+      const w = num('width');
+      if (l === null || l <= 0) {
+        setError('length', 'Enter a length greater than zero.');
+        return fail('Check the room length.');
+      }
+      if (w === null || w <= 0) {
+        setError('width', 'Enter a width greater than zero.');
+        return fail('Check the room width.');
+      }
+      areaSqft = metric ? metersToFeet(l) * metersToFeet(w) : l * w;
+      (form.querySelector('[data-out="dims-area"]') as HTMLElement).textContent = metric ? `${(l * w).toFixed(1)} sq m (${n0(areaSqft)} sq ft)` : `${n0(areaSqft)} sq ft`;
+    } else {
+      const a = num('area');
+      if (a === null || a <= 0) {
+        setError('area', 'Enter a floor area greater than zero.');
+        return fail('Check the floor area.');
+      }
+      areaSqft = metric ? sqmToSqft(a) : a;
     }
-    setError('area', '');
-    const areaSqft = checked('units') === 'ft' ? entered : sqmToSqft(entered);
+
+    const c = num('ceiling');
+    const ceilingFt = c === null ? NaN : metric ? metersToFeet(c) : c;
+    if (!(ceilingFt >= 7 && ceilingFt <= 20)) {
+      setError('ceiling', metric ? 'Enter a height between 2.1 and 6.1 m.' : 'Enter a height between 7 and 20 ft.');
+      return fail('Check the ceiling height.');
+    }
+
+    const climate = checked('climate') as Climate;
+    const insulation = $<HTMLSelectElement>('insulation').value as Insulation;
 
     try {
-      if (checked('mode') === 'home') {
-        const r = calculateWholeHome(areaSqft, checked('climate') as Climate);
+      if (mode === 'home') {
+        const r = calculateHomeLoad({ areaSqft, ceilingFt, climate, insulation });
         out('tons').textContent = r.tons.toFixed(1);
-        out('btu').textContent = n0(r.btu);
-        out('size').textContent = r.belowSmallest ? 'Below 1.5 tons, see note' : r.standardTons ? `${r.standardTons} ${r.standardTons === 1 ? 'ton' : 'tons'}, to compare with quotes` : 'Above 5 tons, see note';
-        out('method').textContent = `${n0(r.areaSqft)} sq ft × ${r.rate} BTU per sq ft ÷ 12,000`;
+        out('btu').textContent = n0(r.totalBtu);
+        const central = r.belowSmallest
+          ? 'Below 1.5 tons, see note'
+          : r.standardTons
+            ? `${r.standardTons} ${r.standardTons === 1 ? 'ton' : 'tons'}`
+            : 'Above 5 tons, see note';
+        out('sizes').innerHTML = row('Central AC or heat pump', central);
+        showItems(r.items, r.totalBtu);
         if (r.aboveLargest) {
           out('note').textContent = 'This is above the largest common single home unit. Loads this size are often split into two systems or zones, depending on layout and ductwork.';
           out('note').classList.remove('hidden');
@@ -589,24 +780,41 @@ const schema = [
           out('note').classList.remove('hidden');
         }
       } else {
-        const occRaw = (document.getElementById('occupants') as HTMLInputElement).value.trim();
-        const occupants = Number(occRaw);
-        if (occRaw === '' || !Number.isInteger(occupants) || occupants < 0) {
+        const occ = num('occupants');
+        if (occ === null || !Number.isInteger(occ) || occ < 0) {
           setError('occupants', 'Enter a whole number of people, such as 2.');
           return fail('Check the number of people.');
         }
-        setError('occupants', '');
-        const r = calculateAcSize({
-          areaSqft,
-          occupants,
-          sun: (document.getElementById('sun') as HTMLSelectElement).value as SunExposure,
-          kitchen: (document.getElementById('kitchen') as HTMLInputElement).checked,
+        let watts = 0;
+        form.querySelectorAll<HTMLInputElement>('[data-watts]').forEach((el) => {
+          const n = Number(el.value);
+          if (Number.isFinite(n) && n > 0) watts += n * Number(el.dataset.watts);
         });
-        const common = nextCommonSize(r.totalBtu);
+        const other = Number($('ap-other').value);
+        if (Number.isFinite(other) && other > 0) watts += other;
+
+        const r = calculateRoomLoad({
+          areaSqft,
+          ceilingFt,
+          climate,
+          insulation,
+          above: $<HTMLSelectElement>('above').value as Above,
+          sun: $<HTMLSelectElement>('sun').value as SunExposure,
+          occupants: occ,
+          kitchen: $<HTMLSelectElement>('roomtype').value === 'kitchen',
+          applianceWatts: watts,
+        });
         out('tons').textContent = r.tons.toFixed(2);
         out('btu').textContent = n0(r.totalBtu);
-        out('size').textContent = common ? `${n0(common)} BTU, to compare with room units` : 'Above common room units';
-        out('method').textContent = `ENERGY STAR chart: ${n0(r.baseBtu)} BTU for ${n0(r.areaSqft)} sq ft, then sun, people and kitchen adjustments`;
+        out('sizes').innerHTML =
+          row('Window or portable unit', r.windowUnit ? `${n0(r.windowUnit)} BTU` : 'Above 24,000 BTU') +
+          row('Ductless mini split', r.miniSplit ? `${n0(r.miniSplit)} BTU<span class="block text-xs font-normal text-muted">${r.miniSplit / 12000} ${r.miniSplit / 12000 === 1 ? 'ton' : r.miniSplit < 12000 ? 'ton' : 'tons'}</span>` : 'Multi zone system') +
+          row('Central AC', 'Sized for the whole home');
+        showItems(r.items, r.totalBtu);
+        if (r.miniSplit && r.miniSplit >= r.totalBtu * 1.5) {
+          out('note').textContent = 'Most brands start ductless units at 9,000 BTU, which is well above this load. If you go ductless, choose an inverter model so it can slow down instead of short cycling.';
+          out('note').classList.remove('hidden');
+        }
       }
     } catch (e) {
       if (e instanceof WholeHomeError || e instanceof AcSizeError) return fail(e.message);
@@ -618,19 +826,37 @@ const schema = [
   form.querySelectorAll('input[name="units"]').forEach((el) =>
     el.addEventListener('change', () => {
       const next = checked('units');
-      const v = Number(areaInput.value);
-      if (next !== lastUnits && areaInput.value !== '' && Number.isFinite(v)) {
-        areaInput.value = String(next === 'm' ? Math.round((v / sqmToSqft(1)) * 10) / 10 : Math.round(sqmToSqft(v)));
-      }
+      if (next === lastUnits) return;
+      const toM = next === 'm';
+      const ft = metersToFeet(1);
+      const conv = (id: string, factor: number, digits: number) => {
+        const v = Number($(id).value);
+        if ($(id).value !== '' && Number.isFinite(v)) $(id).value = String(Math.round((toM ? v / factor : v * factor) * 10 ** digits) / 10 ** digits);
+      };
+      conv('length', ft, 2);
+      conv('width', ft, 2);
+      conv('ceiling', ft, 2);
+      conv('area', ft * ft, toM ? 1 : 0);
       lastUnits = next;
     }),
   );
   form.querySelectorAll('input[name="mode"]').forEach((el) =>
     el.addEventListener('change', () => {
       const toRoom = checked('mode') === 'room';
-      const v = Number(areaInput.value);
-      if (toRoom && checked('units') === 'ft' && v > 2500) areaInput.value = '224';
-      if (!toRoom && checked('units') === 'ft' && v < 600) areaInput.value = '2000';
+      const metric = checked('units') === 'm';
+      const v = Number($('area').value);
+      if (!metric && toRoom && v > 2500) $('area').value = '224';
+      if (!metric && !toRoom && v < 600) $('area').value = '2000';
+    }),
+  );
+
+  form.querySelectorAll('input[name="sizeby"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const l = Number($('length').value);
+      const w = Number($('width').value);
+      if (checked('sizeby') === 'area' && l > 0 && w > 0) {
+        $('area').value = String(Math.round(l * w * 10) / 10);
+      }
     }),
   );
 
