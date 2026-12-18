@@ -2,7 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Icon from '../components/Icon.astro';
-import { calculators, categoryBySlug, related } from '../data/calculators';
+import { calculators, categoryBySlug, hubHref, related } from '../data/calculators';
 import CallCta from '../components/CallCta.astro';
 import ToolCard from '../components/ToolCard.astro';
 import { site } from '../data/site';
@@ -29,8 +29,7 @@ const cat = categoryBySlug(tool.category);
 
 const crumbs = [
   { name: 'Home', href: '/' },
-  { name: 'Calculators', href: '/calculators/' },
-  { name: cat.name, href: `/calculators/${cat.slug}/` },
+  { name: cat.menu, href: hubHref(cat) },
   { name: tool.name, href: `/${slug}/` },
 ];
 

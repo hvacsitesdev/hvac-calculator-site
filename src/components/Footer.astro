@@ -1,5 +1,5 @@
 ---
-import { categoriesWithTools, liveInCategory, toolHref } from '../data/calculators';
+import { categoriesWithTools, liveInCategory, toolHref, hubHref } from '../data/calculators';
 import { site } from '../data/site';
 
 const year = new Date().getFullYear();
@@ -21,7 +21,7 @@ const year = new Date().getFullYear();
     {
       categoriesWithTools.map((c) => (
         <div>
-          <h2 class="mb-4 text-sm font-bold text-white">{c.name}</h2>
+          <h2 class="mb-4 text-sm font-bold text-white"><a href={hubHref(c)} class="hover:underline">{c.menu}</a></h2>
           <ul class="space-y-2.5 text-sm">
             {liveInCategory(c.slug).map((t) => (
               <li>

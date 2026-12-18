@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { categoriesWithTools, liveInCategory, toolHref } from '../data/calculators';
+import { categoriesWithTools, liveInCategory, toolHref, hubHref } from '../data/calculators';
 
 const path = Astro.url.pathname;
 ---
@@ -19,18 +19,24 @@ const path = Astro.url.pathname;
 
     <nav aria-label="Main" class="hidden lg:block">
       <ul class="flex items-center gap-1 text-[15px] font-semibold text-ink">
-        <li class="group relative">
-          <a href="/calculators/" class="flex items-center gap-1 rounded-lg px-3 py-2 hover:bg-page" aria-haspopup="true">
-            Calculators <Icon name="chevron-down" size={16} class="transition group-hover:rotate-180 group-focus-within:rotate-180" />
-          </a>
-          <div class="invisible absolute left-0 top-full w-[640px] pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-            <div class="card grid grid-cols-2 gap-6 p-6 shadow-[var(--shadow-lift)]">
-              {
-                categoriesWithTools.map((c) => (
-                  <div>
-                    <p class="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-muted">{c.name}</p>
+        {
+          categoriesWithTools.map((c) => {
+            const tools = liveInCategory(c.slug);
+            const active = path.startsWith(hubHref(c)) || tools.some((t) => t.slug && path.startsWith(toolHref(t)));
+            return (
+              <li class="group relative">
+                <a
+                  href={hubHref(c)}
+                  class:list={['flex items-center gap-1 rounded-lg px-3 py-2 hover:bg-page', active && 'text-brand-600']}
+                  aria-haspopup="true"
+                >
+                  {c.menu}
+                  <Icon name="chevron-down" size={16} class="transition group-hover:rotate-180 group-focus-within:rotate-180" />
+                </a>
+                <div class="invisible absolute left-0 top-full w-[360px] pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div class="card p-3 shadow-[var(--shadow-lift)]">
                     <ul class="space-y-1">
-                      {liveInCategory(c.slug).map((t) => (
+                      {tools.map((t) => (
                         <li>
                           <a href={toolHref(t)} class="flex items-start gap-3 rounded-lg p-2 hover:bg-page">
                             <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
@@ -44,27 +50,14 @@ const path = Astro.url.pathname;
                         </li>
                       ))}
                     </ul>
+                    <a href={hubHref(c)} class="mt-2 block border-t border-line px-2 pt-3 pb-1 text-sm font-semibold text-brand-600">
+                      See all {c.menu} calculators
+                    </a>
                   </div>
-                ))
-              }
-              <div class="col-span-2 flex items-center justify-between border-t border-line pt-4 text-sm">
-                <span class="font-normal text-muted">Every calculator is free and shows its math.</span>
-                <a href="/calculators/" class="font-semibold text-brand-600">See all calculators</a>
-              </div>
-            </div>
-          </div>
-        </li>
-        {
-          categoriesWithTools.map((c) => (
-            <li>
-              <a
-                href={`/calculators/${c.slug}/`}
-                class:list={['rounded-lg px-3 py-2 hover:bg-page', path.startsWith(`/calculators/${c.slug}/`) && 'text-brand-600']}
-              >
-                {c.name}
-              </a>
-            </li>
-          ))
+                </div>
+              </li>
+            );
+          })
         }
       </ul>
     </nav>
@@ -80,7 +73,7 @@ const path = Astro.url.pathname;
           {
             categoriesWithTools.map((c) => (
               <div class="mb-3">
-                <p class="px-2 pb-1 text-xs font-bold uppercase tracking-[0.12em] text-muted">{c.name}</p>
+                <a href={hubHref(c)} class="block px-2 pb-1 text-xs font-bold uppercase tracking-[0.12em] text-muted hover:text-brand-600">{c.menu}</a>
                 {liveInCategory(c.slug).map((t) => (
                   <a href={toolHref(t)} class="block rounded-lg px-2 py-2 text-sm font-semibold text-ink hover:bg-page">
                     {t.name}

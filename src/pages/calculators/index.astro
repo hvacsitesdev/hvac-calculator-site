@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ToolCard from '../../components/ToolCard.astro';
-import { categoriesWithTools, liveInCategory } from '../../data/calculators';
+import { categoriesWithTools, liveInCategory, hubHref } from '../../data/calculators';
 
 const crumbs = [
   { name: 'Home', href: '/' },
@@ -12,21 +12,21 @@ const crumbs = [
 
 <BaseLayout
   title="All HVAC Calculators: Sizing, Airflow and Costs"
-  description="Every HVAC calculator on the site in one list, grouped by cooling, heating, airflow, energy costs and unit converters."
+  description="Every HVAC calculator on the site in one list, grouped by topic, from AC sizing to unit converters. Free to use, with the math shown on every page."
   crumbs={crumbs}
 >
   <div class="hero-glow border-b border-line"><div class="wrap pt-8 pb-12">
     <Breadcrumbs items={crumbs} />
     <h1 class="mt-5 text-4xl font-extrabold sm:text-5xl">All HVAC calculators</h1>
-    <p class="mt-3 max-w-2xl text-lg">Pick a tool below. Each one shows its formula and source so you can check the answer yourself.</p>
+    <p class="mt-3 max-w-2xl text-lg">Pick a tool below. Each one shows its math, so you can check the answer yourself.</p>
     </div></div>
   <div class="wrap band">
     {
       categoriesWithTools.map((c) => (
         <section class="mt-12" aria-labelledby={`cat-${c.slug}`}>
           <h2 id={`cat-${c.slug}`} class="text-xl font-semibold">
-            <a href={`/calculators/${c.slug}/`} class="hover:text-brand-600">
-              {c.name}
+            <a href={hubHref(c)} class="hover:text-brand-600">
+              {c.menu}
             </a>
           </h2>
           <p class="mt-1 text-sm">{c.summary}</p>

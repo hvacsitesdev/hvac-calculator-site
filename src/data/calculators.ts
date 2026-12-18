@@ -1,9 +1,16 @@
-export type CategorySlug = 'cooling' | 'heating' | 'airflow' | 'energy-costs' | 'converters';
+export type CategorySlug = 'cooling' | 'heating' | 'airflow' | 'costs' | 'converters';
 
 export interface Category {
   slug: CategorySlug;
   name: string;
+  /** Short name for the menu bar. */
+  menu: string;
   summary: string;
+  /** SEO title and meta description for the hub page. */
+  title: string;
+  description: string;
+  /** Hub page intro, shown under the H1. */
+  intro: string;
   icon: 'snowflake' | 'flame' | 'wind' | 'dollar-sign' | 'repeat';
 }
 
@@ -18,12 +25,57 @@ export interface Calculator {
 }
 
 export const categories: Category[] = [
-  { slug: 'cooling', name: 'Cooling', summary: 'Size a window unit, mini split or central AC for any room.', icon: 'snowflake' },
-  { slug: 'heating', name: 'Heating', summary: 'Furnace and heat pump sizing by climate zone.', icon: 'flame' },
-  { slug: 'airflow', name: 'Airflow and ducts', summary: 'CFM per room and duct sizes for a whole house.', icon: 'wind' },
-  { slug: 'energy-costs', name: 'Energy costs', summary: 'What your system costs to run, month by month.', icon: 'dollar-sign' },
-  { slug: 'converters', name: 'Converters', summary: 'BTU, tons, watts and kilowatts in one place.', icon: 'repeat' },
-];
+  {
+    slug: 'cooling',
+    name: 'Cooling and AC calculators',
+    menu: 'Cooling & AC',
+    summary: 'Size a window unit, mini-split or central air conditioner for a room or a whole house.',
+    title: 'Cooling and AC Calculators for U.S. Homes',
+    description: 'Free cooling and AC calculators for U.S. homes. Size a window unit or a central air conditioner in BTU and tons, and see the math behind every result.',
+    intro: 'Pick the calculator that matches the air conditioner you plan to buy. Each one turns your floor area, climate and room details into a preliminary cooling estimate in BTU per hour and tons, then shows the nearby equipment sizes to compare.',
+    icon: 'snowflake',
+  },
+  {
+    slug: 'heating',
+    name: 'Heating and heat pump calculators',
+    menu: 'Heating & Heat Pumps',
+    summary: 'Furnace and heat pump sizing by climate zone.',
+    title: 'Heating and Heat Pump Calculators for U.S. Homes',
+    description: 'Free heating and heat pump calculators for U.S. homes, with the formula shown on every page.',
+    intro: 'Estimate the heating capacity your home needs for a furnace or a heat pump.',
+    icon: 'flame',
+  },
+  {
+    slug: 'airflow',
+    name: 'Airflow and duct calculators',
+    menu: 'Airflow & Ducts',
+    summary: 'CFM per room and duct sizes for a whole house.',
+    title: 'Airflow and Duct Calculators for U.S. Homes',
+    description: 'Free airflow and duct calculators for U.S. homes, with the formula shown on every page.',
+    intro: 'Work out airflow per room and the duct sizes that carry it.',
+    icon: 'wind',
+  },
+  {
+    slug: 'costs',
+    name: 'HVAC cost calculators',
+    menu: 'Costs',
+    summary: 'What your system costs to buy and run.',
+    title: 'HVAC Cost Calculators for U.S. Homes',
+    description: 'Free HVAC cost calculators for U.S. homes, with the formula shown on every page.',
+    intro: 'Estimate what heating and cooling equipment costs to buy and to run.',
+    icon: 'dollar-sign',
+  },
+  {
+    slug: 'converters',
+    name: 'HVAC unit converters',
+    menu: 'Converters',
+    summary: 'BTU, tons, watts and kilowatts in one place.',
+    title: 'HVAC Unit Converters: BTU, Tons, Watts and kW',
+    description: 'Convert BTU per hour, tons of refrigeration, watts and kilowatts with free HVAC unit converters that show the conversion factor behind each answer.',
+    intro: 'Equipment labels, quotes and spec sheets list capacity in different units. These converters switch between them instantly and show the conversion factor, so you can compare any two units on equal terms.',
+    icon: 'repeat',
+  },
+]
 
 export const calculators: Calculator[] = [
   {
@@ -54,6 +106,10 @@ export const calculators: Calculator[] = [
     keywords: ['btu to tons', 'tons to btu', 'btu to watts', 'kw', 'convert'],
   },
 ];
+
+export function hubHref(c: Pick<Category, 'slug'>): string {
+  return `/${c.slug}/`;
+}
 
 export function toolHref(c: Pick<Calculator, 'slug'>): string {
   return c.slug ? `/${c.slug}/` : '/';
