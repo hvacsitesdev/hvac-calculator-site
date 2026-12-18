@@ -45,3 +45,13 @@ describe('page examples', () => {
     expect(load({ areaSqft: 500, climate: 'hot' })).toBe(14400);
   });
 });
+
+describe('chart boundaries', () => {
+  it('uses the higher row where two rows meet, as the page states', () => {
+    const at = (a: number) => calculateRoomLoad({ ...room, areaSqft: a }).totalBtu;
+    expect(at(150)).toBe(6000);
+    expect(at(250)).toBe(7000);
+    expect(at(300)).toBe(8000);
+    expect(at(249.9)).toBe(6000);
+  });
+});
