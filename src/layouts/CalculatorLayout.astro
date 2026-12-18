@@ -2,8 +2,9 @@
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Icon from '../components/Icon.astro';
-import { calculators, categoryBySlug, related, toolHref } from '../data/calculators';
+import { calculators, categoryBySlug, related } from '../data/calculators';
 import CallCta from '../components/CallCta.astro';
+import ToolCard from '../components/ToolCard.astro';
 import { site } from '../data/site';
 
 interface Faq {
@@ -73,8 +74,30 @@ const more = related(slug);
   </section>
 
   <div class="wrap band">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <article class="prose-site min-w-0">
+    <div class="mx-auto max-w-[760px]">
+      {
+        toc.length > 0 && (
+          <details class="card group mb-10 px-5 py-4" open>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
+              On this page
+              <Icon name="chevron-down" size={18} class="shrink-0 text-muted transition group-open:rotate-180" />
+            </summary>
+            <nav aria-label="On this page">
+              <ol class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                {toc.map((t) => (
+                  <li>
+                    <a href={`#${t.id}`} class="hover:text-brand-600">
+                      {t.label}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </details>
+        )
+      }
+
+      <article class="prose-site min-w-0 max-w-none">
         <slot />
         {
           faqs.length > 0 && (
@@ -96,40 +119,22 @@ const more = related(slug);
         }
       </article>
 
-      <aside class="space-y-6 lg:sticky lg:top-28 lg:self-start">
-        <CallCta variant="result" />
-        <nav aria-label="On this page" class="card hidden p-5 lg:block">
-          <h2 class="mb-3 text-sm font-bold">On this page</h2>
-          <ul class="space-y-2 text-sm">
-            {
-              toc.map((t) => (
-                <li>
-                  <a href={`#${t.id}`} class="hover:text-ink">
-                    {t.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-        {
-          more.length > 0 && (
-            <nav aria-label="Related calculators" class="card p-5">
-              <h2 class="mb-3 text-sm font-bold">Related calculators</h2>
-              <ul class="space-y-2.5 text-sm">
-                {more.map((m) => (
-                  <li>
-                    <a href={toolHref(m)} class="flex items-center justify-between gap-2 font-medium text-ink hover:text-brand-600">
-                      {m.name}
-                      <Icon name="arrow-right" size={16} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )
-        }
-      </aside>
+      <CallCta variant="inline" />
     </div>
   </div>
+
+  {
+    more.length > 0 && (
+      <section class="band band-tint" aria-labelledby="related">
+        <div class="wrap">
+          <h2 id="related" class="text-2xl">Related calculators</h2>
+          <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {more.map((m) => (
+              <ToolCard tool={m} headingLevel="h3" />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>
