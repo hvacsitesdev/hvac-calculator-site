@@ -1,0 +1,548 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import CallCta from '../../components/CallCta.astro';
+import Icon from '../../components/Icon.astro';
+import MobileResultBar from '../../components/MobileResultBar.astro';
+import { APPLIANCE_WATTS, PORTABLE_MAX_SACC } from '../../lib/calc/load';
+import { ENERGY_STAR_CHART } from '../../lib/calc/acSize';
+
+const n = (v: number) => v.toLocaleString('en-US');
+const chart = ENERGY_STAR_CHART.filter((r) => r.min < 700).map((r) => ({
+  area: `${n(r.min)} to ${n(r.max)} sq ft`,
+  sacc: r.btu > PORTABLE_MAX_SACC ? 'Above the largest portable ratings' : `${n(r.btu)} BTU/h`,
+}));
+
+const faqs = [
+  {
+    q: 'Is a 14,000 BTU portable AC really 14,000 BTU?',
+    a: 'Usually not in the way the box suggests. The 14,000 figure is normally the older ASHRAE rating. Current 14,000 BTU portables list SACC ratings from about 9,200 to 12,000 BTU/h, depending on the hose design and compressor. Compare the SACC number with your room.',
+  },
+  {
+    q: 'How many square feet does a 10,000 BTU portable AC cool?',
+    a: 'Check which 10,000 it is. A unit rated 10,000 BTU/h SACC fits a room of about 400 to 450 sq ft under typical conditions. A unit sold as 10,000 BTU on the older ASHRAE scale often has a SACC rating between 6,500 and 7,100 BTU/h, which suits a room of up to roughly 250 to 300 sq ft.',
+  },
+  {
+    q: 'What size portable AC do I need for 500 square feet?',
+    a: "A 500-square-foot room starts at 12,000 BTU/h, assuming an 8-foot ceiling, average insulation, average sun, and two occupants. That equals the largest SACC ratings on the market, so there's no headroom. In a hot climate the estimate rises to 14,400 BTU/h, and a window unit or a mini split is the better fit.",
+  },
+  {
+    q: 'Is a dual-hose portable air conditioner better?',
+    a: "A dual-hose unit pulls outdoor air through its second hose to cool its own coil, so it draws less warm air into the room through gaps. That usually helps in hot weather and bigger rooms. Either way, compare SACC ratings, since the SACC test already reflects how each design performs.",
+  },
+  {
+    q: "Why isn't my portable AC cooling the room?",
+    a: 'The most common reason is size: the unit was bought by its ASHRAE number and its SACC rating is too low for the room. Other causes are a long or kinked exhaust hose, gaps around the window kit, an open door, a dirty filter, and strong afternoon sun.',
+  },
+  {
+    q: 'Do portable air conditioners need to be vented outside?',
+    a: 'Yes. A portable AC moves heat from the room to the outdoors through its exhaust hose, usually through a window kit. Without venting, the heat stays in the room and the unit can\'t cool it.',
+  },
+  {
+    q: 'Can I plug a portable AC into an extension cord?',
+    a: "Most manufacturers say to plug the unit straight into a grounded wall outlet rather than an extension cord or power strip. Many portable ACs use a standard 115-volt outlet, but check the amperage on the spec sheet and follow the owner's manual.",
+  },
+];
+---
+
+<CalculatorLayout
+  slug="portable-ac-size-calculator"
+  title="Portable AC Size Calculator: How Many BTU (SACC) Do I Need?"
+  description="Use our Portable AC Size Calculator to find the right BTU rating for your room based on square footage, ceiling height, sunlight, and insulation."
+  h1="Portable AC Size Calculator"
+  faqs={faqs}
+>
+  <p slot="intro">
+    Portable air conditioners carry two BTU numbers, and only one of them tells you how much cooling reaches your room. This portable AC size calculator estimates your room's cooling load from its size, sun, people, and insulation, then shows the SACC rating to look for, so you can compare units on the number that counts.
+  </p>
+
+  <section slot="tool" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Portable AC size calculator">
+    <div class="card min-w-0 p-5 sm:p-7">
+<form id="portable-form" class="min-w-0" novalidate aria-label="Portable AC size calculator">
+            
+
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div role="radiogroup" aria-label="Enter size as" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                  <input type="radio" name="sizeby" value="dims" class="sr-only" checked /> Length and width
+                </label>
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                  <input type="radio" name="sizeby" value="area" class="sr-only" /> Floor area
+                </label>
+              </div>
+              <div role="radiogroup" aria-label="Units" class="ml-auto inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                  <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
+                </label>
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                  <input type="radio" name="units" value="m" class="sr-only" /> Meters
+                </label>
+              </div>
+            </div>
+
+            <div class="mt-4 grid gap-4 sm:grid-cols-3">
+              <div data-size="dims" class="hidden">
+                <label for="length" class="label">Room length</label>
+                <div class="relative">
+                  <input id="length" type="number" inputmode="decimal" min="0" step="any" value="14" class="field pr-12" aria-describedby="length-err" />
+                  <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+                </div>
+                <p id="length-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+              <div data-size="dims" class="hidden">
+                <label for="width" class="label">Room width</label>
+                <div class="relative">
+                  <input id="width" type="number" inputmode="decimal" min="0" step="any" value="16" class="field pr-12" aria-describedby="width-err" />
+                  <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+                </div>
+                <p id="width-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+              <div data-size="area" class="hidden sm:col-span-2">
+                <label for="area" class="label">Room floor area</label>
+                <div class="relative">
+                  <input id="area" type="number" inputmode="decimal" min="0" step="any" value="224" class="field pr-16" aria-describedby="area-err" />
+                  <span data-unit="area" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">sq ft</span>
+                </div>
+                <p id="area-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+              <div>
+                <label for="ceiling" class="label">Ceiling height</label>
+                <div class="relative">
+                  <input id="ceiling" type="number" inputmode="decimal" min="0" step="any" value="8" class="field pr-12" aria-describedby="ceiling-err" />
+                  <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+                </div>
+                <p id="ceiling-err" class="mt-1 text-xs text-bad" hidden></p>
+              </div>
+            </div>
+            <p class="hint mt-1" data-size="dims" hidden>Area: <span data-out="dims-area">224 sq ft</span></p>
+
+            <fieldset class="mt-5">
+              <legend class="label">Your climate</legend>
+              <div class="grid gap-2 sm:grid-cols-3">
+                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                  <input type="radio" name="climate" value="cool" class="sr-only" />
+                  <span class="block font-semibold text-ink">Cool</span>
+                  <span class="block text-xs text-muted">IECC zones 5 to 8: Chicago, Denver, Boston, Minneapolis</span>
+                </label>
+                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                  <input type="radio" name="climate" value="mixed" class="sr-only" checked />
+                  <span class="block font-semibold text-ink">Mixed</span>
+                  <span class="block text-xs text-muted">IECC zones 3 and 4: Atlanta, Dallas, Nashville, Washington, DC</span>
+                </label>
+                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                  <input type="radio" name="climate" value="hot" class="sr-only" />
+                  <span class="block font-semibold text-ink">Hot</span>
+                  <span class="block text-xs text-muted">IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="insulation" class="label">Insulation and air sealing</label>
+                <select id="insulation" class="field">
+                  <option value="good">Good: newer or upgraded home</option>
+                  <option value="average" selected>Average</option>
+                  <option value="poor">Poor: older, drafty, thin attic insulation</option>
+                </select>
+              </div>
+              <div>
+                <label for="above" class="label">Directly above the room</label>
+                <select id="above" class="field">
+                  <option value="room" selected>Another room</option>
+                  <option value="attic">Attic or roof</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label for="roomtype" class="label">Room type</label>
+                  <select id="roomtype" class="field">
+                    <option value="bedroom" selected>Bedroom</option>
+                    <option value="living">Living room</option>
+                    <option value="office">Home office</option>
+                    <option value="kitchen">Kitchen</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="sun" class="label">Sun exposure</label>
+                  <select id="sun" class="field">
+                    <option value="shaded">Heavily shaded</option>
+                    <option value="average" selected>Average</option>
+                    <option value="sunny">Very sunny</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="occupants" class="label">People in the room</label>
+                  <input id="occupants" type="number" inputmode="numeric" min="0" step="1" value="2" class="field" aria-describedby="occupants-err" />
+                  <p id="occupants-err" class="mt-1 text-xs text-bad" hidden></p>
+                </div>
+              </div>
+
+              <details class="group mt-4 rounded-[var(--radius-field)] border border-line">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                  <span>Electronics in the room <span class="font-normal text-muted">(optional)</span></span>
+                  <Icon name="chevron-down" size={16} class="text-muted transition group-open:rotate-180" />
+                </summary>
+                <div class="grid grid-cols-2 gap-3 border-t border-line p-4 sm:grid-cols-5">
+                  {[
+                    { id: 'tv', l: 'TVs', w: APPLIANCE_WATTS.tv },
+                    { id: 'computer', l: 'Computers', w: APPLIANCE_WATTS.computer },
+                    { id: 'console', l: 'Game consoles', w: APPLIANCE_WATTS.console },
+                    { id: 'fridge', l: 'Mini fridges', w: APPLIANCE_WATTS.fridge },
+                  ].map((a) => (
+                    <div>
+                      <label for={`ap-${a.id}`} class="label">{a.l}</label>
+                      <input id={`ap-${a.id}`} data-watts={a.w} type="number" inputmode="numeric" min="0" step="1" value="0" class="field" />
+                      <p class="hint">about {a.w} W each</p>
+                    </div>
+                  ))}
+                  <div>
+                    <label for="ap-other" class="label">Other (watts)</label>
+                    <input id="ap-other" type="number" inputmode="numeric" min="0" step="any" value="0" class="field" />
+                    <p class="hint">lamps, aquarium</p>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="mt-4 rounded-[var(--radius-field)] border border-line p-4">
+              <label for="sacc" class="label">SACC rating of a unit you're considering <span class="font-normal text-muted">(optional)</span></label>
+              <div class="relative sm:max-w-[240px]">
+                <input id="sacc" type="number" inputmode="numeric" min="0" step="any" placeholder="e.g. 9200" class="field pr-16" aria-describedby="sacc-hint" />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">BTU/h</span>
+              </div>
+              <p id="sacc-hint" class="hint mt-1">Use the smaller number on the box or listing, marked SACC or DOE.</p>
+            </div>
+
+            <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
+          </form>    </div>
+    <section id="portable-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
+      <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Estimated cooling load</p>
+      <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="btu">6,000</span> <span class="text-2xl font-medium text-body">BTU/h</span></p>
+      <p class="mt-1 text-sm text-body">About <span data-out="tons">0.5</span> tons</p>
+
+      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes"></div>
+      <p class="mt-2 text-xs text-muted">Compare this with the SACC (DOE) rating, not the larger ASHRAE number on the box. Ratings are references, not confirmed models.</p>
+      <p class="mt-3 hidden text-sm" data-out="check" hidden></p>
+      <p class="mt-3 flex gap-2 text-sm text-ink"><Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" /><span>Many portable ACs plug into a standard 115-volt outlet. Check the amperage on the spec sheet and follow the manual's advice on extension cords.</span></p>
+
+      <CallCta variant="result" />
+
+      <div class="mt-5">
+        <p class="text-sm font-semibold text-ink">Where the load comes from</p>
+        <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-surface" data-out="bar" aria-hidden="true"></div>
+        <ul class="mt-3 space-y-1.5 text-sm" data-out="items"></ul>
+      </div>
+
+      <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
+      <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
+      <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">A preliminary estimate from room details. Check the SACC rating, window kit, and outlet on the product listing before you buy.</p>
+    </section>
+    <MobileResultBar resultId="portable-result" formId="portable-form" />
+  </section>
+
+  <h2 id="what-size">What size portable air conditioner do I need?</h2>
+  <p>Match your room's cooling load to the unit's SACC rating. A 224-square-foot bedroom with an 8-foot ceiling, average insulation, average sun, and two occupants needs about 6,000 BTU/h, so look for a portable AC rated at least 6,000 BTU/h SACC.</p>
+  <p>This portable air conditioner size chart gives the starting point for each room size. It uses the ENERGY STAR room air conditioner chart, which assumes 8-foot ceilings, two people, and average sun. Portable AC makers and retailers pair SACC ratings with the same room sizes, so you can read the right-hand column as the SACC to look for.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th scope="col">Room area</th><th scope="col">SACC to look for</th></tr>
+      </thead>
+      <tbody>
+        {chart.map((r) => (
+          <tr><td class="font-semibold text-ink">{r.area}</td><td>{r.sacc}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>Where two rows meet, the calculator uses the higher row. The largest portable units we found are rated about 12,000 BTU/h SACC, so rooms much bigger than 550 sq ft are usually past what one portable can do.</p>
+
+  <h2 id="sacc-vs-ashrae">SACC vs ASHRAE: which BTU number to trust</h2>
+  <p>Most portable AC boxes show two numbers. The larger one is an older rating based on a test from ASHRAE (the American Society of Heating, Refrigerating and Air-Conditioning Engineers). The smaller one is the Seasonally Adjusted Cooling Capacity, or SACC, from the <a href="https://www.govinfo.gov/content/pkg/FR-2016-06-01/html/2016-12446.htm" rel="noopener">U.S. Department of Energy (DOE) test procedure</a> for portable units.</p>
+  <p>The DOE test accounts for real-world losses, including warm outdoor air drawn into the room while the unit runs. That's why SACC ratings read lower. Midea's own rating sheet explains that labels on portables made since 2017 are lower because of the new test, not because the machines got weaker.</p>
+  <p>The gap between the two numbers isn't a fixed percentage, which is why a quick conversion doesn't work. Here are real listings:</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th scope="col">Unit</th><th scope="col">ASHRAE rating</th><th scope="col">SACC rating</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Midea MAP07S1AWT-A</td><td>10,000 BTU</td><td>7,100 BTU/h</td></tr>
+        <tr><td>Whynter ARC-14SH (dual hose)</td><td>14,000 BTU</td><td>9,200 BTU/h</td></tr>
+        <tr><td>BLACK+DECKER BPACT14WT</td><td>14,000 BTU</td><td>10,200 BTU/h</td></tr>
+        <tr><td>Midea Duo (inverter, hose-in-hose)</td><td>14,000 BTU</td><td>12,000 BTU/h</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Three units sold as "14,000 BTU" differ by almost 3,000 BTU/h of real cooling. Compare SACC to SACC, and ignore the bigger number when you size the room.</p>
+
+  <h2 id="how-it-works">How the portable AC size calculator works</h2>
+  <p>This portable AC BTU calculator starts from the ENERGY STAR capacity for your floor area. ENERGY STAR adds four adjustments: 10% less for a heavily shaded room, 10% more for a very sunny one, 600 BTU/h for each regular occupant beyond two, and 4,000 BTU/h for a kitchen.</p>
+  <p>The calculator then accounts for details the chart can't see: your climate, insulation, an attic or roof directly overhead, a ceiling higher than 8 feet, and electronics in the room. These are our own simplified estimates, not published standards, and the result labels each one. Percentage adjustments are multiplied in this order: climate, insulation, attic or roof, ceiling height, then sun. Fixed amounts for people, a kitchen, and electronics are added last.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th scope="col">Adjustment</th><th scope="col">Calculation</th><th scope="col">Basis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Heavy shade or strong sun</td><td>10% less or 10% more</td><td>ENERGY STAR</td></tr>
+        <tr><td>Extra occupants</td><td>600 BTU/h per person beyond two</td><td>ENERGY STAR</td></tr>
+        <tr><td>Kitchen</td><td>4,000 BTU/h more</td><td>ENERGY STAR</td></tr>
+        <tr><td>Cool or hot climate</td><td>20% less or 20% more; International Energy Conservation Code (IECC) zones only show where each group applies</td><td>Calculator assumption</td></tr>
+        <tr><td>Good or poor insulation</td><td>10% less or 10% more</td><td>Calculator assumption</td></tr>
+        <tr><td>Attic or roof above</td><td>10% more</td><td>Calculator assumption</td></tr>
+        <tr><td>Ceiling height</td><td>Half the extra volume above 8 feet, so 10 feet adds 12.5%</td><td>Calculator assumption</td></tr>
+        <tr><td>Electronics</td><td>Multiply running watts by 3.412 to estimate BTU/h; appliance wattages are approximate</td><td>Unit conversion</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The result rounds the load up to the next 100 BTU/h and shows it as the minimum SACC to look for, along with common ratings nearby. If you enter a unit's SACC rating, it tells you whether that unit covers the estimate.</p>
+  <p><strong>Example: a bedroom measuring 14 by 16 feet</strong>, with an 8-foot ceiling, average insulation, and two occupants, in a mixed climate. At 224 sq ft, the chart gives 6,000 BTU/h. Move the same room under a hot attic in Phoenix with afternoon sun: 6,000 × 1.2 × 1.1 × 1.1 = 8,712 BTU/h, so look for at least 8,800 BTU/h SACC. A "14,000 BTU" unit rated 9,200 SACC covers that with a little room to spare. A "10,000 BTU" unit rated 6,500 SACC falls about 2,200 BTU/h short.</p>
+  <p>Humidity matters too. A portable AC removes moisture as it cools, but this calculator doesn't estimate the moisture load separately.</p>
+
+  <h2 id="hoses">Single-hose vs dual-hose portable ACs</h2>
+  <p>A single-hose unit takes air from your room, uses it to cool its hot coil, and blows it outside. That air has to be replaced, so warm air from outdoors, the attic, or other rooms seeps in through gaps around doors and windows. A dual-hose unit pulls outdoor air through a second hose to cool the coil, so it draws less warm air into the room. Some newer models put both airflows in one hose-in-hose design.</p>
+  <p>Because the SACC test accounts for that infiltration, you don't need to add extra capacity for a single-hose unit. Compare SACC ratings across both designs. Where two units have similar SACC ratings, a dual-hose model usually holds the room more evenly on very hot days.</p>
+
+  <h2 id="setup">Getting the most from a portable unit</h2>
+  <ul>
+    <li><strong>Keep the exhaust hose short and straight.</strong> Use the length supplied with the unit. A long, sagging hose gives off heat back into the room.</li>
+    <li><strong>Seal the window kit.</strong> Fill gaps around the panel with foam strips so warm air can't slip back in.</li>
+    <li><strong>Close the door.</strong> A portable cools one room. Leaving the door open asks it to cool the hallway too.</li>
+    <li><strong>Keep the filter clean and drain the water.</strong> Some units evaporate most condensate, but in humid weather many need draining.</li>
+    <li><strong>Plug it in directly.</strong> Use a grounded wall outlet and follow the manual's guidance on extension cords.</li>
+  </ul>
+
+  <h2 id="alternatives">When a portable AC isn't big enough</h2>
+  <p>If your estimate is above about 12,000 BTU/h, no single portable unit we found will keep up, and even near that limit the unit has no margin for a heat wave. A window unit usually delivers more cooling for the power it uses, so if your windows allow it, try our <a href="/window-ac-size-calculator/">window unit calculator</a> with the same room details. For a room you plan to cool for years, look into <a href="/mini-split-size-calculator/">ductless mini split sizing</a>, which handles larger rooms and runs quietly.</p>
+</CalculatorLayout>
+
+<script>
+  import { calculateRoomLoad, nearbyPortableSacc, saccTarget, checkSacc, PORTABLE_MAX_SACC, type Insulation, type Above, type LoadItem, type Source } from '../../lib/calc/load';
+  import { AcSizeError, type SunExposure } from '../../lib/calc/acSize';
+  import type { Climate } from '../../lib/calc/wholeHome';
+  import { metersToFeet, sqmToSqft } from '../../lib/calc/units';
+
+  const form = document.getElementById('portable-form') as HTMLFormElement;
+  const result = document.getElementById('portable-result') as HTMLElement;
+  const out = (k: string) => result.querySelector(`[data-out="${k}"]`) as HTMLElement;
+  const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
+  const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
+  const checked = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value;
+
+  const SOURCE_LABEL: Record<Source, string> = {
+    'energy-star': 'ENERGY STAR',
+    'rule-of-thumb': 'Rule of thumb',
+    physics: 'Watts to BTU',
+    estimate: 'Estimate',
+  };
+  const COLORS = ['#1e5eff', '#5b8cff', '#e8590c', '#f59f00', '#12b886', '#7950f2', '#e64980', '#868e96', '#15aabf'];
+
+  function setError(id: string, msg: string) {
+    const input = $(id);
+    const err = document.getElementById(`${id}-err`);
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (err) {
+      err.textContent = msg;
+      err.hidden = !msg;
+    }
+  }
+
+  const barMain = document.querySelector('[data-mrb-main]') as HTMLElement | null;
+  const barSub = document.querySelector('[data-mrb-sub]') as HTMLElement | null;
+  const setBar = (t: string, sub = 'Your estimate') => {
+    if (barMain) barMain.textContent = t;
+    if (barSub) barSub.textContent = sub;
+  };
+
+  function fail(msg: string) {
+    setBar(msg);
+    out('error').textContent = msg;
+    out('error').classList.remove('hidden');
+    result.classList.add('opacity-60');
+  }
+
+  function num(id: string): number | null {
+    const raw = $(id).value.trim();
+    const v = Number(raw);
+    return raw === '' || !Number.isFinite(v) ? null : v;
+  }
+
+  function syncForm() {
+    const metric = checked('units') === 'm';
+    const sizeBy = checked('sizeby');
+    form.querySelectorAll<HTMLElement>('[data-size="dims"]').forEach((el) => {
+      el.classList.toggle('hidden', sizeBy !== 'dims');
+      el.hidden = sizeBy !== 'dims';
+    });
+    form.querySelectorAll<HTMLElement>('[data-size="area"]').forEach((el) => el.classList.toggle('hidden', sizeBy !== 'area'));
+    form.querySelectorAll<HTMLElement>('[data-unit="len"]').forEach((el) => (el.textContent = metric ? 'm' : 'ft'));
+    form.querySelectorAll<HTMLElement>('[data-unit="area"]').forEach((el) => (el.textContent = metric ? 'sq m' : 'sq ft'));
+  }
+
+  function row(label: string, value: string) {
+    return `<div class="flex items-center justify-between gap-3 px-4 py-3"><span class="min-w-0 text-sm text-muted">${label}</span><span class="shrink-0 whitespace-nowrap text-right font-semibold text-ink">${value}</span></div>`;
+  }
+
+  function showItems(items: LoadItem[], total: number) {
+    const positive = items.filter((i) => i.btu > 0);
+    const sum = positive.reduce((a, b) => a + b.btu, 0);
+    out('bar').innerHTML = positive
+      .map((i) => `<span style="width:${(i.btu / sum) * 100}%;background:${COLORS[items.indexOf(i) % COLORS.length]}"></span>`)
+      .join('');
+    out('items').innerHTML =
+      items
+        .map((i) => {
+          const sign = i.key === 'base' ? '' : i.btu >= 0 ? '+' : '−';
+          const tag = `<span class="ml-1.5 whitespace-nowrap rounded bg-surface px-1.5 py-0.5 text-[11px] font-medium text-muted">${SOURCE_LABEL[i.source]}</span>`;
+          return `<li class="flex items-center justify-between gap-3"><span class="flex min-w-0 items-center gap-2"><i class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${COLORS[items.indexOf(i) % COLORS.length]}"></i><span class="truncate">${i.label}</span>${tag}</span><span class="shrink-0 font-medium text-ink">${sign}${n0(Math.abs(i.btu))}</span></li>`;
+        })
+        .join('') + `<li class="flex justify-between gap-3 border-t border-heat-600/20 pt-1.5 font-semibold text-ink"><span>Total</span><span>${n0(total)} BTU/h</span></li>`;
+  }
+
+  function run() {
+    syncForm();
+    out('error').classList.add('hidden');
+    out('note').classList.add('hidden');
+    result.classList.remove('opacity-60');
+    ['area', 'length', 'width', 'ceiling', 'occupants'].forEach((id) => setError(id, ''));
+
+    const metric = checked('units') === 'm';
+    let areaSqft: number;
+    if (checked('sizeby') === 'dims') {
+      const l = num('length');
+      const w = num('width');
+      if (l === null || l <= 0) {
+        setError('length', 'Enter a length greater than zero.');
+        return fail('Check the room length.');
+      }
+      if (w === null || w <= 0) {
+        setError('width', 'Enter a width greater than zero.');
+        return fail('Check the room width.');
+      }
+      areaSqft = metric ? metersToFeet(l) * metersToFeet(w) : l * w;
+      (form.querySelector('[data-out="dims-area"]') as HTMLElement).textContent = metric
+        ? `${(l * w).toFixed(1)} sq m (${n0(areaSqft)} sq ft)`
+        : `${n0(areaSqft)} sq ft`;
+    } else {
+      const a = num('area');
+      if (a === null || a <= 0) {
+        setError('area', 'Enter a floor area greater than zero.');
+        return fail('Check the floor area.');
+      }
+      areaSqft = metric ? sqmToSqft(a) : a;
+    }
+
+    const c = num('ceiling');
+    const ceilingFt = c === null ? NaN : metric ? Math.round(metersToFeet(c) * 10) / 10 : c;
+    if (!(ceilingFt >= 7 && ceilingFt <= 20)) {
+      setError('ceiling', metric ? 'Enter a height between 2.1 and 6.1 m.' : 'Enter a height between 7 and 20 ft.');
+      return fail('Check the ceiling height.');
+    }
+
+    const occ = num('occupants');
+    if (occ === null || !Number.isInteger(occ) || occ < 0) {
+      setError('occupants', 'Enter a whole number of people, such as 2.');
+      return fail('Check the number of people.');
+    }
+    let watts = 0;
+    form.querySelectorAll<HTMLInputElement>('[data-watts]').forEach((el) => {
+      const n = Number(el.value);
+      if (Number.isFinite(n) && n > 0) watts += n * Number(el.dataset.watts);
+    });
+    const other = Number($('ap-other').value);
+    if (Number.isFinite(other) && other > 0) watts += other;
+
+    try {
+      const r = calculateRoomLoad({
+        areaSqft,
+        ceilingFt,
+        climate: checked('climate') as Climate,
+        insulation: $<HTMLSelectElement>('insulation').value as Insulation,
+        above: $<HTMLSelectElement>('above').value as Above,
+        sun: $<HTMLSelectElement>('sun').value as SunExposure,
+        occupants: occ,
+        kitchen: $<HTMLSelectElement>('roomtype').value === 'kitchen',
+        applianceWatts: watts,
+      });
+      const target = saccTarget(r.totalBtu);
+      const m = nearbyPortableSacc(r.totalBtu);
+      out('btu').textContent = n0(r.totalBtu);
+      out('tons').textContent = r.tons.toFixed(1);
+      showItems(r.items, r.totalBtu);
+
+      if (m.upper === null) {
+        out('sizes').innerHTML =
+          row('Minimum SACC', `${n0(target)} BTU/h`) + row('Largest portable units', `~${n0(PORTABLE_MAX_SACC)} BTU/h SACC`);
+        setBar(`${n0(r.totalBtu)} BTU/h`, 'Above the largest portable units');
+        out('note').textContent = 'This load is more than the largest portable AC SACC ratings we found. A window unit, a mini split, or two units in different windows will handle it better.';
+        out('note').classList.remove('hidden');
+      } else {
+        const near = m.lower === m.upper || m.lower === null ? n0(m.upper) : `${n0(m.lower)} or ${n0(m.upper)}`;
+        out('sizes').innerHTML = row('Minimum SACC', `${n0(target)} BTU/h`) + row('Common ratings nearby', `${near} BTU/h`);
+        setBar(`${n0(r.totalBtu)} BTU/h`, `Look for SACC of at least ${n0(target)} BTU`);
+        if (r.belowChart || m.lower === null) {
+          out('note').textContent = 'Your room needs less than most portable units deliver. A small unit will do, and an inverter model can slow down instead of switching on and off.';
+          out('note').classList.remove('hidden');
+        }
+      }
+
+      const sacc = num('sacc');
+      const check = out('check');
+      if (sacc !== null && sacc > 0) {
+        const c = checkSacc(r.totalBtu, sacc);
+        check.innerHTML = c.covers
+          ? `<strong>${n0(sacc)} BTU/h SACC</strong> covers this estimate with about ${n0(c.diff)} BTU/h to spare.`
+          : `<strong>${n0(sacc)} BTU/h SACC</strong> falls short of this estimate by about ${n0(-c.diff)} BTU/h.`;
+        check.classList.toggle('text-ok', c.covers);
+        check.classList.toggle('text-bad', !c.covers);
+        check.classList.remove('hidden');
+        check.hidden = false;
+      } else {
+        check.classList.add('hidden');
+        check.hidden = true;
+      }
+    } catch (e) {
+      if (e instanceof AcSizeError) return fail(e.message);
+      throw e;
+    }
+  }
+
+  let lastUnits = checked('units');
+  form.querySelectorAll('input[name="units"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const next = checked('units');
+      if (next === lastUnits) return;
+      const toM = next === 'm';
+      const ft = metersToFeet(1);
+      const conv = (id: string, factor: number, digits: number) => {
+        const v = Number($(id).value);
+        if ($(id).value !== '' && Number.isFinite(v)) $(id).value = String(Math.round((toM ? v / factor : v * factor) * 10 ** digits) / 10 ** digits);
+      };
+      conv('length', ft, 2);
+      conv('width', ft, 2);
+      conv('ceiling', ft, 2);
+      conv('area', ft * ft, toM ? 1 : 0);
+      lastUnits = next;
+    }),
+  );
+  form.querySelectorAll('input[name="sizeby"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const l = Number($('length').value);
+      const w = Number($('width').value);
+      if (checked('sizeby') === 'area' && l > 0 && w > 0) $('area').value = String(Math.round(l * w * 10) / 10);
+    }),
+  );
+
+  form.addEventListener('input', run);
+  form.addEventListener('change', run);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run();
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  run();
+</script>

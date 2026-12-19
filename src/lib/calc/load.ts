@@ -65,6 +65,26 @@ export function nearbyOutdoorSizes(loadBtu: number): Nearby {
   return nearby(OUTDOOR_UNIT_SIZES, loadBtu);
 }
 
+/** Approximate SACC ratings seen on portable AC listings, BTU/h. Real ratings vary (for example 7,100 or 9,200). */
+export const PORTABLE_SACC_REFS = [5000, 6000, 7000, 8000, 9000, 10000, 12000];
+/** Largest SACC rating found on current portable AC listings (Midea Duo, Whynter ARC-1230WN, Danby inverter). */
+export const PORTABLE_MAX_SACC = 12000;
+
+export function nearbyPortableSacc(loadBtu: number): Nearby {
+  return nearby(PORTABLE_SACC_REFS, loadBtu);
+}
+
+/** Minimum SACC to look for: the load rounded up to the next 100 BTU/h. */
+export function saccTarget(loadBtu: number): number {
+  return Math.ceil(Math.round(loadBtu) / 100) * 100;
+}
+
+/** Compares a unit's SACC rating with the estimated load. diff > 0 means spare capacity. */
+export function checkSacc(loadBtu: number, sacc: number): { covers: boolean; diff: number } {
+  const diff = Math.round(sacc - loadBtu);
+  return { covers: diff >= 0, diff };
+}
+
 /** ENERGY STAR cold climate heat pumps keep at least 70% of their 47°F heating capacity at 5°F. */
 export const COLD_CLIMATE_CAPACITY_RATIO = 0.7;
 

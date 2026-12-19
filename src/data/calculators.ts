@@ -106,6 +106,15 @@ export const calculators: Calculator[] = [
     keywords: ['mini split', 'ductless', 'heat pump', 'multi zone', 'btu', 'head size'],
   },
   {
+    slug: 'portable-ac-size-calculator',
+    name: 'Portable AC Size Calculator',
+    short: 'The SACC rating your room needs, and a check for any unit you find.',
+    category: 'cooling',
+    live: true,
+    popular: true,
+    keywords: ['portable', 'sacc', 'ashrae', 'btu', 'dual hose'],
+  },
+  {
     slug: 'btu-to-tons-converter',
     name: 'BTU to Tons Converter',
     short: 'Switch between BTU per hour, tons, watts, and kilowatts.',

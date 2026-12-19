@@ -71,3 +71,13 @@ Site choices, not from ENERGY STAR:
 - Cold climate note: ENERGY STAR cold-climate heat pumps keep at least 70% of 47°F heating capacity at 5°F (`COLD_CLIMATE_CAPACITY_RATIO`).
 - Metric ceilings are rounded to 0.1 ft after conversion so 2.44 m reads as 8.0 ft (applies to all room calculators).
 - Every number in the page copy is checked in `src/lib/calc/tests/miniSplit.test.ts`.
+
+## Portable AC size calculator (/portable-ac-size-calculator/)
+
+- Room load: same `calculateRoomLoad` engine as the window and mini split pages.
+- Compare the load with the unit's SACC rating (DOE test procedure, 10 CFR 430 Appendix CC), not the ASHRAE number.
+- `saccTarget`: the load rounded up to the next 100 BTU/h, shown as the minimum SACC.
+- `nearbyPortableSacc`: brackets the load against common ratings 5,000 to 12,000 BTU/h; `PORTABLE_MAX_SACC` = 12,000 (largest found: Midea Duo, Whynter ARC-1230WN, Danby inverter).
+- `checkSacc`: optional unit check, returns spare or missing BTU/h.
+- No single-hose penalty: the SACC test already accounts for infiltration air.
+- Page numbers are checked in `src/lib/calc/tests/portable.test.ts`.
