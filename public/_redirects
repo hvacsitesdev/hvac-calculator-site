@@ -2,5 +2,7 @@
 /ac-size-calculator/ /window-ac-size-calculator/ 301
 /calculators/cooling /cooling/ 301
 /calculators/cooling/ /cooling/ 301
-/calculators/converters /converters/ 301
-/calculators/converters/ /converters/ 301
+/calculators/converters /cooling/ 301
+/calculators/converters/ /cooling/ 301
+/converters /cooling/ 301
+/converters/ /cooling/ 301

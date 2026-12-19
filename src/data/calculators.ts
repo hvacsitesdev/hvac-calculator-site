@@ -32,7 +32,7 @@ export const categories: Category[] = [
     summary: 'Size a window unit, mini-split, or central air conditioner for a room or a whole house.',
     title: 'Cooling and AC Calculators for U.S. Homes',
     description: 'Free cooling and AC calculators for U.S. homes. Size a window unit or a central air conditioner in BTU and tons, and see the math behind every result.',
-    intro: 'Pick the calculator that matches the air conditioner you plan to buy. Each one turns your floor area, climate, and room details into a preliminary cooling estimate in BTU per hour and tons, then shows the nearby equipment sizes to compare.',
+    intro: 'Pick the calculator that matches the air conditioner you plan to buy. Each one turns your floor area, climate, and room details into a preliminary cooling estimate in BTU per hour and tons, then shows the nearby equipment sizes to compare. A converter for BTU, tons, watts, and kilowatts rounds out the set.',
     icon: 'snowflake',
   },
   {
@@ -109,7 +109,7 @@ export const calculators: Calculator[] = [
     slug: 'btu-to-tons-converter',
     name: 'BTU to Tons Converter',
     short: 'Switch between BTU per hour, tons, watts, and kilowatts.',
-    category: 'converters',
+    category: 'cooling',
     live: true,
     popular: true,
     keywords: ['btu to tons', 'tons to btu', 'btu to watts', 'kw', 'convert'],
