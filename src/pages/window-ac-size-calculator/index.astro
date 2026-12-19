@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: 'How many square feet does a 5,000 BTU window AC cool?',
-    a: 'ENERGY STAR recommends 5,000 BTU/h for rooms of 100 to 150 sq ft. Many boxes claim more, so treat a higher number on the box as a best-case estimate for favorable room conditions.',
+    a: 'The federal sizing chart recommends 5,000 BTU/h for rooms of 100 to 150 sq ft. Many boxes claim more, so treat a higher number on the box as a best-case estimate for favorable room conditions.',
   },
   {
     q: 'Is 8,000 BTU enough for a living room?',
@@ -39,7 +39,7 @@ const faqs = [
   },
   {
     q: 'What size window AC do I need for 500 square feet?',
-    a: "The ENERGY STAR sizing chart gives a baseline cooling capacity of 12,000 BTU/h for a 500-square-foot room. Extra occupants, direct sunlight, cooking appliances, and other heat sources can raise that requirement. Check the room's conditions before deciding whether a larger unit is appropriate.",
+    a: "The federal room sizing chart gives a baseline cooling capacity of 12,000 BTU/h for a 500-square-foot room. Extra occupants, direct sunlight, cooking appliances, and other heat sources can raise that requirement. Check the room's conditions before deciding whether a larger unit is appropriate.",
   },
   {
     q: 'Can a window AC be too big for a room?',
@@ -274,19 +274,19 @@ const faqs = [
   </div>
   <p>A few sizes are easy to miss in stores. Stores often stock 6,000, 8,000, and 10,000 BTU/h models, but 7,000 and 9,000 BTU/h units exist, and they're often the better match for a room in between.</p>
   <p>Where two rows meet, such as exactly 250 sq ft, the calculator uses the higher row, so 250 sq ft counts as 7,000 BTU/h.</p>
-  <p>ENERGY STAR's chart continues past 1,200 sq ft, up to 34,000 BTU/h for 2,000 to 2,500 sq ft, but many residential window air conditioners have capacities of 24,000 BTU/h or less. Larger models exist, though choices and installation requirements get more restrictive as capacity rises. The calculator still estimates loads that large and then points you toward two units, a mini-split, or a central system.</p>
+  <p>The chart continues past 1,200 sq ft, up to 34,000 BTU/h for 2,000 to 2,500 sq ft, but many residential window air conditioners have capacities of 24,000 BTU/h or less. Larger models exist, though choices and installation requirements get more restrictive as capacity rises. The calculator still estimates loads that large and then points you toward two units, a mini-split, or a central system.</p>
 
   <h2 id="charts-disagree">Why window AC size charts don't agree</h2>
   <p>Look up one room size online and you'll often find three different answers. Each comes from a different source.</p>
   <ul>
     <li><strong>The rule of 20 BTU/h per square foot.</strong> Many guides multiply floor area by 20. It's easy to remember but runs low for small rooms: a room measuring 12 by 12 feet comes out at 2,880 BTU/h, which is below the capacity of most readily available window units.</li>
     <li><strong>The ENERGY STAR chart.</strong> It's the published federal guidance, and it recommends more cooling capacity for small rooms: 5,000 BTU/h for that 12 by 12 room and 8,000 BTU/h for 300 sq ft, where the rule of 20 BTU/h per square foot gives 6,000.</li>
-    <li><strong>The number on the box.</strong> Most 8,000 BTU/h listings say "cools up to 350 sq ft", the top of the ENERGY STAR row. Treat the advertised room coverage as a general sizing guide rather than a guarantee. Your actual cooling needs depend on sunlight, insulation, ceiling height, and other room conditions.</li>
+    <li><strong>The number on the box.</strong> Most 8,000 BTU/h listings say "cools up to 350 sq ft", the top of that chart row. Treat the advertised room coverage as a general sizing guide rather than a guarantee. Your actual cooling needs depend on sunlight, insulation, ceiling height, and other room conditions.</li>
   </ul>
-  <p>This calculator starts from the ENERGY STAR chart, then adjusts for your room.</p>
+  <p>This calculator starts from that federal chart, then adjusts for your room.</p>
 
   <h2 id="how-it-works">How the window AC size calculator works</h2>
-  <p>Your result starts with the ENERGY STAR capacity for your floor area. ENERGY STAR then adds four adjustments of its own: take 10% off for a heavily shaded room, add 10% for a very sunny one, add 600 BTU/h for each regular occupant beyond two, and add 4,000 BTU/h for a kitchen.</p>
+  <p>Your result starts with the ENERGY STAR capacity for your floor area. The same guidance adds four adjustments of its own: take 10% off for a heavily shaded room, add 10% for a very sunny one, add 600 BTU/h for each regular occupant beyond two, and add 4,000 BTU/h for a kitchen.</p>
   <p>On top of that, the calculator lets you account for things the chart can't see: your climate, insulation, an attic or roof directly overhead, a ceiling higher than 8 feet, and electronics running in the room. Those are our own simplified estimates, not published standards, and the result labels each one so you can see exactly what moved the number.</p>
   <p>The percentage adjustments are multiplied in turn, in this order: climate, insulation, attic or roof, ceiling height, then sun. The fixed amounts for people, a kitchen, and electronics are added at the end.</p>
   <div class="overflow-x-auto">
@@ -295,8 +295,7 @@ const faqs = [
         <tr><th scope="col">Adjustment</th><th scope="col">Calculation</th><th scope="col">Basis</th></tr>
       </thead>
       <tbody>
-        <tr><td>Heavy shade</td><td>10% less</td><td>ENERGY STAR</td></tr>
-        <tr><td>Strong sunlight</td><td>10% more</td><td>ENERGY STAR</td></tr>
+        <tr><td>Heavy shade or strong sunlight</td><td>10% less or 10% more</td><td>ENERGY STAR</td></tr>
         <tr><td>Extra occupants</td><td>600 BTU/h per person beyond two</td><td>ENERGY STAR</td></tr>
         <tr><td>Kitchen</td><td>4,000 BTU/h more</td><td>ENERGY STAR</td></tr>
         <tr><td>Cool or hot climate</td><td>20% less or 20% more; the climate groups use International Energy Conservation Code (IECC) zones for geographic context only, and those zones don't set these percentages</td><td>Calculator assumption</td></tr>
@@ -310,7 +309,7 @@ const faqs = [
   <p>Humidity also affects how comfortable a room feels. An air conditioner removes moisture as well as heat, but this calculator doesn't estimate the moisture-removal load separately. Keep that limitation in mind if you live in a particularly humid climate.</p>
   <p>Last, it shows the window unit sizes on either side of your load. Window units come in fixed steps: 5,000, 6,000, 7,000, 8,000, 9,000, 10,000, 12,000, 14,000, 15,000, 18,000, and 24,000 BTU/h. These are shopping references rather than final equipment recommendations, so check each model's rated cooling capacity, installation requirements, and electrical specifications before you choose.</p>
   <p><strong>Example: a bedroom measuring 14 by 16 feet</strong>, with an 8-foot ceiling, average insulation, and two occupants. At 224 sq ft, the chart gives 6,000 BTU/h. The window gets average sun, and the home is in a mixed climate, such as Nashville, Tennessee, so nothing else changes and the estimate stays at 6,000 BTU/h. Move the same room under a hot attic in Phoenix with afternoon sun and the adjustments multiply: 6,000 × 1.2 for the hot climate × 1.1 for the attic × 1.1 for the sun = 8,712 BTU/h. That sits between 8,000 and 9,000 BTU/h window units.</p>
-  <p>If you'd rather think in tons, 12,000 BTU/h equals one ton, and you can <a href="/btu-to-tons-converter/">convert BTU to tons</a> for any size.</p>
+  <p>If you'd rather think in tons, 12,000 BTU/h equals one ton, so divide any BTU/h figure by 12,000.</p>
 
   <h2 id="size-up">Should you size up to be safe?</h2>
   <p>Usually not. Conventional window units use a single-speed compressor that is either fully on or off. An oversized one cools the air fast, reaches the thermostat setting, and shuts off before it has pulled much moisture out. The room may feel cold and damp, and frequent on-and-off cycling, known as short cycling, can increase wear on the compressor and other components.</p>
