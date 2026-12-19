@@ -27,7 +27,7 @@ const chart = ENERGY_STAR_CHART.slice(0, 10).map((r, i) => ({
 const faqs = [
   {
     q: 'How many BTU do I need for a 12x12 room?',
-    a: 'A room measuring 12 by 12 feet is 144 sq ft, which the ENERGY STAR chart puts at 5,000 BTU/h, assuming an 8-foot ceiling, average insulation and two occupants. With strong sun, a hot attic overhead and a hot climate, the estimate rises to about 7,260 BTU/h, between 7,000 and 8,000 BTU/h window units.',
+    a: 'A room measuring 12 by 12 feet is 144 sq ft, which the ENERGY STAR chart puts at 5,000 BTU/h, assuming an 8-foot ceiling, average insulation, and two occupants. With strong sun, a hot attic overhead, and a hot climate, the estimate rises to about 7,260 BTU/h, between 7,000 and 8,000 BTU/h window units.',
   },
   {
     q: 'How many square feet does a 5,000 BTU window AC cool?',
@@ -35,11 +35,11 @@ const faqs = [
   },
   {
     q: 'Is 8,000 BTU enough for a living room?',
-    a: "An 8,000 BTU/h window air conditioner may be suitable for a living room of around 300 to 350 square feet under typical conditions. Rooms with several occupants, strong afternoon sunlight, high ceilings or poor insulation may need more cooling capacity. Use the calculator to account for these conditions rather than relying on floor area alone.",
+    a: "An 8,000 BTU/h window air conditioner may be suitable for a living room of around 300 to 350 square feet under typical conditions. Rooms with several occupants, strong afternoon sunlight, high ceilings, or poor insulation may need more cooling capacity. Use the calculator to account for these conditions rather than relying on floor area alone.",
   },
   {
     q: 'What size window AC do I need for 500 square feet?',
-    a: "The ENERGY STAR sizing chart gives a baseline cooling capacity of 12,000 BTU/h for a 500-square-foot room. Extra occupants, direct sunlight, cooking appliances and other heat sources can raise that requirement. Check the room's conditions before deciding whether a larger unit is appropriate.",
+    a: "The ENERGY STAR sizing chart gives a baseline cooling capacity of 12,000 BTU/h for a 500-square-foot room. Extra occupants, direct sunlight, cooking appliances, and other heat sources can raise that requirement. Check the room's conditions before deciding whether a larger unit is appropriate.",
   },
   {
     q: 'Can a window AC be too big for a room?',
@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: 'Does a window air conditioner need its own circuit?',
-    a: "It depends on the model's electrical requirements and your home's existing wiring. Some window air conditioners require a dedicated circuit, while others may be permitted on a suitable shared circuit. Check the manufacturer's installation instructions for voltage, amperage, plug type and circuit requirements. Cooling capacity alone can't tell you whether a circuit is suitable.",
+    a: "It depends on the model's electrical requirements and your home's existing wiring. Some window air conditioners require a dedicated circuit, while others may be permitted on a suitable shared circuit. Check the manufacturer's installation instructions for voltage, amperage, plug type, and circuit requirements. Cooling capacity alone can't tell you whether a circuit is suitable.",
   },
   {
     q: 'Can one window AC cool two rooms?',
@@ -63,12 +63,12 @@ const faqs = [
 <CalculatorLayout
   slug="window-ac-size-calculator"
   title="Window AC Size Calculator: How Many BTU Does My Room Need?"
-  description="Use our window AC size calculator to find the BTU your room needs. Enter the room size, sun and people, then see the unit size to buy and the plug it takes."
+  description="Use our window AC size calculator to find the BTU your room needs. Enter the room size, sun, and people, then see the unit size to buy and the plug it takes."
   h1="Window AC Size Calculator"
   faqs={faqs}
 >
   <p slot="intro">
-    Enter your room's dimensions, ceiling height, sun exposure and a few other details, and this window AC size calculator estimates the cooling capacity you need in BTU per hour. It also shows nearby window unit sizes and their typical electrical requirements, so you can narrow your options before you shop.
+    Enter your room's dimensions, ceiling height, sun exposure, and a few other details, and this window AC size calculator estimates the cooling capacity you need in BTU per hour. It also shows nearby window unit sizes and their typical electrical requirements, so you can narrow your options before you shop.
   </p>
 
   <section slot="tool" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Window AC size calculator">
@@ -235,7 +235,7 @@ const faqs = [
       </div>
       <p class="mt-2 text-xs text-muted">Nearby window unit sizes are shopping references, not a final equipment choice.</p>
       <p class="mt-3 text-sm font-semibold text-ink">Typical electrical requirements</p>
-      <p class="mt-1 flex gap-2 text-sm text-ink"><Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" /><span data-out="plug">Many models this size use a standard 115-volt outlet. Check the voltage, amperage and plug on the spec sheet.</span></p>
+      <p class="mt-1 flex gap-2 text-sm text-ink"><Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" /><span data-out="plug">Many models this size use a standard 115-volt outlet. Check the voltage, amperage, and plug on the spec sheet.</span></p>
 
       <CallCta variant="result" />
 
@@ -253,7 +253,7 @@ const faqs = [
   </section>
 
   <h2 id="size-chart">Window air conditioner size chart</h2>
-  <p>Start with floor area. Measure the length and width of the room in feet and multiply them, so a bedroom measuring 14 by 16 feet is 224 sq ft. Then find your row below. These capacities, in British thermal units per hour (BTU/h), come from the ENERGY STAR room air conditioner chart, which assumes 8-foot ceilings, two people and average sun.</p>
+  <p>Start with floor area. Measure the length and width of the room in feet and multiply them, so a bedroom measuring 14 by 16 feet is 224 sq ft. Then find your row below. These capacities, in British thermal units per hour (BTU/h), come from the ENERGY STAR room air conditioner chart, which assumes 8-foot ceilings, two people, and average sun.</p>
   <div class="overflow-x-auto">
     <table>
       <thead>
@@ -274,21 +274,21 @@ const faqs = [
   </div>
   <p>A few sizes are easy to miss in stores. Stores often stock 6,000, 8,000 and 10,000 BTU/h models, but 7,000 and 9,000 BTU/h units exist, and they're often the better match for a room in between.</p>
   <p>Where two rows meet, such as exactly 250 sq ft, the calculator uses the higher row, so 250 sq ft counts as 7,000 BTU/h.</p>
-  <p>ENERGY STAR's chart continues past 1,200 sq ft, up to 34,000 BTU/h for 2,000 to 2,500 sq ft, but many residential window air conditioners have capacities of 24,000 BTU/h or less. Larger models exist, though choices and installation requirements get more restrictive as capacity rises. The calculator still estimates loads that large and then points you toward two units, a mini-split or a central system.</p>
+  <p>ENERGY STAR's chart continues past 1,200 sq ft, up to 34,000 BTU/h for 2,000 to 2,500 sq ft, but many residential window air conditioners have capacities of 24,000 BTU/h or less. Larger models exist, though choices and installation requirements get more restrictive as capacity rises. The calculator still estimates loads that large and then points you toward two units, a mini-split, or a central system.</p>
 
   <h2 id="charts-disagree">Why window AC size charts don't agree</h2>
   <p>Look up one room size online and you'll often find three different answers. Each comes from a different source.</p>
   <ul>
     <li><strong>The rule of 20 BTU/h per square foot.</strong> Many guides multiply floor area by 20. It's easy to remember but runs low for small rooms: a room measuring 12 by 12 feet comes out at 2,880 BTU/h, which is below the capacity of most readily available window units.</li>
     <li><strong>The ENERGY STAR chart.</strong> It's the published federal guidance, and it recommends more cooling capacity for small rooms: 5,000 BTU/h for that 12 by 12 room and 8,000 BTU/h for 300 sq ft, where the rule of 20 BTU/h per square foot gives 6,000.</li>
-    <li><strong>The number on the box.</strong> Most 8,000 BTU/h listings say "cools up to 350 sq ft", the top of the ENERGY STAR row. Treat the advertised room coverage as a general sizing guide rather than a guarantee. Your actual cooling needs depend on sunlight, insulation, ceiling height and other room conditions.</li>
+    <li><strong>The number on the box.</strong> Most 8,000 BTU/h listings say "cools up to 350 sq ft", the top of the ENERGY STAR row. Treat the advertised room coverage as a general sizing guide rather than a guarantee. Your actual cooling needs depend on sunlight, insulation, ceiling height, and other room conditions.</li>
   </ul>
   <p>This calculator starts from the ENERGY STAR chart, then adjusts for your room.</p>
 
   <h2 id="how-it-works">How the window AC size calculator works</h2>
   <p>Your result starts with the ENERGY STAR capacity for your floor area. ENERGY STAR then adds four adjustments of its own: take 10% off for a heavily shaded room, add 10% for a very sunny one, add 600 BTU/h for each regular occupant beyond two, and add 4,000 BTU/h for a kitchen.</p>
   <p>On top of that, the calculator lets you account for things the chart can't see: your climate, insulation, an attic or roof directly overhead, a ceiling higher than 8 feet, and electronics running in the room. Those are our own simplified estimates, not published standards, and the result labels each one so you can see exactly what moved the number.</p>
-  <p>The percentage adjustments are multiplied in turn, in this order: climate, insulation, attic or roof, ceiling height, then sun. The fixed amounts for people, a kitchen and electronics are added at the end.</p>
+  <p>The percentage adjustments are multiplied in turn, in this order: climate, insulation, attic or roof, ceiling height, then sun. The fixed amounts for people, a kitchen, and electronics are added at the end.</p>
   <div class="overflow-x-auto">
     <table>
       <thead>
@@ -308,18 +308,18 @@ const faqs = [
     </table>
   </div>
   <p>Humidity also affects how comfortable a room feels. An air conditioner removes moisture as well as heat, but this calculator doesn't estimate the moisture-removal load separately. Keep that limitation in mind if you live in a particularly humid climate.</p>
-  <p>Last, it shows the window unit sizes on either side of your load. Window units come in fixed steps: 5,000, 6,000, 7,000, 8,000, 9,000, 10,000, 12,000, 14,000, 15,000, 18,000 and 24,000 BTU/h. These are shopping references rather than final equipment recommendations, so check each model's rated cooling capacity, installation requirements and electrical specifications before you choose.</p>
-  <p><strong>Example: a bedroom measuring 14 by 16 feet</strong>, with an 8-foot ceiling, average insulation and two occupants. At 224 sq ft, the chart gives 6,000 BTU/h. The window gets average sun, and the home is in a mixed climate, such as Nashville, Tennessee, so nothing else changes and the estimate stays at 6,000 BTU/h. Move the same room under a hot attic in Phoenix with afternoon sun and the adjustments multiply: 6,000 × 1.2 for the hot climate × 1.1 for the attic × 1.1 for the sun = 8,712 BTU/h. That sits between 8,000 and 9,000 BTU/h window units.</p>
+  <p>Last, it shows the window unit sizes on either side of your load. Window units come in fixed steps: 5,000, 6,000, 7,000, 8,000, 9,000, 10,000, 12,000, 14,000, 15,000, 18,000 and 24,000 BTU/h. These are shopping references rather than final equipment recommendations, so check each model's rated cooling capacity, installation requirements, and electrical specifications before you choose.</p>
+  <p><strong>Example: a bedroom measuring 14 by 16 feet</strong>, with an 8-foot ceiling, average insulation, and two occupants. At 224 sq ft, the chart gives 6,000 BTU/h. The window gets average sun, and the home is in a mixed climate, such as Nashville, Tennessee, so nothing else changes and the estimate stays at 6,000 BTU/h. Move the same room under a hot attic in Phoenix with afternoon sun and the adjustments multiply: 6,000 × 1.2 for the hot climate × 1.1 for the attic × 1.1 for the sun = 8,712 BTU/h. That sits between 8,000 and 9,000 BTU/h window units.</p>
   <p>If you'd rather think in tons, 12,000 BTU/h equals one ton, and you can <a href="/btu-to-tons-converter/">convert BTU to tons</a> for any size.</p>
 
   <h2 id="size-up">Should you size up to be safe?</h2>
-  <p>Usually not. Conventional window units use a single-speed compressor that is either fully on or off. An oversized one cools the air fast, reaches the thermostat setting and shuts off before it has pulled much moisture out. The room may feel cold and damp, and frequent on-and-off cycling, known as short cycling, can increase wear on the compressor and other components.</p>
+  <p>Usually not. Conventional window units use a single-speed compressor that is either fully on or off. An oversized one cools the air fast, reaches the thermostat setting, and shuts off before it has pulled much moisture out. The room may feel cold and damp, and frequent on-and-off cycling, known as short cycling, can increase wear on the compressor and other components.</p>
   <p>Size up only for a reason you can name:</p>
   <ul>
     <li>The room gets strong afternoon sun through a west-facing window.</li>
     <li>It sits under a hot roof or attic.</li>
     <li>Three or more people use it regularly.</li>
-    <li>It holds a stove, a gaming PC or other gear that runs for hours.</li>
+    <li>It holds a stove, a gaming PC, or other gear that runs for hours.</li>
   </ul>
   <p>The calculator already accounts for these conditions when you enter them, so there's no need to add extra capacity automatically. Compare nearby unit sizes with your estimated cooling load, and consider a variable-speed model if you're between sizes. If you're considering a larger inverter window air conditioner, check its minimum cooling capacity as well as its rated output. A variable-speed compressor can slow down as the room approaches the set temperature, allowing longer cooling cycles that may help control humidity.</p>
 
@@ -346,7 +346,7 @@ const faqs = [
       </tbody>
     </table>
   </div>
-  <p>Cooling capacity alone doesn't determine an air conditioner's electrical requirements. Check the manufacturer's specifications for voltage, rated current, plug configuration and required circuit capacity. Some models need a dedicated branch circuit. Plug the unit directly into a suitable grounded outlet and follow the installation manual. If you're unsure whether your existing circuit can support the unit, consult a qualified electrician.</p>
+  <p>Cooling capacity alone doesn't determine an air conditioner's electrical requirements. Check the manufacturer's specifications for voltage, rated current, plug configuration, and required circuit capacity. Some models need a dedicated branch circuit. Plug the unit directly into a suitable grounded outlet and follow the installation manual. If you're unsure whether your existing circuit can support the unit, consult a qualified electrician.</p>
 
   <h2 id="special-rooms">Rooms that need extra sizing considerations</h2>
   <p>Some rooms don't fit a floor-area chart, and these are the ones that cause most buying mistakes.</p>
@@ -371,7 +371,7 @@ const faqs = [
   </div>
 
   <h2 id="efficiency">How window AC efficiency is rated</h2>
-  <p>Window air conditioners use the Combined Energy Efficiency Ratio (CEER), set by the U.S. Department of Energy (DOE), not the SEER rating used for central air. CEER accounts for electricity used while cooling and on standby. When you compare units with similar cooling capacities, a higher CEER generally means better efficiency under standard test conditions. Actual running costs depend on how often you use the unit, your thermostat settings and local electricity rates. The yellow EnergyGuide label shows an estimated annual energy cost, and <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR certified room air conditioners</a> list CEER for every model.</p>
+  <p>Window air conditioners use the Combined Energy Efficiency Ratio (CEER), set by the U.S. Department of Energy (DOE), not the SEER rating used for central air. CEER accounts for electricity used while cooling and on standby. When you compare units with similar cooling capacities, a higher CEER generally means better efficiency under standard test conditions. Actual running costs depend on how often you use the unit, your thermostat settings, and local electricity rates. The yellow EnergyGuide label shows an estimated annual energy cost, and <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR certified room air conditioners</a> list CEER for every model.</p>
 </CalculatorLayout>
 
 <script>
@@ -395,7 +395,7 @@ const faqs = [
   };
   const COLORS = ['#1e5eff', '#5b8cff', '#e8590c', '#f59f00', '#12b886', '#7950f2', '#e64980', '#868e96', '#15aabf'];
   const PLUG = {
-    standard: 'Many models this size use a standard 115-volt outlet. Check the voltage, amperage and plug on the spec sheet.',
+    standard: 'Many models this size use a standard 115-volt outlet. Check the voltage, amperage, and plug on the spec sheet.',
     dedicated: 'Both 115-volt and 230-volt models are sold in this size, and some need a dedicated circuit. Check the spec sheet.',
     'high-voltage': 'Many models this size need a 208/230-volt outlet. Check the voltage and plug on the spec sheet.',
   };
@@ -542,7 +542,7 @@ const faqs = [
       );
       if (m.upper === null) {
         out('sizes').innerHTML = row('Window unit sizes', 'Above 24,000 BTU/h');
-        out('plug').textContent = 'This is above most window units. Two smaller units, a mini-split or a central system may do the job better.';
+        out('plug').textContent = 'This is above most window units. Two smaller units, a mini-split, or a central system may do the job better.';
       } else {
         out('sizes').innerHTML =
           m.lower === m.upper

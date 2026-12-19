@@ -25,7 +25,7 @@ const more = liveCalculators.filter((c) => c.slug !== '');
 const faqs = [
   {
     q: 'How many tons of AC do I need for a 2,000-square-foot house?',
-    a: "Rules of thumb put a 2,000-square-foot home at roughly 3.3 tons in a cool climate, 4.2 tons in a mixed climate and 5 tons in a hot one. Treat those as estimates, not equipment choices. Two houses of that size can land a full ton apart once insulation, windows and ductwork are counted, so a Manual J load calculation should set the final size.",
+    a: "Rules of thumb put a 2,000-square-foot home at roughly 3.3 tons in a cool climate, 4.2 tons in a mixed climate and 5 tons in a hot one. Treat those as estimates, not equipment choices. Two houses of that size can land a full ton apart once insulation, windows, and ductwork are counted, so a Manual J load calculation should set the final size.",
   },
   {
     q: 'How many square feet does a 3-ton AC unit cool?',
@@ -37,15 +37,15 @@ const faqs = [
   },
   {
     q: 'Is it better to get a bigger AC unit?',
-    a: "No. An AC that's too big cools quickly but leaves the air damp, cycles on and off too often and wears out sooner. Pick the size that matches your load, not the biggest one you can afford.",
+    a: "No. An AC that's too big cools quickly but leaves the air damp, cycles on and off too often, and wears out sooner. Pick the size that matches your load, not the biggest one you can afford.",
   },
   {
     q: 'Can I replace my AC with the same size unit?',
-    a: "Sometimes, but don't assume it. Many older systems were sized by guesswork, often on the large side, so copying the old size can repeat an old mistake. Your home may also have changed since that unit went in. New windows, added attic insulation or sealed ducts all lower the cooling load, while a finished basement or new addition raises it. Ask the contractor to run a Manual J load calculation before quoting a straight replacement.",
+    a: "Sometimes, but don't assume it. Many older systems were sized by guesswork, often on the large side, so copying the old size can repeat an old mistake. Your home may also have changed since that unit went in. New windows, added attic insulation, or sealed ducts all lower the cooling load, while a finished basement or new addition raises it. Ask the contractor to run a Manual J load calculation before quoting a straight replacement.",
   },
   {
     q: 'Do heat pumps use the same tonnage as air conditioners?',
-    a: "Yes. Heat pumps use the same cooling capacity measurements as air conditioners, with one ton equal to 12,000 BTU per hour. Because a heat pump also heats your home, though, choosing one should account for your winter heating load, your summer cooling load and how the system performs at your area's design temperatures.",
+    a: "Yes. Heat pumps use the same cooling capacity measurements as air conditioners, with one ton equal to 12,000 BTU per hour. Because a heat pump also heats your home, though, choosing one should account for your winter heating load, your summer cooling load, and how the system performs at your area's design temperatures.",
   },
   {
     q: 'Does ceiling height affect AC sizing?',
@@ -53,7 +53,7 @@ const faqs = [
   },
   {
     q: 'How accurate is an online AC calculator?',
-    a: "It gives you a preliminary estimate, not a substitute for a professional load calculation. Our whole-home mode uses floor area, a broad climate band, an insulation rating and ceiling height. It can't measure your window area and direction, actual air leakage, duct condition or your area's design temperatures, and each of those can move the real load by a lot. A Manual J calculation accounts for these factors, using your home's construction and local design conditions, to estimate its heating and cooling loads more accurately. Use this estimate as a starting point when comparing systems.",
+    a: "It gives you a preliminary estimate, not a substitute for a professional load calculation. Our whole-home mode uses floor area, a broad climate band, an insulation rating, and ceiling height. It can't measure your window area and direction, actual air leakage, duct condition, or your area's design temperatures, and each of those can move the real load by a lot. A Manual J calculation accounts for these factors, using your home's construction and local design conditions, to estimate its heating and cooling loads more accurately. Use this estimate as a starting point when comparing systems.",
   },
 ];
 
@@ -83,7 +83,7 @@ const schema = [
         <span class="pill"><Icon name="snowflake" size={16} class="text-brand-600" /> Free HVAC sizing tool</span>
         <h1 class="mt-6 text-5xl font-extrabold leading-[1.05] sm:text-6xl"><span class="text-brand-600">AC Tonnage</span> Calculator</h1>
         <p class="mx-auto mt-6 max-w-[680px] text-lg sm:text-xl">
-          Not sure what size air conditioner you need? Enter your home's square footage, climate, insulation and ceiling height, and this AC tonnage calculator estimates its cooling needs in tons and BTU per hour. It can size a single room too.
+          Not sure what size air conditioner you need? Enter your home's square footage, climate, insulation, and ceiling height, and this AC tonnage calculator estimates its cooling needs in tons and BTU per hour. It can size a single room too.
         </p>
         <ul class="mt-7 flex flex-wrap gap-2 sm:justify-center">
           <li class="pill"><Icon name="check" size={16} class="text-ok" /> No account needed</li>
@@ -377,7 +377,7 @@ const schema = [
         <div class="card min-w-0 p-7">
           <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="ruler" /></span>
           <h3 class="mt-4 text-xl">Single room</h3>
-          <p class="mt-2">For a single room, we start with the ENERGY STAR room air conditioner sizing chart, which matches floor area to a capacity. ENERGY STAR's own four adjustments come next. On top of those, the calculator lets you account for climate, insulation, an attic overhead, ceiling height and electronics, each shown as its own line in your result.</p>
+          <p class="mt-2">For a single room, we start with the ENERGY STAR room air conditioner sizing chart, which matches floor area to a capacity. ENERGY STAR's own four adjustments come next. On top of those, the calculator lets you account for climate, insulation, an attic overhead, ceiling height, and electronics, each shown as its own line in your result.</p>
           <ul class="mt-5 grid gap-2 text-sm sm:grid-cols-2">
             <li class="pill !justify-start"><Icon name="arrow-down" size={16} class="text-brand-600" /> Shaded: 10% less</li>
             <li class="pill !justify-start"><Icon name="arrow-up" size={16} class="text-heat-600" /> Very sunny: 10% more</li>
@@ -489,7 +489,7 @@ const schema = [
       </div>
       <div class="mt-8 flex flex-col gap-4 rounded-[var(--radius-card)] bg-navy p-7 text-white/85 sm:flex-row sm:items-start">
         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white"><Icon name="clipboard-list" /></span>
-        <p>This calculator gives you a preliminary estimate of your home's cooling needs. Before you buy a central system, ask your contractor for a <strong class="text-white">Manual J load calculation</strong> from the Air Conditioning Contractors of America (ACCA). It looks at your walls, windows, insulation, ducts and local weather room by room. A good contractor runs one without being asked, and if someone sizes your home just by looking at the old unit, get another quote.</p>
+        <p>This calculator gives you a preliminary estimate of your home's cooling needs. Before you buy a central system, ask your contractor for a <strong class="text-white">Manual J load calculation</strong> from the Air Conditioning Contractors of America (ACCA). It looks at your walls, windows, insulation, ducts, and local weather room by room. A good contractor runs one without being asked, and if someone sizes your home just by looking at the old unit, get another quote.</p>
       </div>
     </div>
   </section>
@@ -512,7 +512,7 @@ const schema = [
         </div>
         <div class="rounded-[var(--radius-card)] bg-brand-600 p-7 text-white shadow-[var(--shadow-lift)]">
           <p class="flex items-center gap-2 font-display text-lg font-bold"><Icon name="circle-check" /> Right size</p>
-          <p class="mt-3 text-white/90">A properly selected system can run longer, more consistent cycles, which helps hold a comfortable temperature and pull moisture from the air. Good installation, sealed ducts and regular maintenance still matter for comfort and bills.</p>
+          <p class="mt-3 text-white/90">A properly selected system can run longer, more consistent cycles, which helps hold a comfortable temperature and pull moisture from the air. Good installation, sealed ducts, and regular maintenance still matter for comfort and bills.</p>
         </div>
       </div>
     </div>
@@ -526,7 +526,7 @@ const schema = [
         <div class="prose-site mt-5">
           <p>Home central air conditioners come in nominal capacities from about 1.5 to 5 tons, mostly in half-ton increments. Available sizes vary by manufacturer and product line, and 4.5-ton units are uncommon, so the calculator compares your result with 1.5, 2, 2.5, 3, 3.5, 4 and 5 tons.</p>
           <p>Want to know what you have now? Check the data plate on the outdoor unit. Many model numbers include two digits for nominal capacity in thousands of BTU, such as 24, 30, 36, 42, 48 or 60, so a 36 would point to 36,000 BTU/h, or 3 tons. Conventions vary by manufacturer, though, so confirm with the plate's listed capacity or the product spec sheet.</p>
-          <p>Just don't assume your old size was right. Added insulation, replacement windows, air sealing or a change in layout may have shifted your home's cooling needs since that system went in.</p>
+          <p>Just don't assume your old size was right. Added insulation, replacement windows, air sealing, or a change in layout may have shifted your home's cooling needs since that system went in.</p>
         </div>
       </div>
       <div class="window p-7" role="img" aria-label="Illustrative model number where the number 36 in the model number means 36,000 BTU, a 3-ton unit">
@@ -547,9 +547,9 @@ const schema = [
         <div class="min-w-0">
           <span class="kicker">One room</span>
           <h2 id="one-room" class="mt-3 text-3xl sm:text-4xl">How to size an air conditioner for one room</h2>
-          <p class="mt-4 text-lg">Cooling a single bedroom, office or garage is a different job. A central system is sized for the whole home's cooling load, while window, portable and ductless units are chosen by their BTU per hour rating for the room they'll serve.</p>
+          <p class="mt-4 text-lg">Cooling a single bedroom, office, or garage is a different job. A central system is sized for the whole home's cooling load, while window, portable, and ductless units are chosen by their BTU per hour rating for the room they'll serve.</p>
           <p class="mt-4">Portable units need one extra check. Since 2017, the U.S. Department of Energy has rated them by Seasonally Adjusted Cooling Capacity, or SACC, which reads lower than the older BTU figure some boxes still show. The unit hasn't changed, only the test, so compare the SACC number with your room's load.</p>
-          <p class="mt-4">Single-room mode above starts from the room sizing chart published by <a class="font-semibold text-brand-600 underline underline-offset-4" href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR</a>, then lets you add climate, insulation, ceiling height and electronics, and shows the matching window unit and mini-split sizes. Buying a window unit? Our <a class="font-semibold text-brand-600 underline underline-offset-4" href="/window-ac-size-calculator/">window AC sizing tool</a> matches the load to real window unit sizes and shows which outlet that size usually needs.</p>
+          <p class="mt-4">Single-room mode above starts from the room sizing chart published by <a class="font-semibold text-brand-600 underline underline-offset-4" href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR</a>, then lets you add climate, insulation, ceiling height, and electronics. It also shows the matching window unit and mini-split sizes. Buying a window unit? Our <a class="font-semibold text-brand-600 underline underline-offset-4" href="/window-ac-size-calculator/">window AC sizing tool</a> matches the load to real window unit sizes and shows which outlet that size usually needs.</p>
         </div>
         <div class="card min-w-0 p-6">
           <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="ruler" size={18} class="text-brand-600" /> Room size to BTU at a glance</p>
