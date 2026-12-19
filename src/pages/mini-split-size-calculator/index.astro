@@ -60,7 +60,7 @@ const faqs = [
   faqs={faqs}
 >
   <p slot="intro">
-    Tell us about each room you want to cool, and you'll get a preliminary estimate of its cooling load in BTU per hour, along with nearby indoor head sizes. Use this mini split size calculator for one room, or add up to five rooms to see the total load and the outdoor unit sizes that fit a ductless multi-zone system.
+    Use this mini split size calculator to estimate the cooling capacity you need based on room size, climate, insulation, ceiling height, and other room conditions. Calculate the BTU requirements for one room or up to five rooms, compare nearby indoor unit sizes, and estimate the outdoor unit capacity for a multi-zone system.
   </p>
 
   <section slot="tool" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Mini split size calculator">
@@ -157,6 +157,10 @@ const faqs = [
         </details>
 
         <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
+        <p class="mt-4 flex gap-2 text-sm text-muted">
+          <Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" />
+          <span>This calculator estimates cooling requirements only. If you plan to use your mini split for heating, you'll also need a heating load calculation before choosing equipment.</span>
+        </p>
       </form>
 
       <template id="room-tpl">
