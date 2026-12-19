@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: 'Is it better to oversize or undersize a mini split?',
-    a: "Neither. An oversized head cycles on and off in mild weather and removes less moisture. An undersized one runs flat out and may not hold the temperature on the hottest or coldest days. Aim for the nearest size to your load and check the unit's minimum capacity.",
+    a: "Neither. An oversized system may cycle on and off in mild weather and remove less moisture. An undersized one runs at full capacity and may not hold the temperature on the hottest or coldest days. Aim to meet peak cooling demand without choosing equipment that is unnecessarily large, and check the system's minimum capacity.",
   },
   {
     q: 'Can one mini split cool a whole house?',
@@ -43,7 +43,7 @@ const faqs = [
   },
   {
     q: 'Do mini splits work in cold weather?',
-    a: 'Yes, but heating output drops as the outdoor temperature falls. ENERGY STAR cold-climate models keep at least 70% of their 47°F heating capacity at 5°F. Check the 5°F capacity on the spec sheet if you live in a cold climate.',
+    a: 'Yes. Available heating capacity changes as the outdoor temperature falls, although some cold-climate models keep substantial output at much lower temperatures. ENERGY STAR cold-climate models keep at least 70% of their 47°F heating capacity at 5°F. Check the 5°F capacity on the spec sheet if you live in a cold climate.',
   },
   {
     q: 'How many BTU is a 1-ton mini split?',
@@ -114,15 +114,6 @@ const faqs = [
             </label>
           </div>
         </fieldset>
-
-        <div class="mt-4">
-          <label for="insulation" class="label">Insulation and air sealing</label>
-          <select id="insulation" class="field">
-            <option value="good">Good: newer or upgraded home</option>
-            <option value="average" selected>Average</option>
-            <option value="poor">Poor: older, drafty, thin attic insulation</option>
-          </select>
-        </div>
 
         <div id="rooms" class="mt-5 space-y-4"></div>
 
@@ -203,7 +194,7 @@ const faqs = [
             </div>
           </div>
           <p class="hint mt-1" data-size="dims">Area: <span data-o="area">0 sq ft</span></p>
-          <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div>
               <label class="label" data-for="type">Room type</label>
               <select data-f="type" class="field">
@@ -231,6 +222,18 @@ const faqs = [
                 <option value="room" selected>A room</option>
                 <option value="attic">Attic or roof</option>
               </select>
+            </div>
+            <div>
+              <label class="label" data-for="insulation">Insulation</label>
+              <select data-f="insulation" class="field">
+                <option value="good">Good (newer)</option>
+                <option value="average" selected>Average</option>
+                <option value="poor">Poor (drafty)</option>
+              </select>
+            </div>
+            <div data-multi-only>
+              <label class="label" data-for="watts">Electronics (W)</label>
+              <input data-f="watts" type="number" inputmode="numeric" min="0" step="any" value="0" class="field" />
             </div>
           </div>
           <p class="mt-2 text-xs text-bad" data-o="error" hidden></p>
@@ -262,13 +265,14 @@ const faqs = [
       <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
       <p class="mt-4 hidden flex gap-2 text-sm text-ink" data-out="heat"><Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" /><span data-out="heat-text"></span></p>
       <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
-      <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">A preliminary estimate from room details. A contractor's ACCA Manual J load calculation confirms the final size.</p>
+      <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">Cooling estimate only. Heating requirements must be calculated separately.</p>
+      <p class="mt-1 text-xs">A preliminary estimate from room details. Final equipment selection should be based on an ACCA Manual J load calculation and equipment performance data.</p>
     </section>
     <MobileResultBar resultId="ms-result" formId="ms-form" />
   </section>
 
   <h2 id="what-size">What size mini split do I need?</h2>
-  <p>Most single rooms need a head between 6,000 and 18,000 BTU/h. A 300-square-foot bedroom with average sun, average insulation, an 8-foot ceiling and two occupants comes out at about 8,000 BTU/h, which sits between 6,000 and 9,000 BTU/h heads.</p>
+  <p>Many residential rooms can be served by an indoor unit between 6,000 and 18,000 BTU/h. A 300-square-foot bedroom with average sun, average insulation, an 8-foot ceiling and two occupants comes out at about 8,000 BTU/h, which sits between 6,000 and 9,000 BTU/h heads.</p>
   <p>Find your room in this mini split sizing chart for a quick starting point. The cooling capacity column uses the ENERGY STAR room air conditioner chart, the federal sizing guidance for cooling a single room. It assumes 8-foot ceilings, two people and average sun.</p>
   <div class="overflow-x-auto">
     <table>
@@ -288,10 +292,10 @@ const faqs = [
       </tbody>
     </table>
   </div>
-  <p>Where two rows meet, the calculator uses the higher row. Above about 18,000 BTU/h, one wall-mounted head struggles to reach every corner, so large spaces often get two heads on a multi-zone system.</p>
+  <p>Where two rows meet, the calculator uses the higher row. In large or irregularly shaped spaces, a single wall-mounted indoor unit may struggle to distribute air evenly. Depending on the room layout, two smaller indoor units or a ducted mini split may provide better temperature distribution than one large wall-mounted unit.</p>
 
   <h2 id="how-it-works">How the mini split size calculator works</h2>
-  <p>Like any mini split BTU calculator, this one starts with floor area. It takes the ENERGY STAR capacity for each room's size, then applies four ENERGY STAR adjustments: 10% less for heavy shade, 10% more for strong sun, 600 BTU/h for each regular occupant beyond two and 4,000 BTU/h for a kitchen.</p>
+  <p>This mini split BTU calculator starts with floor area. It takes the ENERGY STAR capacity for each room's size, then applies four ENERGY STAR adjustments: 10% less for heavy shade, 10% more for strong sun, 600 BTU/h for each regular occupant beyond two and 4,000 BTU/h for a kitchen.</p>
   <p>Next come the details a floor-area chart can't see: your climate, insulation, an attic or roof directly overhead, a ceiling higher than 8 feet and electronics running in the room. These are our own simplified estimates, not published standards, and the result labels each one.</p>
   <div class="overflow-x-auto">
     <table>
@@ -306,7 +310,7 @@ const faqs = [
         <tr><td>Good or poor insulation</td><td>10% less or 10% more</td><td>Calculator assumption</td></tr>
         <tr><td>Attic or roof above</td><td>10% more</td><td>Calculator assumption</td></tr>
         <tr><td>Ceiling height</td><td>Half the extra volume above 8 feet, so 10 feet adds 12.5%</td><td>Calculator assumption</td></tr>
-        <tr><td>Electronics</td><td>Running watts × 3.412; appliance wattages are approximate</td><td>Unit conversion</td></tr>
+        <tr><td>Electronics</td><td>Multiply running watts by 3.412 to estimate BTU/h; appliance wattages are approximate</td><td>Unit conversion</td></tr>
       </tbody>
     </table>
   </div>
@@ -318,8 +322,8 @@ const faqs = [
   <p>Check three websites and you may get three sizes for the same room. Most mini split makers use a rule of 20 to 25 BTU/h per square foot, and each prints its own bands.</p>
   <ul>
     <li><strong>Rules of thumb drift apart.</strong> At 25 BTU/h per square foot, a 500-square-foot room needs 12,500 BTU/h. At 20, it needs 10,000.</li>
-    <li><strong>Makers' charts round differently.</strong> Trane's chart puts 360 to 480 sq ft at 12,000 BTU/h. Carrier's chart puts 450 to 600 sq ft at 15,000 to 18,000 BTU/h, even though its own 25 BTU/h rule gives 12,500 for 500 sq ft.</li>
-    <li><strong>Charts ignore your room.</strong> None of them knows about your sun, your attic or the number of people in the room.</li>
+    <li><strong>Manufacturers' sizing charts use different ranges.</strong> Trane's chart puts 360 to 480 sq ft at 12,000 BTU/h. Carrier's chart puts 450 to 600 sq ft at 15,000 to 18,000 BTU/h, even though its own 25 BTU/h rule gives 12,500 for 500 sq ft.</li>
+    <li><strong>Basic sizing charts overlook individual room conditions.</strong> None of them knows about your sun, your attic or the number of people in the room.</li>
   </ul>
   <p>This calculator uses one published chart and shows every adjustment, so you can see why your number differs from a quick rule.</p>
 
@@ -332,17 +336,18 @@ const faqs = [
   </ol>
   <p><strong>Example: three rooms in a mixed climate.</strong> A sunny 440-square-foot living room used by four people comes out at 12,200 BTU/h. A 224-square-foot bedroom needs 6,000 BTU/h, and a 144-square-foot bedroom needs 5,000 BTU/h. Together that's 23,200 BTU/h, between 18,000 and 24,000 BTU/h outdoor units.</p>
   <p>Picking the next size up for each room gives 15,000 + 6,000 + 6,000 = 27,000 BTU/h of heads, or 112.5% of a 24,000 BTU/h outdoor unit. Many multi-zone lines start their wall heads at 7,000 or 9,000 BTU/h, though, so the small bedrooms may get heads larger than their loads. In that case, check each head's minimum capacity and the outdoor unit's combination table before you buy.</p>
+  <p>The connected capacity ratio tells you how much nominal indoor unit capacity is attached to the outdoor unit. It does not tell you how much cooling each room will receive when every zone is operating. Check the manufacturer's approved combination tables and capacity data to confirm that the outdoor unit can meet the combined cooling load under your local design conditions.</p>
 
   <h3>How many mini splits do I need?</h3>
   <p>Count closed rooms, not square feet. A wall-mounted head throws air across the room it's in, but that air doesn't turn corners or pass through doorways well. Each bedroom with a door usually needs its own head. An open kitchen, dining and living area can often share one or two heads, depending on its size and shape. For a house full of small rooms, a ducted mini split air handler serving several rooms may cost less than a head in each one.</p>
 
   <h2 id="size-up">Should you round up to the next size?</h2>
-  <p>Only by a small step, and only after checking the minimum capacity. Most mini splits use an inverter compressor, which speeds up and slows down to match the load. That helps, but every unit has a floor. One maker lists its heads running between 30% and 100% of their rated capacity. If a room's load sits below a head's minimum, the unit cycles on and off and removes less moisture.</p>
-  <p>Trane advises keeping a ductless system within half a ton (6,000 BTU/h) of the calculated load. If your load falls between two heads, compare their minimum capacities on the spec sheets. The smaller head may run longer and control humidity better, while the larger one gives more margin for a hot west-facing room.</p>
+  <p>Only by a small step, and only after checking the minimum capacity. Most mini splits use an inverter-driven compressor that adjusts its output as cooling demand changes. However, every system has a minimum operating capacity. When the room's cooling demand falls below that minimum, the system may cycle on and off, reducing efficiency and moisture removal. Check the minimum cooling capacity of the complete system, particularly when sizing small rooms or multi-zone installations.</p>
+  <p>Trane advises keeping a ductless system within half a ton (6,000 BTU/h) of the calculated load. If your estimated load falls between two nominal mini split sizes, compare their actual cooling capacities at your local design temperature, along with their minimum operating capacities. The goal is to meet peak cooling demand without selecting equipment that is unnecessarily large for normal operating conditions.</p>
 
   <h2 id="heating">Heating with a mini split heat pump</h2>
-  <p>Most mini splits are heat pumps, so they heat as well as cool. Their heating ratings are measured at 47°F, and output drops as the outdoor temperature falls. To earn the <a href="https://www.energystar.gov/products/heating_cooling/heat_pumps_air_source/key_product_criteria" rel="noopener">ENERGY STAR cold-climate</a> label, a heat pump must keep at least 70% of its 47°F heating capacity at 5°F. A head rated at 12,000 BTU/h of heat at 47°F would still deliver at least 8,400 BTU/h at 5°F.</p>
-  <p>In cool climates, the heating load can be larger than the cooling load, and then heating decides the size. This calculator estimates cooling only, so ask a contractor for a heating load as part of an ACCA Manual J calculation, and choose equipment with Manual S. When you compare models, look at SEER2 (Seasonal Energy Efficiency Ratio 2) for cooling, HSPF2 (Heating Seasonal Performance Factor 2) for heating and the 5°F heating capacity.</p>
+  <p>Most mini splits are heat pumps, so they heat as well as cool. Mini split heat pumps are commonly rated for heating capacity at an outdoor temperature of 47°F. Their available heating capacity changes as outdoor temperatures fall, although some cold-climate models maintain substantial heating output at much lower temperatures. Compare the manufacturer's heating capacity data at your local winter design temperature rather than relying on the nominal rating alone. To earn the <a href="https://www.energystar.gov/products/heating_cooling/heat_pumps_air_source/key_product_criteria" rel="noopener">ENERGY STAR cold-climate</a> label, a heat pump must keep at least 70% of its 47°F heating capacity at 5°F. A head rated at 12,000 BTU/h of heat at 47°F would still deliver at least 8,400 BTU/h at 5°F.</p>
+  <p>In cool climates, the heating load can be larger than the cooling load, and then heating requirements may determine the equipment size. This calculator estimates cooling only, so ask a contractor for a heating load as part of an ACCA Manual J calculation, and choose equipment with Manual S. When you compare models, look at SEER2 (Seasonal Energy Efficiency Ratio 2) for cooling, HSPF2 (Heating Seasonal Performance Factor 2) for heating and the 5°F heating capacity.</p>
 
   <h2 id="compare">Mini splits compared with window units and central air</h2>
   <div class="overflow-x-auto">
@@ -437,11 +442,12 @@ const faqs = [
 
   function syncForm() {
     const multi = checked('mode') === 'multi';
-    if (!multi) while (roomsEl.children.length > 1) roomsEl.lastElementChild!.remove();
     if (multi && roomsEl.children.length < 2) {
       while (roomsEl.children.length < 3) addRoom();
     }
-    const count = roomsEl.children.length;
+    const all = [...roomsEl.querySelectorAll<HTMLElement>('[data-room]')];
+    all.forEach((r, i) => show(r, multi || i === 0));
+    const count = multi ? all.length : 1;
     show(addBtn, multi && count < MAX_ROOMS);
     show(electronics, !multi);
     const metric = checked('units') === 'm';
@@ -452,6 +458,7 @@ const faqs = [
       r.classList.toggle('p-0', !multi);
       (r.querySelector('[data-f="name"]')!.parentElement as HTMLElement).classList.toggle('hidden', !multi);
       (r.querySelector('[data-remove]') as HTMLElement).classList.toggle('invisible', count <= 2);
+      show(r.querySelector('[data-multi-only]') as HTMLElement, multi);
     });
     form.querySelectorAll<HTMLElement>('[data-size="dims"]').forEach((el) => show(el, sizeBy === 'dims'));
     form.querySelectorAll<HTMLElement>('[data-size="area"]').forEach((el) => show(el, sizeBy === 'area'));
@@ -536,7 +543,11 @@ const faqs = [
     if (occ === null || !Number.isInteger(occ) || occ < 0) return bad('occupants', `Enter a whole number of people for ${label}.`);
 
     let watts = 0;
-    if (!multi) {
+    if (multi) {
+      const w = num('watts');
+      if (w === null || w < 0) return bad('watts', `Enter the electronics wattage for ${label}, or 0.`);
+      watts = w;
+    } else {
       form.querySelectorAll<HTMLInputElement>('[data-watts]').forEach((el) => {
         const v = Number(el.value);
         if (Number.isFinite(v) && v > 0) watts += v * Number(el.dataset.watts);
@@ -548,7 +559,7 @@ const faqs = [
       areaSqft,
       ceilingFt,
       climate: checked('climate') as Climate,
-      insulation: (document.getElementById('insulation') as HTMLSelectElement).value as Insulation,
+      insulation: (r.querySelector('[data-f="insulation"]') as HTMLSelectElement).value as Insulation,
       above: (r.querySelector('[data-f="above"]') as HTMLSelectElement).value as Above,
       sun: (r.querySelector('[data-f="sun"]') as HTMLSelectElement).value as SunExposure,
       occupants: occ,
@@ -569,7 +580,7 @@ const faqs = [
     result.classList.remove('opacity-60');
     const multi = checked('mode') === 'multi';
     const metric = checked('units') === 'm';
-    const roomEls = [...roomsEl.querySelectorAll<HTMLElement>('[data-room]')];
+    const roomEls = [...roomsEl.querySelectorAll<HTMLElement>('[data-room]')].filter((r, i) => multi || i === 0);
     roomEls.forEach((r) => show(r.querySelector('[data-o="error"]') as HTMLElement, false));
 
     const inputs: RoomInput[] = [];
@@ -592,19 +603,19 @@ const faqs = [
         out('btu').textContent = n0(r.totalBtu);
         out('tons').textContent = r.tons.toFixed(1);
         out('sizes').innerHTML = nearbyRows(m, 'Head', '36,000');
-        out('sizes-note').textContent = 'Nearby head sizes are shopping references, not a final equipment choice.';
+        out('sizes-note').textContent = 'Nearby indoor unit sizes are nominal shopping references, not a final equipment choice.';
         show(out('zones-wrap'), false);
         show(out('breakdown'), true);
         showItems(r.items, r.totalBtu);
         setBar(`${n0(r.totalBtu)} BTU/h`, m.upper === null ? 'Above most single heads' : `Mini split head: ${headLabel(m)} BTU`);
         if (m.lower === null) {
-          out('note').textContent = "This load is below the smallest common head. Check the unit's minimum capacity on the spec sheet so it can slow down instead of cycling on and off.";
+          out('note').textContent = "This load is below 6,000 BTU/h, the smallest size in our reference list. Check the system's minimum cooling capacity on the spec sheet, since a unit that can't slow down enough may cycle on and off.";
           show(out('note'), true);
         } else if (m.upper === null) {
-          out('note').textContent = 'This is more than one wall-mounted head usually covers. Two heads on a multi-zone system, or a ducted system, will spread the cooling more evenly.';
+          out('note').textContent = 'This is above the largest indoor unit in our reference list (36,000 BTU/h). Consider two indoor units on a multi-zone system, or a ducted system.';
           show(out('note'), true);
         } else if (m.upper >= 24000) {
-          out('note').textContent = 'One large head may leave far corners warm. For a big or L-shaped space, two smaller heads often cool more evenly.';
+          out('note').textContent = 'In a large or irregularly shaped space, one wall-mounted unit may struggle to distribute air evenly. Two smaller indoor units or a ducted mini split may give better temperature distribution.';
           show(out('note'), true);
         }
       } else {
@@ -612,21 +623,30 @@ const faqs = [
         out('label').textContent = 'Total cooling load';
         out('btu').textContent = n0(z.totalBtu);
         out('tons').textContent = z.tons.toFixed(1);
+        const o = z.outdoor;
+        const outdoorText = o.upper === null ? 'Above 48,000 BTU/h' : o.lower === null || o.lower === o.upper ? `${n0(o.upper)} BTU/h` : `${n0(o.lower)} to ${n0(o.upper)} BTU/h`;
         out('sizes').innerHTML =
-          (z.outdoor.upper === null ? row('Outdoor unit sizes', 'Above 48,000 BTU/h') : nearbyRows(z.outdoor, 'Outdoor unit', '48,000').replace(/Nearest size/g, 'Outdoor unit').replace('Matching size', 'Matching outdoor unit')) +
-          (z.headSum ? row('Heads, next size up', `${n0(z.headSum)} BTU/h`) : '');
-        out('sizes-note').textContent = "Each maker's combination table decides which heads an outdoor unit accepts.";
+          row('Outdoor unit sizes to investigate', outdoorText) +
+          (z.headSum ? row('Connected indoor capacity', `${n0(z.headSum)} BTU/h`) : '');
+        out('sizes-note').textContent =
+          'These are nominal capacity references, not confirmed compatible systems. A smaller outdoor unit may not meet the estimated peak load. Check actual capacity and manufacturer-approved combinations.';
         show(out('zones-wrap'), true);
         show(out('breakdown'), false);
         out('zones').innerHTML = z.rooms
           .map((r, i) => {
             const name = escapeHtml((roomEls[i].querySelector('[data-f="name"]') as HTMLInputElement).value.trim() || `Room ${i + 1}`);
-            return `<li class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="min-w-0"><span class="block truncate font-medium text-ink">${name}</span><span class="block text-xs text-muted">${n0(r.totalBtu)} BTU/h load</span></span><span class="shrink-0 text-right font-semibold text-ink">${headLabel(nearbyHeadSizes(r.totalBtu))}<span class="block text-xs font-normal text-muted">head size</span></span></li>`;
+            const star = r.totalBtu < 6000 ? '*' : '';
+            return `<li class="flex items-center justify-between gap-3 px-4 py-2.5"><span class="min-w-0"><span class="block truncate font-medium text-ink">${name}</span><span class="block text-xs text-muted">Estimated load: ${n0(r.totalBtu)} BTU/h</span></span><span class="shrink-0 text-right font-semibold text-ink">${headLabel(nearbyHeadSizes(r.totalBtu))}${star}<span class="block text-xs font-normal text-muted">nearby sizes</span></span></li>`;
           })
-          .join('');
+          .join('') +
+          (z.rooms.some((r) => r.totalBtu < 6000) ? `<li class="px-4 py-2 text-xs text-muted">*Smallest size in the calculator's reference list.</li>` : '') +
+          `<li class="px-4 py-2 text-xs text-muted">Indoor unit capacities in BTU/h, nominal.</li>`;
         setBar(`${n0(z.totalBtu)} BTU/h total`, z.outdoor.upper === null ? 'Above most outdoor units' : `Outdoor unit: ${headLabel(z.outdoor)} BTU`);
         if (z.outdoor.upper === null) {
-          out('note').textContent = 'This is more than most multi-zone outdoor units carry. Two outdoor units, or a ducted or central system, may suit the house better.';
+          out('note').textContent = 'This is more than the largest outdoor unit in our reference list (48,000 BTU/h). Two outdoor units, or a ducted or central system, may suit the house better.';
+          show(out('note'), true);
+        } else if (z.rooms.some((r) => r.totalBtu > 36000)) {
+          out('note').textContent = 'At least one room is above the largest indoor unit in our reference list (36,000 BTU/h). Consider splitting that space into two zones.';
           show(out('note'), true);
         } else if (z.rooms.some((r) => r.totalBtu < 6000)) {
           out('note').textContent = "Some rooms need less than the smallest head. Many multi-zone lines start at 7,000 or 9,000 BTU/h, so check each head's minimum capacity.";
@@ -634,7 +654,7 @@ const faqs = [
         }
       }
       if (checked('climate') === 'cool') {
-        out('heat-text').textContent = `In a cool climate, heating may decide the size. Heat pump ratings are taken at 47°F, and ENERGY STAR cold-climate models keep at least ${COLD_CLIMATE_CAPACITY_RATIO * 100}% of that capacity at 5°F. Check the 5°F heating capacity on the spec sheet.`;
+        out('heat-text').textContent = `In a cool climate, heating requirements may determine the equipment size. Heat pumps are commonly rated for heating at 47°F, and ENERGY STAR cold-climate models keep at least ${COLD_CLIMATE_CAPACITY_RATIO * 100}% of that capacity at 5°F. Compare heating capacity at your local winter design temperature.`;
         show(out('heat'), true);
       }
     } catch (e) {
