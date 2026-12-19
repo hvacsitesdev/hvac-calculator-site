@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "vitest run && astro build",
     "preview": "astro preview",
     "test": "vitest run",
     "check": "vitest run && astro build"

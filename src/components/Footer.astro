@@ -6,7 +6,7 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="bg-navy text-white/75">
-  <div class="wrap grid gap-10 py-16 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+  <div class="wrap grid gap-10 py-16 sm:grid-cols-2 md:grid-cols-[1.4fr_repeat(3,1fr)]">
     <div>
       <a href="/" class="flex items-center gap-2.5 font-display text-lg font-bold text-white">
         <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
@@ -35,9 +35,21 @@ const year = new Date().getFullYear();
       ))
     }
     <div>
-      <h2 class="mb-4 text-sm font-bold text-white">Site</h2>
+      <h2 class="mb-4 text-sm font-bold text-white">Company</h2>
       <ul class="space-y-2.5 text-sm">
         <li><a href="/calculators/" class="hover:text-white">All calculators</a></li>
+        <li><a href="/about/" class="hover:text-white">About</a></li>
+        <li><a href="/methodology/" class="hover:text-white">Methodology</a></li>
+        <li><a href="/contact/" class="hover:text-white">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="mb-4 text-sm font-bold text-white">Legal</h2>
+      <ul class="space-y-2.5 text-sm">
+        <li><a href="/privacy-policy/" class="hover:text-white">Privacy policy</a></li>
+        <li><a href="/terms-of-use/" class="hover:text-white">Terms of use</a></li>
+        <li><a href="/disclaimer/" class="hover:text-white">Disclaimer</a></li>
+        <li><a href="/advertising-disclosure/" class="hover:text-white">Advertising disclosure</a></li>
       </ul>
     </div>
   </div>

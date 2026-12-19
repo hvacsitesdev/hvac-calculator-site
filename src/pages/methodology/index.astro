@@ -1,0 +1,82 @@
+---
+import InfoLayout from '../../layouts/InfoLayout.astro';
+import { ENERGY_STAR_CHART } from '../../lib/calc/acSize';
+const n = (v: number) => v.toLocaleString('en-US');
+---
+
+<InfoLayout
+  title="Our Calculation Methodology: How the HVAC Calculators Work"
+  description="See the formulas, sources, and assumptions behind every DA Forms Hub calculator, which parts come from published guidance, and what the estimates leave out."
+  h1="How our calculators work"
+  crumb="Methodology"
+  updated="Last updated December 19, 2026"
+>
+  <p slot="intro">Every result on this site is a preliminary estimate, and every number in it can be traced. This page lists the formulas, where each one comes from, which parts are our own simplified assumptions, and what the calculators can't measure.</p>
+
+  <h2>What the calculators estimate</h2>
+  <p>Our calculators estimate the cooling load of a room or a home in British thermal units per hour (BTU/h), then convert it to tons (12,000 BTU/h equals one ton) and compare it with common equipment sizes. They're built to help you narrow your options and ask better questions before you buy. They don't replace an ACCA Manual J load calculation, which a contractor uses to size equipment for your specific home, or Manual S, which guides the equipment choice.</p>
+
+  <h2>Room calculations: the starting chart</h2>
+  <p>The window, mini split, and portable AC calculators, and the single-room mode of the AC tonnage calculator, all start from the <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">ENERGY STAR room air conditioner sizing chart</a>. It matches floor area to a cooling capacity and assumes 8-foot ceilings, two people, and average sun.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th scope="col">Room area</th><th scope="col">Cooling capacity</th></tr></thead>
+      <tbody>
+        {ENERGY_STAR_CHART.map((r) => <tr><td>{n(r.min)} to under {n(r.max)} sq ft</td><td>{n(r.btu)} BTU/h</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>Where two rows meet, the calculators use the higher row, so exactly 250 sq ft counts as 7,000 BTU/h. Rooms under 100 sq ft use the first row, and rooms over 2,500 sq ft are outside the chart.</p>
+  <p>The same guidance adds four adjustments, which we apply as published: 10% less for a heavily shaded room, 10% more for a very sunny room, 600 BTU/h for each regular occupant beyond two, and 4,000 BTU/h for a kitchen.</p>
+
+  <h2>Our own simplified assumptions</h2>
+  <p>A floor-area chart can't see your climate, insulation, roof, or ceiling. We added these factors so the estimate reflects more of your room, but they are our own simplified assumptions, not published standards or validated engineering factors. Every result labels them as estimates.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th scope="col">Factor</th><th scope="col">What we apply</th><th scope="col">Why it's there</th></tr></thead>
+      <tbody>
+        <tr><td>Climate</td><td>Cool 20% less, hot 20% more</td><td>Matches the ratio between our whole-home rates (20, 25, and 30 BTU/h per sq ft). IECC climate zones only show which group a city falls in.</td></tr>
+        <tr><td>Insulation and air sealing</td><td>Good 10% less, poor 10% more</td><td>A modest allowance for building condition</td></tr>
+        <tr><td>Attic or roof above</td><td>10% more</td><td>Top-floor rooms gain heat through the ceiling</td></tr>
+        <tr><td>Ceiling height</td><td>Half the extra volume above 8 feet, so 10 feet adds 12.5%</td><td>Taller rooms hold more air, but the floor and roof don't grow with height</td></tr>
+        <tr><td>Electronics</td><td>Running watts × 3.412 = BTU/h</td><td>A standard unit conversion, assuming all the electricity ends up as heat in the room</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Percentage adjustments are multiplied in this order: climate, insulation, attic or roof, ceiling height, then sun. Fixed amounts for people, a kitchen, and electronics are added last.</p>
+
+  <h2>Whole-home calculations</h2>
+  <p>The whole-home mode of the AC tonnage calculator multiplies cooled floor area by a rate for your climate group: 20 BTU/h per sq ft for cool climates, 25 for mixed, and 30 for hot. Each rate matches a rule of thumb that HVAC sources publish, such as Carrier's general sizing rule for the cool rate and the common "one ton per 400 sq ft" rule for the hot rate. They are rough planning figures, not one industry formula. Ceiling height and insulation adjust the result in the same way as in a room.</p>
+
+  <h2>Equipment size references</h2>
+  <p>After the load, each calculator shows the nearby equipment sizes on either side of it. These are nominal shopping references, not confirmed models.</p>
+  <ul>
+    <li><strong>Window units:</strong> 5,000 to 24,000 BTU/h in common retail steps</li>
+    <li><strong>Mini split indoor units:</strong> 6,000 to 36,000 BTU/h; outdoor units for multi-zone systems from 18,000 to 48,000 BTU/h</li>
+    <li><strong>Portable units:</strong> compared with the SACC rating from the U.S. Department of Energy (DOE) test procedure, using common ratings from 5,000 to 12,000 BTU/h</li>
+    <li><strong>Central systems:</strong> 1.5, 2, 2.5, 3, 3.5, 4, and 5 tons</li>
+  </ul>
+
+  <h2>What the estimates leave out</h2>
+  <p>These calculators simplify a home to a few inputs. They don't measure:</p>
+  <ul>
+    <li>Window area, glass type, and the direction each window faces</li>
+    <li>Wall construction, actual air leakage, and duct condition</li>
+    <li>Your local design temperatures and humidity (latent load)</li>
+    <li>Heating loads, which can decide equipment size in cold climates</li>
+    <li>Manufacturer-specific performance, minimum capacity, and approved equipment combinations</li>
+  </ul>
+  <p>For any of these, or before you buy central air, a heat pump, or a multi-zone system, ask a contractor for a Manual J load calculation.</p>
+
+  <h2>How we check the math</h2>
+  <p>Every formula runs in code that is tested automatically before each update goes live. The worked examples you read on our pages, such as 8,712 BTU/h for a sunny attic bedroom in Phoenix, are checked by the same tests, so the article text and the calculator can't drift apart. When we change a formula, we update this page.</p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li>ENERGY STAR, <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">room air conditioner sizing guidance</a></li>
+    <li>U.S. Department of Energy, <a href="https://www.govinfo.gov/content/pkg/FR-2016-06-01/html/2016-12446.htm" rel="noopener">test procedure for portable air conditioners (SACC)</a>, Federal Register, June 1, 2016</li>
+    <li>ENERGY STAR, <a href="https://www.energystar.gov/products/heating_cooling/heat_pumps_air_source/key_product_criteria" rel="noopener">air-source heat pump key product criteria</a> (cold-climate capacity at 5°F)</li>
+    <li>Air Conditioning Contractors of America (ACCA), Manual J and Manual S</li>
+  </ul>
+  <p>Found a number that looks wrong? Please <a href="/contact/">tell us</a>.</p>
+</InfoLayout>

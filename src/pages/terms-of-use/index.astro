@@ -1,0 +1,44 @@
+---
+import InfoLayout from '../../layouts/InfoLayout.astro';
+import { site } from '../../data/site';
+---
+
+<InfoLayout
+  title="Terms of Use | DA Forms Hub"
+  description="The terms that apply when you use DA Forms Hub's free HVAC calculators, including the limits of our estimates, third-party ads and services, and liability."
+  h1="Terms of use"
+  crumb="Terms of Use"
+  updated="Effective December 19, 2026"
+>
+  <p slot="intro">By using {site.name}, you agree to these terms. If you don't agree, please don't use the site.</p>
+
+  <h2>Use of the calculators</h2>
+  <p>Our calculators are free to use for personal planning. Their results are preliminary estimates based on the details you enter and the methods described on our <a href="/methodology/">methodology page</a>. They aren't engineering, electrical, or professional HVAC advice, and they don't replace a load calculation by a qualified contractor.</p>
+
+  <h2>No guarantee of accuracy</h2>
+  <p>We work to keep our formulas and content correct and test our calculations, but we can't guarantee that every result, figure, or product detail is complete, current, or suitable for your home. Equipment ratings, availability, and requirements change, so always check the manufacturer's specifications and local codes before you buy or install anything.</p>
+
+  <h2>Your responsibility</h2>
+  <p>You're responsible for how you use the information on this site. Electrical work, refrigerant handling, and many installations should be done by licensed professionals, and some require permits.</p>
+
+  <h2>Ads, links, and third-party services</h2>
+  <p>The site shows ads and links to other websites, and some pages may offer a phone number that connects you with a third-party service for local contractor quotes. We don't control those sites, services, or contractors, and we aren't responsible for their content, products, prices, or work. Any agreement you make with a contractor is between you and that contractor.</p>
+
+  <h2>Intellectual property</h2>
+  <p>The text, charts, calculators, design, and code on this site belong to {site.name} unless stated otherwise. You may share links to our pages and quote short passages with credit. You may not copy the site, its calculators, or substantial parts of its content without written permission.</p>
+
+  <h2>Acceptable use</h2>
+  <p>Don't use the site in a way that breaks the law, interferes with its operation, or scrapes its content in bulk.</p>
+
+  <h2>Disclaimer of warranties</h2>
+  <p>The site is provided "as is" and "as available," without warranties of any kind, express or implied, to the fullest extent the law allows.</p>
+
+  <h2>Limitation of liability</h2>
+  <p>To the fullest extent the law allows, {site.name} and its owner won't be liable for any indirect, incidental, or consequential damages, or for losses from equipment purchases, installation, energy costs, or property damage, arising from your use of the site or reliance on its results.</p>
+
+  <h2>Changes</h2>
+  <p>We may update these terms. The effective date above shows when they last changed, and continued use of the site means you accept the updated terms.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about these terms: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+</InfoLayout>

@@ -1,0 +1,29 @@
+---
+import InfoLayout from '../../layouts/InfoLayout.astro';
+import { site } from '../../data/site';
+---
+
+<InfoLayout
+  title="Advertising Disclosure | DA Forms Hub"
+  description="How DA Forms Hub earns money from ads and a local contractor call service, and how we keep our calculators and content independent of advertisers."
+  h1="Advertising disclosure"
+  crumb="Advertising Disclosure"
+  updated="Last updated December 19, 2026"
+>
+  <p slot="intro">Our calculators are free, and we'd like you to know exactly how the site pays for itself.</p>
+
+  <h2>How we earn money</h2>
+  <ul>
+    <li><strong>Display ads.</strong> We show ads through Google AdSense. Google chooses which ads appear, and we don't control or endorse the advertisers.</li>
+    <li><strong>Local contractor calls.</strong> Some pages may show a phone number for free local HVAC quotes. The number connects you with a third-party service that matches homeowners with local contractors, and we may be paid when a call qualifies. The call is free for you, and you're under no obligation to hire anyone.</li>
+  </ul>
+
+  <h2>What advertisers don't control</h2>
+  <p>No advertiser or contractor service can pay to change a calculator result, a chart, or what we write about equipment. Our formulas and sources are listed on our <a href="/methodology/">methodology page</a>, and our results never favor a brand or a bigger unit.</p>
+
+  <h2>Contractors you reach</h2>
+  <p>We don't employ, screen, or guarantee the contractors a call service connects you with. Ask for license and insurance details, a written quote, and a Manual J load calculation before you agree to any work.</p>
+
+  <h2>Questions</h2>
+  <p>Email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+</InfoLayout>

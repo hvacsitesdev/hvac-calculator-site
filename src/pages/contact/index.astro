@@ -1,0 +1,28 @@
+---
+import InfoLayout from '../../layouts/InfoLayout.astro';
+import { site } from '../../data/site';
+---
+
+<InfoLayout
+  title="Contact DA Forms Hub"
+  description="Contact DA Forms Hub to report a calculation error, suggest a new HVAC calculator, or ask a question about how our estimates work."
+  h1="Contact us"
+  crumb="Contact"
+  schemaType="ContactPage"
+>
+  <p slot="intro">Spotted a number that looks off, or want a calculator we don't have yet? Email us and a real person will read it.</p>
+
+  <h2>Email</h2>
+  <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+  <p>We usually reply within a few business days.</p>
+
+  <h2>What we can help with</h2>
+  <ul>
+    <li><strong>Corrections.</strong> If a result, chart, or example looks wrong, tell us which page and what you entered. We check every report and fix confirmed errors.</li>
+    <li><strong>Suggestions.</strong> Ideas for new calculators or clearer explanations are welcome.</li>
+    <li><strong>Questions about our method.</strong> Our <a href="/methodology/">methodology page</a> covers most of them, and we're happy to explain the rest.</li>
+  </ul>
+
+  <h2>What we can't help with</h2>
+  <p>We aren't an HVAC contractor, so we can't size equipment for your specific home, recommend a brand, or check a quote. For that, ask a licensed local contractor for a Manual J load calculation. If a call button appears on our pages, it connects you with a service that matches homeowners with local contractors; see our <a href="/advertising-disclosure/">advertising disclosure</a>.</p>
+</InfoLayout>

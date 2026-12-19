@@ -1,0 +1,60 @@
+---
+import InfoLayout from '../../layouts/InfoLayout.astro';
+import { site } from '../../data/site';
+import { liveCalculators, toolHref } from '../../data/calculators';
+const f = site.founder;
+const initials = f.name.split(' ').map((w) => w[0]).join('');
+---
+
+<InfoLayout
+  title="About DA Forms Hub: Free HVAC Sizing Calculators"
+  description="DA Forms Hub was founded by HVAC professional Blake Gazaway to help U.S. homeowners size air conditioners with clear, checkable math before they buy."
+  h1="About DA Forms Hub"
+  crumb="About"
+  schemaType="AboutPage"
+  extraSchema={[{ '@type': 'Person', name: f.name, jobTitle: f.role, sameAs: [f.profile], worksFor: { '@type': 'Organization', name: site.name, url: site.url } }]}
+>
+  <p slot="intro">Free HVAC calculators for U.S. homeowners, built so you can see every number behind your result and walk into a contractor conversation knowing what to ask.</p>
+
+  <div class="mb-10 flex flex-col items-center gap-5 rounded-[var(--radius-card)] border border-line bg-surface p-6 sm:flex-row sm:items-start">
+    <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-brand-50 font-display text-2xl font-bold text-brand-600" aria-hidden="true">{initials}</div>
+    <div class="text-center sm:text-left">
+      <p class="font-display text-lg font-semibold text-ink"><a href={f.profile} rel="noopener" class="hover:text-brand-600">{f.name}</a></p>
+      <p class="text-sm text-muted">{f.role}</p>
+      <p class="mt-3 text-body">{site.name} was founded by {f.name}, an HVAC professional who owns and runs the site. He started it to give homeowners a straight answer to the question every AC purchase begins with: what size do I need?</p>
+    </div>
+  </div>
+
+  <h2>Why this site exists</h2>
+  <p>Sizing an air conditioner should be simple, but the advice online rarely agrees. One chart says a room needs 6,000 BTU/h, a rule of thumb says 5,000, and the box on the shelf claims it cools twice the space. Portable units even print two different BTU numbers. People end up guessing, and a guess that's too big leaves a room cold and clammy, while one that's too small runs all afternoon without catching up.</p>
+  <p>{site.name} exists to replace that guesswork with an estimate you can check. Each calculator shows where its starting number comes from, which adjustments it made, and which equipment sizes sit on either side of your result.</p>
+
+  <h2>How we build our calculators</h2>
+  <ul>
+    <li><strong>Published guidance first.</strong> Room calculations start from the ENERGY STAR room air conditioner sizing chart and its published adjustments.</li>
+    <li><strong>Our own assumptions, clearly labeled.</strong> Where we add factors such as climate, insulation, or ceiling height, every result marks them as estimates.</li>
+    <li><strong>Every number tested.</strong> Our formulas, and the worked examples in our articles, are checked by automated tests before each update goes live.</li>
+    <li><strong>No sign-up, no paywall.</strong> The calculators run in your browser and don't store what you enter.</li>
+  </ul>
+  <p>The full details, including sources and limits, are on our <a href="/methodology/">methodology page</a>.</p>
+
+  <h2>What we don't do</h2>
+  <p>We don't sell equipment, and no advertiser can change a calculator result. The site is supported by ads and, on some pages, a phone number that connects you with a free local contractor matching service. Our <a href="/advertising-disclosure/">advertising disclosure</a> explains how that works.</p>
+
+  <h2>When to call a professional</h2>
+  <p>Our estimates are a starting point for planning. Ask a licensed contractor for an ACCA Manual J load calculation before you:</p>
+  <ul>
+    <li>Buy or replace central air or a heat pump</li>
+    <li>Install a multi-zone mini split system</li>
+    <li>Cool a space with large west-facing windows, vaulted ceilings, or unusual construction</li>
+    <li>Need heating sized as well as cooling, especially in a cold climate</li>
+  </ul>
+
+  <h2>Update log</h2>
+  <ul>
+    <li><strong>December 2026:</strong> Launched {liveCalculators.map((c, i) => <>{i > 0 && (i === liveCalculators.length - 1 ? ', and ' : ', ')}<a href={toolHref(c)}>{c.name}</a></>)}.</li>
+  </ul>
+
+  <h2>Get in touch</h2>
+  <p>Found an error or want a new calculator? Email <a href={`mailto:${site.email}`}>{site.email}</a> or use our <a href="/contact/">contact page</a>.</p>
+</InfoLayout>

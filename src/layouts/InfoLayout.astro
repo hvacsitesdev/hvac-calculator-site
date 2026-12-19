@@ -1,0 +1,40 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  h1: string;
+  crumb: string;
+  /** Shown under the H1, e.g. "Last updated December 19, 2026". */
+  updated?: string;
+  schemaType?: 'AboutPage' | 'ContactPage' | 'WebPage';
+  extraSchema?: Record<string, unknown>[];
+}
+
+const { title, description, h1, crumb, updated, schemaType = 'WebPage', extraSchema = [] } = Astro.props;
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: crumb, href: Astro.url.pathname },
+];
+const schema = [{ '@type': schemaType, name: h1, description }, ...extraSchema];
+---
+
+<BaseLayout title={title} description={description} crumbs={crumbs} schema={schema}>
+  <div class="hero-glow border-b border-line">
+    <div class="wrap pt-8 pb-12">
+      <Breadcrumbs items={crumbs} center />
+      <div class="mx-auto mt-8 max-w-[820px] sm:text-center">
+        <h1 class="text-4xl font-extrabold sm:text-5xl">{h1}</h1>
+        <div class="mt-4 text-lg"><slot name="intro" /></div>
+        {updated && <p class="mt-4 text-sm text-muted">{updated}</p>}
+      </div>
+    </div>
+  </div>
+  <div class="wrap band !pt-12">
+    <article class="prose-site mx-auto min-w-0 max-w-[760px]">
+      <slot />
+    </article>
+  </div>
+</BaseLayout>

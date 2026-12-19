@@ -4,6 +4,13 @@ export const site = {
   url: 'https://daformshub.com',
   tagline: 'Free HVAC sizing and cost calculators for U.S. homes',
   locale: 'en_US',
+  /** Public contact address. Placeholder until the real domain is set. */
+  email: 'contact@daformshub.com',
+  founder: {
+    name: 'Blake Gazaway',
+    role: 'Founder, owner, and HVAC professional',
+    profile: 'https://www.facebook.com/bgzaway09a',
+  },
   analyticsId: '',
   adsenseClient: '',
   /**

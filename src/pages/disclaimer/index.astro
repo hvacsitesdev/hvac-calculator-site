@@ -1,0 +1,29 @@
+---
+import InfoLayout from '../../layouts/InfoLayout.astro';
+import { site } from '../../data/site';
+---
+
+<InfoLayout
+  title="Disclaimer | DA Forms Hub"
+  description="Results from DA Forms Hub's HVAC calculators are preliminary estimates, not professional advice. Read what our numbers can and can't tell you."
+  h1="Disclaimer"
+  crumb="Disclaimer"
+  updated="Last updated December 19, 2026"
+>
+  <p slot="intro">Our calculators give preliminary estimates to help you plan. Please read this before you rely on a result.</p>
+
+  <h2>Estimates, not professional advice</h2>
+  <p>Results on {site.name} come from published sizing guidance and our own simplified assumptions, which are explained on our <a href="/methodology/">methodology page</a>. They don't account for everything that affects a real home, such as window direction, duct condition, local design temperatures, or humidity. They aren't a substitute for an ACCA Manual J load calculation or for advice from a licensed HVAC contractor, electrician, or engineer.</p>
+
+  <h2>Equipment and electrical information</h2>
+  <p>Equipment sizes, ratings, and typical electrical requirements on our pages are general references, not confirmed specifications for any model. Always check the manufacturer's specifications, installation manual, and local codes. If you're unsure whether a circuit or outlet can support a unit, consult a qualified electrician.</p>
+
+  <h2>Product names and examples</h2>
+  <p>Brand and model names appear only as examples of published ratings. They aren't endorsements, and ratings can change after we publish them.</p>
+
+  <h2>Ads and contractor services</h2>
+  <p>Ads and any contractor-matching phone service on the site are provided by third parties. We don't vet, endorse, or guarantee the businesses you may reach. See our <a href="/advertising-disclosure/">advertising disclosure</a> for how these work.</p>
+
+  <h2>Questions</h2>
+  <p>If something on the site looks wrong, email <a href={`mailto:${site.email}`}>{site.email}</a> and we'll look into it.</p>
+</InfoLayout>
