@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://daformshub.com/sitemap-index.xml
+Sitemap: https://actonscalculator.com/sitemap-index.xml

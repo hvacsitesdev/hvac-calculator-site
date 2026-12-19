@@ -1,11 +1,11 @@
 export const site = {
-  name: 'DA Forms Hub',
-  shortName: 'DAFH',
-  url: 'https://daformshub.com',
+  name: 'AC Tons Calculator',
+  shortName: 'ACTC',
+  url: 'https://actonscalculator.com',
   tagline: 'Free HVAC sizing and cost calculators for U.S. homes',
   locale: 'en_US',
-  /** Public contact address. Placeholder until the real domain is set. */
-  email: 'contact@daformshub.com',
+  /** Public contact address. */
+  email: 'contact@actonscalculator.com',
   founder: {
     name: 'Blake Gazaway',
     role: 'Founder, owner, and HVAC professional',

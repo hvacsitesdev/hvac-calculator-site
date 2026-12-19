@@ -30,7 +30,7 @@ const cleanIconClasses = {
 };
 
 export default defineConfig({
-  site: 'https://daformshub.com',
+  site: 'https://actonscalculator.com',
   output: 'static',
   trailingSlash: 'always',
   build: {
