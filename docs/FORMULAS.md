@@ -81,3 +81,12 @@ Site choices, not from ENERGY STAR:
 - `checkSacc`: optional unit check, returns spare or missing BTU/h.
 - No single-hose penalty: the SACC test already accounts for infiltration air.
 - Page numbers are checked in `src/lib/calc/tests/portable.test.ts`.
+
+## Central AC Size Calculator
+
+- Load: same as whole-home mode (`calculateHomeLoad`): area × climate rate (20/25/30), × insulation (0.9/1/1.1), × ceiling factor `1 + 0.5 × (h/8 − 1)`.
+- Nominal sizes (`CENTRAL_SIZES`): 18,000, 24,000, 30,000, 36,000, 42,000, 48,000, 60,000 BTU/h (no 4.5 tons).
+- Model number (`decodeModelNumber`): inside each digit run, a 2-digit code or a zero-padded 3-digit code from 18, 24, 30, 36, 42, 48, 60. Every distinct match is returned; more than one asks the user to confirm.
+- Size check (`checkSystem`): ratio = system ÷ round(load). Under 1.0 = under; up to 1.15 (Manual S cooling limit) = close; above = over.
+- Airflow (`airflowForBtu`): tons × 350 / 400 / 450 CFM.
+- Page examples (tested): 1,600 sq ft mixed good 8 ft = 36,000 (3 tons); 4-ton = 133%, +12,000; 9 ft = 38,250; 1,500 mixed average = 37,500, 3-ton 96% (−1,500), 3.5-ton 112%; 1,800 hot average = 54,000 (4.5 tons), 5-ton 111%.

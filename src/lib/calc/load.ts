@@ -51,7 +51,7 @@ export interface Nearby {
   upper: number | null;
 }
 
-function nearby(ladder: number[], load: number): Nearby {
+export function nearby(ladder: number[], load: number): Nearby {
   const lower = [...ladder].reverse().find((s) => s <= load) ?? null;
   const upper = ladder.find((s) => s >= load) ?? null;
   return { lower, upper };

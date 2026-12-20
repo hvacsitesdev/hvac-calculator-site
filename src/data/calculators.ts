@@ -115,6 +115,15 @@ export const calculators: Calculator[] = [
     keywords: ['portable', 'sacc', 'ashrae', 'btu', 'dual hose'],
   },
   {
+    slug: 'central-ac-size-calculator',
+    name: 'Central AC Size Calculator',
+    short: "Check your current system's size and size the replacement.",
+    category: 'cooling',
+    live: true,
+    popular: true,
+    keywords: ['central air', 'central ac', 'replacement', 'model number', 'cfm', 'tons', 'split system'],
+  },
+  {
     slug: 'btu-to-tons-converter',
     name: 'BTU to Tons Converter',
     short: 'Switch between BTU per hour, tons, watts, and kilowatts.',

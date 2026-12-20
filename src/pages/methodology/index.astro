@@ -46,7 +46,15 @@ const n = (v: number) => v.toLocaleString('en-US');
   <p>Percentage adjustments are multiplied in this order: climate, insulation, attic or roof, ceiling height, then sun. Fixed amounts for people, a kitchen, and electronics are added last.</p>
 
   <h2>Whole-home calculations</h2>
-  <p>The whole-home mode of the AC tonnage calculator multiplies cooled floor area by a rate for your climate group: 20 BTU/h per sq ft for cool climates, 25 for mixed, and 30 for hot. Each rate matches a rule of thumb that HVAC sources publish, such as Carrier's general sizing rule for the cool rate and the common "one ton per 400 sq ft" rule for the hot rate. They are rough planning figures, not one industry formula. Ceiling height and insulation adjust the result in the same way as in a room.</p>
+  <p>The whole-home mode of the AC tonnage calculator multiplies cooled floor area by a rate for your climate group: 20 BTU/h per sq ft for cool climates, 25 for mixed, and 30 for hot. Each rate matches a rule of thumb that HVAC sources publish, such as Carrier's general sizing rule for the cool rate and the common "one ton per 400 sq ft" rule for the hot rate. They are rough planning figures, not one industry formula. Ceiling height and insulation adjust the result in the same way as in a room. The central AC size calculator uses the same whole-home estimate.</p>
+
+  <h2>Central AC system checks</h2>
+  <p>The central AC calculator adds three checks to the whole-home estimate:</p>
+  <ul>
+    <li><strong>Model number:</strong> it looks for a capacity code of 18, 24, 30, 36, 42, 48, or 60 (thousands of BTU/h), with or without a leading zero, and divides it by 12 for tons. If it finds more than one code, it asks you to confirm the size.</li>
+    <li><strong>Size check:</strong> it divides the current unit's nominal capacity by the estimated load. Up to 115% reads as close, matching the cooling limit that ACCA Manual S generally sets. Real Manual S selection uses the equipment's capacity at design conditions, not its nominal size.</li>
+    <li><strong>Airflow:</strong> 400 CFM for each ton of nominal capacity, with a typical range of 350 to 450. Manufacturer data sets the actual target.</li>
+  </ul>
 
   <h2>Equipment size references</h2>
   <p>After the load, each calculator shows the nearby equipment sizes on either side of it. These are nominal shopping references, not confirmed models.</p>
@@ -76,7 +84,8 @@ const n = (v: number) => v.toLocaleString('en-US');
     <li>ENERGY STAR, <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">room air conditioner sizing guidance</a></li>
     <li>U.S. Department of Energy, <a href="https://www.govinfo.gov/content/pkg/FR-2016-06-01/html/2016-12446.htm" rel="noopener">test procedure for portable air conditioners (SACC)</a>, Federal Register, June 1, 2016</li>
     <li>ENERGY STAR, <a href="https://www.energystar.gov/products/heating_cooling/heat_pumps_air_source/key_product_criteria" rel="noopener">air-source heat pump key product criteria</a> (cold-climate capacity at 5°F)</li>
-    <li>Air Conditioning Contractors of America (ACCA), Manual J and Manual S</li>
+    <li>Air Conditioning Contractors of America (ACCA), Manual J and <a href="https://www.acca.org/standards/manual-s" rel="noopener">Manual S</a></li>
+    <li>Air-Conditioning, Heating, and Refrigeration Institute (AHRI), <a href="https://www.ahridirectory.org/" rel="noopener">Directory of Certified Product Performance</a></li>
   </ul>
   <p>Found a number that looks wrong? Please <a href="/contact/">tell us</a>.</p>
 </InfoLayout>

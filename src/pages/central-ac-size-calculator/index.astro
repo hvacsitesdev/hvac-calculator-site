@@ -1,0 +1,395 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import CallCta from '../../components/CallCta.astro';
+import Icon from '../../components/Icon.astro';
+import MobileResultBar from '../../components/MobileResultBar.astro';
+import { CENTRAL_SIZES, airflowForBtu } from '../../lib/calc/central';
+
+const n = (v: number) => v.toLocaleString('en-US');
+const sizeRows = CENTRAL_SIZES.map((btu) => {
+  const a = airflowForBtu(btu);
+  return { tons: btu / 12000, btu: n(btu), cfm: n(a.nominal), range: `${n(a.low)} to ${n(a.high)}` };
+});
+
+const faqs = [
+  {
+    q: 'How do I know what size my central air unit is?',
+    a: "Look at the data plate on the outdoor unit. Many model numbers include a two-digit code for capacity in thousands of BTU per hour, such as 24, 30, 36, 42, 48, or 60. Divide that code by 12 to get tons, so 36 means 3 tons. If you can't find a clear code, search the full model number on the maker's website or ask for the AHRI certificate from the original install.",
+  },
+  {
+    q: 'Can I replace a 3-ton AC with a 4-ton?',
+    a: "Only if a load calculation shows your home needs it. Going up a full ton adds 12,000 BTU/h, and if the old 3-ton kept the house comfortable on the hottest days, the bigger unit will likely run short cycles. It also needs about 400 more CFM of airflow, which older ducts may not carry without extra noise.",
+  },
+  {
+    q: 'What size central air do I need for 1,500 square feet?',
+    a: 'With an 8-foot ceiling, average insulation, and a mixed climate, the preliminary estimate is 37,500 BTU/h, or about 3.1 tons. That sits between 3 and 3.5 tons. A 3-ton unit is about 96% of the estimate, and a 3.5-ton is about 112%, still within the 115% that Manual S generally allows.',
+  },
+  {
+    q: 'How many CFM does a 3-ton AC need?',
+    a: 'About 1,200 CFM, using the common rule of 400 CFM for each ton. Systems typically run between 350 and 450 for each ton, or 1,050 to 1,350 CFM for 3 tons. Humid climates often use the lower end for better moisture removal, and the equipment data sets the actual target.',
+  },
+  {
+    q: 'Do I need a new indoor coil when replacing the outdoor unit?',
+    a: "Usually, yes. The outdoor unit's efficiency rating applies only to the coil combinations it was certified with. New condensers also use newer refrigerants such as R-454B or R-32, and an older R-410A coil generally isn't compatible. Ask your contractor for an AHRI-matched outdoor unit and coil.",
+  },
+  {
+    q: 'Do I need to replace my ductwork with a new AC?',
+    a: "Not always. If you keep the same size and the ducts are sealed and in good shape, they can often stay. Ask for a static pressure test and a duct inspection. A larger system, rooms that never cool, or loud registers are signs the ducts need changes.",
+  },
+  {
+    q: 'Is a 5-ton AC too big for 1,800 square feet?',
+    a: 'It depends on your climate. In a hot climate with an 8-foot ceiling and average insulation, the preliminary estimate is 54,000 BTU/h, or 4.5 tons, so a 5-ton unit is about 111% of the estimate. In a mixed or cool climate, the same house needs much less, and 5 tons would likely be oversized.',
+  },
+];
+---
+
+<CalculatorLayout
+  slug="central-ac-size-calculator"
+  title="Central AC Size Calculator: Right Size Before You Replace"
+  description="Use this central AC size calculator to check if your current system is the right size, read its tonnage from the model number, and size the replacement."
+  h1="Central AC Size Calculator"
+  faqs={faqs}
+>
+  <p slot="intro">
+    Replacing your central air is the best chance to fix a system that was sized wrong the first time. Before you get quotes, this central AC size calculator gives you a preliminary estimate of your home's cooling load, reads the size of your current unit from its model number, and shows whether that size still fits. It also lists the airflow each nearby size needs.
+  </p>
+
+  <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Central AC size calculator">
+    <div class="card min-w-0 p-4 sm:p-7">
+      <form id="central-form" class="min-w-0" novalidate aria-label="Central AC size calculator">
+        <div class="flex justify-end">
+          <div role="radiogroup" aria-label="Units" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+              <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
+            </label>
+            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+              <input type="radio" name="units" value="m" class="sr-only" /> Meters
+            </label>
+          </div>
+        </div>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          <div class="sm:col-span-2">
+            <label for="area" class="label">Cooled floor area</label>
+            <div class="relative">
+              <input id="area" type="number" inputmode="decimal" min="0" step="any" value="1600" class="field pr-16" aria-describedby="area-hint area-err" />
+              <span data-unit="area" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">sq ft</span>
+            </div>
+            <p id="area-hint" class="hint mt-1">Count only the rooms this system cools.</p>
+            <p id="area-err" class="mt-1 text-xs text-bad" hidden></p>
+          </div>
+          <div>
+            <label for="ceiling" class="label">Ceiling height</label>
+            <div class="relative">
+              <input id="ceiling" type="number" inputmode="decimal" min="0" step="any" value="8" class="field pr-12" aria-describedby="ceiling-err" />
+              <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+            </div>
+            <p id="ceiling-err" class="mt-1 text-xs text-bad" hidden></p>
+          </div>
+        </div>
+
+        <fieldset class="mt-5">
+          <legend class="label">Your climate</legend>
+          <div class="grid gap-2 sm:grid-cols-3">
+            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="climate" value="cool" class="sr-only" />
+              <span class="block font-semibold text-ink">Cool</span>
+              <span class="block text-xs text-muted">IECC zones 5 to 8: Chicago, Denver, Boston, Minneapolis</span>
+            </label>
+            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="climate" value="mixed" class="sr-only" checked />
+              <span class="block font-semibold text-ink">Mixed</span>
+              <span class="block text-xs text-muted">IECC zones 3 and 4: Atlanta, Dallas, Nashville, Washington, DC</span>
+            </label>
+            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="climate" value="hot" class="sr-only" />
+              <span class="block font-semibold text-ink">Hot</span>
+              <span class="block text-xs text-muted">IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="mt-5">
+          <label for="insulation" class="label">Insulation and air sealing</label>
+          <select id="insulation" class="field sm:max-w-[360px]">
+            <option value="good" selected>Good: newer or upgraded home</option>
+            <option value="average">Average</option>
+            <option value="poor">Poor: older, drafty, thin attic insulation</option>
+          </select>
+        </div>
+
+        <div class="mt-5 rounded-[var(--radius-field)] border border-line p-4">
+          <p class="flex items-center gap-2 text-sm font-semibold text-ink"><Icon name="tag" size={16} class="text-brand-600" /> Your current system <span class="font-normal text-muted">(optional)</span></p>
+          <div class="mt-3 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="model" class="label">Outdoor unit model number</label>
+              <input id="model" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 13HPX-048" class="field uppercase placeholder:normal-case" aria-describedby="model-out" />
+              <p id="model-out" class="hint mt-1">Copy it from the data plate on the outdoor unit.</p>
+            </div>
+            <div>
+              <label for="current" class="label">Or choose its size</label>
+              <select id="current" class="field">
+                <option value="" selected>Not sure</option>
+                {CENTRAL_SIZES.map((b) => <option value={b}>{b / 12000} tons ({n(b)} BTU/h)</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
+      </form>
+    </div>
+
+    <section id="central-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
+      <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Estimated cooling load</p>
+      <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="btu">36,000</span> <span class="text-2xl font-medium text-body">BTU/h</span></p>
+      <p class="mt-1 text-sm text-body">About <span data-out="tons">3.0</span> tons</p>
+
+      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes"></div>
+      <p class="mt-2 text-xs text-muted">Nominal sizes from 1.5 to 5 tons. Airflow assumes about 400 CFM for each ton.</p>
+      <p class="mt-3 hidden text-sm" data-out="check" hidden></p>
+
+      <CallCta variant="result" />
+
+      <div class="mt-5">
+        <p class="text-sm font-semibold text-ink">Where the load comes from</p>
+        <ul class="mt-2 space-y-1.5 text-sm" data-out="items"></ul>
+      </div>
+
+      <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
+      <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
+      <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">A preliminary estimate, not a Manual J load calculation. Choose the final size from a Manual J and the equipment's performance data.</p>
+    </section>
+    <MobileResultBar resultId="central-result" formId="central-form" />
+  </section>
+
+  <h2 id="what-size">What size central air conditioner do I need?</h2>
+  <p>Start with your home's cooling load, then look at the nominal sizes on either side of it. A 1,600-square-foot home in a mixed climate, with good insulation and 8-foot ceilings, needs about 36,000 British thermal units per hour (BTU/h). That's exactly 3 tons, so a 3-ton system lines up with the estimate.</p>
+  <p>Split systems for homes are sold in half-ton steps between 1.5 and 5 tons, though 4.5-ton models are hard to find. Each size also needs a certain amount of airflow through your ducts, measured in cubic feet per minute (CFM). This table uses the common rule of 400 CFM per ton and a typical range of 350 to 450.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Size</th><th>Capacity</th><th>Airflow (400 a ton)</th><th>Typical range</th></tr></thead>
+      <tbody>
+        {sizeRows.map((r) => <tr><td>{r.tons} tons</td><td>{r.btu} BTU/h</td><td>{r.cfm} CFM</td><td>{r.range} CFM</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>Above 5 tons, homes usually split the load between two systems, often one per floor. For a quick number on a home with no system yet, our <a href="/">AC tonnage calculator</a> gives you the starting estimate in tons and BTU per hour.</p>
+
+  <h2 id="checks">What this central AC size calculator checks</h2>
+  <p>Three numbers come out of the tool: your home's estimated cooling load, how your current unit compares with it, and the airflow each nearby size needs.</p>
+  <p>Like any central air conditioner size calculator, it starts from floor area. The load uses 20, 25, or 30 BTU/h per square foot for cool, mixed, and hot climates. Insulation then moves it 10% down for good or 10% up for poor. Each foot of ceiling above 8 feet adds about 6%. These adjustments are our own simplified assumptions, not published standards. The same 1,600-square-foot home goes from 36,000 to about 38,250 BTU/h with 9-foot ceilings.</p>
+  <p>The size check divides your current unit's nominal capacity by that estimate. Up to 115% reads as close to the estimate. Above that, the tool flags it, because it matches the limit that Manual S, from the Air Conditioning Contractors of America (ACCA), generally sets for cooling equipment. Below 100%, the unit is smaller than the estimate, which doesn't always mean it falls short. A preliminary estimate can't see your windows, duct leaks, or shading.</p>
+
+  <h2 id="model-number">Find your AC tonnage by model number</h2>
+  <p>Most outdoor units hide their size in the model number. Look for a two-digit code in thousands of BTU per hour, sometimes with a zero in front: 18, 24, 30, 36, 42, 48, or 60. Divide it by 12 for tons. Paste the model number into the tool and it finds the code for you.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Model number pattern</th><th>Code</th><th>Size</th></tr></thead>
+      <tbody>
+        <tr><td>13HPX-048</td><td>048</td><td>48,000 BTU/h, 4 tons</td></tr>
+        <tr><td>56BAB0042000A0</td><td>042</td><td>42,000 BTU/h, 3.5 tons</td></tr>
+        <tr><td>24ACC636A003</td><td>24 or 36</td><td>Two possible codes; check the data plate</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Brands don't follow one rule. Some model numbers start with a series number that looks like a size code, as in the last row, where 24 is the product series and 36 is the size. When the tool finds more than one code, it shows both and leaves the choice to you. The data plate, the owner's manual, or the certificate from the Air-Conditioning, Heating, and Refrigeration Institute (AHRI) for the original install settles your central air tonnage.</p>
+
+  <h2 id="same-size">Should you replace your AC with the same size?</h2>
+  <p>Not by default. Many homes got their system from a quick rule of thumb, and plenty of homes have changed since. New windows, added attic insulation, or air sealing can all lower the load.</p>
+  <p>Take the 1,600-square-foot home above with a 4-ton unit. Against a 36,000 BTU/h estimate, 48,000 BTU/h is about 133%, or 12,000 BTU/h more than the estimate. Swapping in another 4-ton keeps that gap. An oversized system cools the air fast and shuts off before it pulls out much moisture, so rooms can feel clammy, and frequent short cycling can increase wear on the equipment.</p>
+  <p>Going smaller isn't automatic either. If the old unit struggled on hot afternoons, check the ducts, the refrigerant charge, and the airflow before you blame the size.</p>
+
+  <h3>What a contractor should run first</h3>
+  <p>Ask for an ACCA Manual J load calculation, room by room, at your local design temperature. Then ask how they chose the equipment from it under Manual S, which uses the unit's actual capacity at those conditions rather than its nominal size. A contractor who sizes from your old unit or your square footage alone is guessing.</p>
+
+  <h2 id="airflow">Airflow, ducts, and CFM per ton</h2>
+  <p>Your ducts set a practical limit on size. A 3-ton system moves about 1,200 CFM, and a 4-ton about 1,600 CFM. If you move up a size on the same ducts, the blower has to push more air through the same openings. That raises static pressure and noise, and the coil may not get the airflow it was rated with.</p>
+  <p>Humid climates often run closer to 350 CFM a ton, so the coil stays colder and removes more moisture. Dry climates can run closer to 450. The manufacturer's data and a static pressure test tell you where your system should sit.</p>
+
+  <h2 id="matched">Why the outdoor unit, coil, and furnace must match</h2>
+  <p>A split system has two halves: the outdoor condenser and an indoor coil on your furnace or air handler. Its efficiency rating, called SEER2 (Seasonal Energy Efficiency Ratio 2), belongs to the tested combination, not to the outdoor unit alone. In a U.S. Department of Energy (DOE) example, the same outdoor unit earns 13.4 SEER2 with one coil and 14.3 SEER2 with another.</p>
+  <p>Refrigerant matters too. New residential condensers now use R-454B or R-32 instead of R-410A, under the U.S. Environmental Protection Agency (EPA) Technology Transitions rule, so an older coil generally has to go. Before you sign, look up the proposed outdoor unit and coil in the <a href="https://www.ahridirectory.org/" rel="noopener">AHRI Directory of Certified Product Performance</a>. AHRI lists every certified combination with its capacity and SEER2.</p>
+  <p>If central air turns out to be more than one part of the house needs, a ductless system can cover an addition or a room the ducts never reached. Our <a href="/mini-split-size-calculator/">mini split sizing tool</a> sizes each room's indoor head.</p>
+</CalculatorLayout>
+
+<script>
+  import { calculateHomeLoad, type Insulation, type LoadItem } from '../../lib/calc/load';
+  import { WholeHomeError, type Climate } from '../../lib/calc/wholeHome';
+  import { nearbyCentralSizes, decodeModelNumber, checkSystem, airflowForBtu } from '../../lib/calc/central';
+  import { metersToFeet, sqmToSqft } from '../../lib/calc/units';
+
+  const form = document.getElementById('central-form') as HTMLFormElement;
+  const result = document.getElementById('central-result') as HTMLElement;
+  const out = (k: string) => result.querySelector(`[data-out="${k}"]`) as HTMLElement;
+  const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
+  const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
+  const t = (btu: number) => `${btu / 12000} tons`;
+  const unit = (btu: number) => `${btu / 12000}-ton unit`;
+  const checked = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value;
+  const modelOut = $<HTMLParagraphElement>('model-out');
+  const MODEL_HINT = 'Copy it from the data plate on the outdoor unit.';
+
+  const barMain = document.querySelector('[data-mrb-main]') as HTMLElement | null;
+  const barSub = document.querySelector('[data-mrb-sub]') as HTMLElement | null;
+  const setBar = (main: string, sub = 'Your estimate') => {
+    if (barMain) barMain.textContent = main;
+    if (barSub) barSub.textContent = sub;
+  };
+
+  function setError(id: string, msg: string) {
+    $(id).setAttribute('aria-invalid', msg ? 'true' : 'false');
+    const err = document.getElementById(`${id}-err`);
+    if (err) {
+      err.textContent = msg;
+      err.hidden = !msg;
+    }
+  }
+
+  function fail(msg: string) {
+    setBar(msg);
+    out('error').textContent = msg;
+    out('error').classList.remove('hidden');
+    result.classList.add('opacity-60');
+  }
+
+  function num(id: string): number | null {
+    const raw = $(id).value.trim();
+    const v = Number(raw);
+    return raw === '' || !Number.isFinite(v) ? null : v;
+  }
+
+  function row(label: string, value: string) {
+    return `<div class="flex items-center justify-between gap-3 px-4 py-3"><span class="min-w-0 text-sm text-muted">${label}</span><span class="shrink-0 whitespace-nowrap text-right font-semibold text-ink">${value}</span></div>`;
+  }
+
+  function showItems(items: LoadItem[], total: number) {
+    out('items').innerHTML =
+      items
+        .map((i) => {
+          const sign = i.key === 'base' ? '' : i.btu >= 0 ? '+' : '−';
+          return `<li class="flex items-center justify-between gap-3"><span class="min-w-0 truncate">${i.label}</span><span class="shrink-0 font-medium text-ink">${sign}${n0(Math.abs(i.btu))}</span></li>`;
+        })
+        .join('') + `<li class="flex justify-between gap-3 border-t border-heat-600/20 pt-1.5 font-semibold text-ink"><span>Total</span><span>${n0(total)} BTU/h</span></li>`;
+  }
+
+  /** Current system size: the dropdown wins, then a single code found in the model number. */
+  function currentSize(): number | null {
+    const picked = Number($<HTMLSelectElement>('current').value);
+    const model = $('model').value.trim();
+    const codes = model ? decodeModelNumber(model) : [];
+    if (!model) modelOut.textContent = MODEL_HINT;
+    else if (codes.length === 0) modelOut.textContent = 'No size code found. Choose the size from the list instead.';
+    else if (codes.length === 1) modelOut.textContent = `Code ${codes[0]} points to ${n0(codes[0] * 1000)} BTU/h, or ${codes[0] / 12} tons.`;
+    else modelOut.textContent = `Possible codes: ${codes.join(' or ')}. Check the data plate, then choose the size from the list.`;
+    if (picked > 0) return picked;
+    return codes.length === 1 ? codes[0] * 1000 : null;
+  }
+
+  function syncUnits() {
+    const metric = checked('units') === 'm';
+    form.querySelectorAll<HTMLElement>('[data-unit="len"]').forEach((el) => (el.textContent = metric ? 'm' : 'ft'));
+    form.querySelectorAll<HTMLElement>('[data-unit="area"]').forEach((el) => (el.textContent = metric ? 'sq m' : 'sq ft'));
+  }
+
+  function run() {
+    syncUnits();
+    out('error').classList.add('hidden');
+    out('note').classList.add('hidden');
+    result.classList.remove('opacity-60');
+    ['area', 'ceiling'].forEach((id) => setError(id, ''));
+
+    const metric = checked('units') === 'm';
+    const a = num('area');
+    if (a === null || a <= 0) {
+      setError('area', 'Enter a floor area greater than zero.');
+      return fail('Check the floor area.');
+    }
+    const areaSqft = metric ? sqmToSqft(a) : a;
+    const c = num('ceiling');
+    const ceilingFt = c === null ? NaN : metric ? Math.round(metersToFeet(c) * 10) / 10 : c;
+    if (!(ceilingFt >= 7 && ceilingFt <= 20)) {
+      setError('ceiling', metric ? 'Enter a height between 2.1 and 6.1 m.' : 'Enter a height between 7 and 20 ft.');
+      return fail('Check the ceiling height.');
+    }
+
+    try {
+      const r = calculateHomeLoad({
+        areaSqft,
+        ceilingFt,
+        climate: checked('climate') as Climate,
+        insulation: $<HTMLSelectElement>('insulation').value as Insulation,
+      });
+      out('btu').textContent = n0(r.totalBtu);
+      out('tons').textContent = r.tons.toFixed(1);
+      showItems(r.items, r.totalBtu);
+
+      const m = nearbyCentralSizes(r.totalBtu);
+      const sizes = [m.lower, m.upper].filter((s, i, arr): s is number => s !== null && arr.indexOf(s) === i);
+      const near = sizes.map(t).join(' or ');
+      const cfm = sizes.map((s) => `${n0(airflowForBtu(s).nominal)}`).join(' or ');
+      out('sizes').innerHTML =
+        row('Nominal sizes to compare', near || 'None') + row('Airflow for those sizes', cfm ? `${cfm} CFM` : 'None');
+      setBar(`${n0(r.totalBtu)} BTU/h`, near ? `Compare ${near}` : 'Your estimate');
+
+      if (m.upper === null) {
+        out('note').textContent = 'Your estimate is above 5 tons, the largest common size for a single home system. Homes this large usually use two systems or a zoned setup. Ask for a Manual J.';
+        out('note').classList.remove('hidden');
+      } else if (m.lower === null) {
+        out('note').textContent = 'Your estimate is below 1.5 tons, the smallest common central AC size. A ductless system may suit a load this small better.';
+        out('note').classList.remove('hidden');
+      }
+
+      const cur = currentSize();
+      const check = out('check');
+      if (cur) {
+        const s = checkSystem(r.totalBtu, cur);
+        const label = `<strong>Your ${unit(cur)}</strong> is about ${s.percent}% of the estimate`;
+        check.innerHTML =
+          s.fit === 'over'
+            ? `${label}, ${n0(s.diff)} BTU/h above it and past the 115% Manual S generally allows. Ask for a Manual J before replacing it with the same size.`
+            : s.fit === 'close'
+            ? s.diff === 0
+              ? `<strong>Your ${unit(cur)}</strong> matches the estimate.`
+              : `${label}, within 115%. Confirm it with a Manual J.`
+            : `${label}, ${n0(-s.diff)} BTU/h below it. If it keeps the house cool on the hottest days, the gap may not matter.`;
+        check.classList.toggle('text-bad', s.fit === 'over');
+        check.classList.toggle('text-ink', s.fit !== 'over');
+        check.classList.remove('hidden');
+        check.hidden = false;
+      } else {
+        check.classList.add('hidden');
+        check.hidden = true;
+      }
+    } catch (e) {
+      if (e instanceof WholeHomeError) return fail(e.message);
+      throw e;
+    }
+  }
+
+  let lastUnits = checked('units');
+  form.querySelectorAll('input[name="units"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const next = checked('units');
+      if (next === lastUnits) return;
+      const toM = next === 'm';
+      const ft = metersToFeet(1);
+      const conv = (id: string, factor: number, digits: number) => {
+        const v = Number($(id).value);
+        if ($(id).value !== '' && Number.isFinite(v)) $(id).value = String(Math.round((toM ? v / factor : v * factor) * 10 ** digits) / 10 ** digits);
+      };
+      conv('ceiling', ft, 2);
+      conv('area', ft * ft, toM ? 1 : 0);
+      lastUnits = next;
+    }),
+  );
+
+  form.addEventListener('input', run);
+  form.addEventListener('change', run);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run();
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  run();
+</script>
