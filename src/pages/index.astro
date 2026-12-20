@@ -100,7 +100,7 @@ const schema = [
           </div>
           <span class="hidden whitespace-nowrap rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 sm:inline">Updates as you type</span>
         </div>
-        <div class="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-6 p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_380px]">
           <form id="tonnage-form" class="min-w-0" novalidate aria-label="AC tonnage calculator">
             <div role="radiogroup" aria-label="What are you sizing?" class="grid grid-cols-2 gap-1 rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-semibold">
               <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
@@ -297,17 +297,17 @@ const schema = [
         <p>A common rule of thumb is one ton of air conditioning for every 400 to 600 square feet. Homes in hotter climates may need a ton of cooling for every 400 square feet, while homes in cooler parts of the country may need one for every 600. These are rough guidelines, not a standard every home fits.</p>
       </div>
       <div class="mx-auto grid max-w-[960px] gap-4 sm:grid-cols-3">
-        <div class="card p-6 text-center">
+        <div class="card p-5 text-center sm:p-6">
           <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-heat-50 text-heat-600"><Icon name="sun" /></span>
           <p class="mt-4 font-display text-3xl font-extrabold text-ink">400 sq ft</p>
           <p class="text-sm">per ton in a hot climate</p>
         </div>
-        <div class="card p-6 text-center">
+        <div class="card p-5 text-center sm:p-6">
           <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="thermometer" /></span>
           <p class="mt-4 font-display text-3xl font-extrabold text-ink">480 sq ft</p>
           <p class="text-sm">per ton in a mixed climate</p>
         </div>
-        <div class="card p-6 text-center">
+        <div class="card p-5 text-center sm:p-6">
           <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="snowflake" /></span>
           <p class="mt-4 font-display text-3xl font-extrabold text-ink">600 sq ft</p>
           <p class="text-sm">per ton in a cool climate</p>
@@ -324,7 +324,7 @@ const schema = [
         <h2>AC tonnage chart by square footage and climate</h2>
         <p>Check your result here, or get a quick answer without the calculator. Every figure comes from the same formula as whole-home mode, rounded to one decimal. The rates assume 8-foot ceilings and average insulation. If your home differs, the calculator lets you set both.</p>
       </div>
-      <div class="prose-site mx-auto max-w-[860px]">
+      <div class="prose-site mx-auto max-w-[860px] overflow-x-auto">
         <table>
           <thead>
             <tr><th scope="col">House size</th><th scope="col">Cool climate</th><th scope="col">Mixed climate</th><th scope="col">Hot climate</th></tr>
@@ -355,7 +355,7 @@ const schema = [
         <p>Whole-home and single-room modes use different methods, and each has limits worth knowing.</p>
       </div>
       <div class="grid gap-6 lg:grid-cols-2">
-        <div class="card min-w-0 p-7">
+        <div class="card min-w-0 p-5 sm:p-7">
           <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="house" /></span>
           <h3 class="mt-4 text-xl">Whole home</h3>
           <p class="mt-2">Multiply the cooled floor area by the BTU rate for your climate to estimate the cooling capacity in BTU per hour. Divide that figure by 12,000 to convert it into tons. We picked the three rates from separate rules of thumb that HVAC sources publish. They aren't one industry formula, and none of them replaces a load calculation. Ceiling height and insulation can raise or lower the result, as the table below shows. These three rates are our calculator's assumptions, not validated climate standards.</p>
@@ -374,7 +374,7 @@ const schema = [
           <p class="rounded-[var(--radius-field)] bg-page px-4 py-3 text-ink">As a formula: <strong>tons = square feet × BTU/h per square foot ÷ 12,000</strong>.</p>
           <p class="mt-3 text-sm">The climate groups used here are simplified categories for estimating cooling demand. IECC climate zones provide geographic context, but they don't set the cooling rates used by this calculator.</p>
         </div>
-        <div class="card min-w-0 p-7">
+        <div class="card min-w-0 p-5 sm:p-7">
           <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="ruler" /></span>
           <h3 class="mt-4 text-xl">Single room</h3>
           <p class="mt-2">For a single room, we start with the ENERGY STAR room air conditioner sizing chart, which matches floor area to a capacity. Its four published adjustments come next. On top of those, the calculator lets you account for climate, insulation, an attic overhead, ceiling height, and electronics, each shown as its own line in your result.</p>
@@ -502,11 +502,11 @@ const schema = [
         <p>Plenty of homeowners lean toward the larger unit, figuring extra capacity can't hurt. In practice, an oversized system brings its own comfort problems, and an undersized one struggles on the hottest days.</p>
       </div>
       <div class="grid gap-4 lg:grid-cols-3">
-        <div class="card min-w-0 p-7">
+        <div class="card min-w-0 p-5 sm:p-7">
           <p class="flex items-center gap-2 font-display text-lg font-bold text-bad"><Icon name="circle-x" /> Oversized</p>
           <p class="mt-3">An oversized unit cools the air fast and shuts off before it has time to pull moisture out. The thermostat reads 72°F, yet the house feels cool and clammy. That frequent on-and-off cycling, called short cycling, also adds wear to the compressor and wastes energy. A variable-speed compressor softens this by slowing down instead of switching off.</p>
         </div>
-        <div class="card min-w-0 p-7">
+        <div class="card min-w-0 p-5 sm:p-7">
           <p class="flex items-center gap-2 font-display text-lg font-bold text-bad"><Icon name="circle-x" /> Undersized</p>
           <p class="mt-3">An undersized air conditioner may run continuously on hot afternoons without reaching the temperature you set. However, long cooling cycles alone don't mean your AC is too small. A properly sized system may also run almost continuously when outdoor temperatures approach the conditions it was designed for.</p>
         </div>

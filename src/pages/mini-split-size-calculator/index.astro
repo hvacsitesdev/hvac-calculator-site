@@ -63,8 +63,8 @@ const faqs = [
     Use this mini split size calculator to estimate the cooling capacity you need based on room size, climate, insulation, ceiling height, and other room conditions. Calculate the BTU requirements for one room or up to five rooms, compare nearby indoor unit sizes, and estimate the outdoor unit capacity for a multi-zone system.
   </p>
 
-  <section slot="tool" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Mini split size calculator">
-    <div class="card min-w-0 p-5 sm:p-7">
+  <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Mini split size calculator">
+    <div class="card min-w-0 p-4 sm:p-7">
       <form id="ms-form" class="min-w-0" novalidate aria-label="Mini split size calculator">
         <div role="radiogroup" aria-label="Rooms to size" class="grid grid-cols-2 rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-semibold">
           <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
@@ -163,7 +163,7 @@ const faqs = [
               <Icon name="x" size={16} />
             </button>
           </div>
-          <div class="mt-3 grid grid-cols-3 gap-3">
+          <div class="mt-3 grid grid-cols-3 items-end gap-2 sm:gap-3">
             <div data-size="dims">
               <label class="label" data-for="length">Length</label>
               <div class="relative">
