@@ -46,5 +46,26 @@ const { resultId, formId } = Astro.props;
       update();
     }).observe(form);
     bar.querySelector('[data-mrb-go]')?.addEventListener('click', () => result.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+    // Until the visitor changes something, the panel shows the default inputs: label it as an example.
+    const tag = document.createElement('p');
+    tag.className = 'mb-3 inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-medium text-muted ring-1 ring-line';
+    tag.textContent = 'Example result. Change any value to see yours.';
+    result.prepend(tag);
+    const clear = (e: Event) => {
+      if (!e.isTrusted) return;
+      tag.remove();
+      form.removeEventListener('input', clear);
+      form.removeEventListener('change', clear);
+      form.removeEventListener('click', clickClear);
+    };
+    // Buttons that change the form (add a room, switch mode) count as a change too.
+    const clickClear = (e: Event) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('button:not([type="submit"])')) clear(e);
+    };
+    form.addEventListener('input', clear);
+    form.addEventListener('change', clear);
+    form.addEventListener('click', clickClear);
   });
 </script>
