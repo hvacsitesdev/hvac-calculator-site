@@ -97,5 +97,5 @@ Site choices, not from ENERGY STAR:
 - Steps: climate (0.8/1/1.2) × construction (finished 1.0, partial 1.3, bare 1.6; site assumption) × detached 1.1 (site assumption) × ceiling `1 + 0.5 × (h/8 − 1)` × sun (0.9/1/1.1, ENERGY STAR); then + 600 per person past two + watts × 3.412.
 - Finished what-if: same steps with construction 1.0.
 - Presets: 1-car 12×22 (264 sq ft), 2-car 20×20 (400), 3-car 32×22 (704).
-- Nearby sizes: window ladder and mini split heads. Portable flag above 12,000 BTU/h. Voltage: ≤12,000 → 115 V; ≤15,000 → either; above → 230 V.
+- Nearby sizes: window ladder and mini split heads (shopping references). Portable flag above 12,000 BTU/h. Typical electrical label: ≤12,000 → "Often 115 V"; ≤15,000 → "115 V or 208/230 V"; above → "Usually 208/230 V".
 - Page examples (tested): bare 2-car mixed sunny 17,600 / finished 11,000; hot 21,120 / 13,200; partial 14,300; workshop (3 people, 1,500 W) 23,318; 10 ft ceiling average sun 18,000; bare 1-car 11,200 / 7,000; bare detached 3-car 31,680 / 19,800; chart rows 7,000/9,100/11,200, 10,000/13,000/16,000, 18,000/23,400/28,800.

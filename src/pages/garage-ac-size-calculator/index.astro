@@ -22,27 +22,27 @@ const chart = presets.map((p) => {
 const faqs = [
   {
     q: 'Is it worth putting AC in a garage?',
-    a: "It's worth it if you spend real time out there, like a workshop, a home gym, or a hobby space. For a garage you only park in, insulating the door and attic often does more than an air conditioner. Price the insulation too, because it can shrink the unit you need by a third or more.",
+    a: "It's worth it if you spend real time out there, like a workshop, a home gym, or a hobby space. For a garage you only park in, insulating the door and attic often does more than an air conditioner. Price the insulation too, since it can shrink the estimated load by a third or more.",
   },
   {
     q: 'Will an AC cool an uninsulated garage?',
-    a: "Yes, but it takes a lot more capacity. Our calculator assumes a bare garage needs about 60% more cooling than a finished one. In a mixed climate, a bare 2-car garage with afternoon sun on the door comes out near 17,600 BTU/h, compared with 11,000 BTU/h once it's insulated.",
+    a: "Yes, but it takes a lot more capacity. Our calculator assumes a bare garage needs about 60% more cooling than a finished one. In a mixed climate, an attached bare 2-car garage with afternoon sun on the door comes out near 17,600 BTU/h, compared with 11,000 BTU/h once it's insulated.",
   },
   {
     q: 'Can I use a portable AC in a garage?',
-    a: "In a small or well-insulated garage, it can work. Most portable units top out around 12,000 BTU/h on their SACC rating, so a bare 2-car garage usually needs more than one can deliver. If you go portable, choose a dual-hose model and vent it through a sealed wall or window kit.",
+    a: "In a small or well-insulated garage, it can work. Many portable units top out around 12,000 BTU/h on their SACC rating, so a bare 2-car garage usually needs more than one can deliver. If you go portable, choose a dual-hose model and vent it through a sealed wall or window kit.",
   },
   {
     q: 'Does a garage AC need a dedicated circuit?',
-    a: "Mini splits are wired to their own circuit, and many larger window units call for one too. Units up to 12,000 BTU/h usually plug into a standard 115-volt outlet, while 18,000 BTU/h and up usually need 230 volts. Check the unit's installation manual and have an electrician confirm your panel can carry it.",
+    a: "Often, yes. Many mini splits and larger window units call for a dedicated circuit, and larger units commonly need 208/230 volts, while many smaller window and portable units run on 115 volts. Requirements vary by model, so check the rated voltage, amperage, and circuit requirements, and have a qualified electrician confirm your panel can support it.",
   },
   {
     q: 'Should I insulate the garage door first?',
-    a: "Start with whatever sits above the garage, then the door, then the walls. A thin steel door in the sun gets hot to the touch and passes that heat straight in. An insulated door or a foam panel kit is one of the cheapest upgrades, and it helps in winter too.",
+    a: "Only if the door is where most of your heat comes in. A thin, uninsulated steel door in afternoon sun often is, but a garage with an insulated door and a bare ceiling under a hot roof should start overhead. Check the door, the ceiling, and the gaps around the door, then fix the biggest heat source first.",
   },
   {
     q: 'Is a detached garage harder to cool?',
-    a: 'Usually, yes. An attached garage shares at least one wall with your cooled house, while a detached one has sun and outdoor air on every side. Our calculator adds 10% for a detached garage. A bare, detached 3-car garage in a mixed climate comes out around 31,680 BTU/h.',
+    a: 'Usually, yes. A detached garage may get more sun and outdoor heat because it shares no walls with the house, though not every attached garage shares a wall with conditioned space either. Our calculator applies a simplified 10% adjustment for detached construction; the real difference depends on insulation, orientation, and air leakage. A bare, detached 3-car garage in a mixed climate with some sun comes out around 31,680 BTU/h.',
   },
   {
     q: 'How many BTU do I need for a 1-car garage?',
@@ -59,7 +59,7 @@ const faqs = [
   faqs={faqs}
 >
   <p slot="intro">
-    Garages heat up in ways a bedroom never does. A steel door bakes in the afternoon sun, the roof above has little insulation, and the car you just parked keeps giving off heat. This garage AC size calculator starts with your floor area, then adjusts for how the garage is built, where it sits, and what you do in it. You get a preliminary estimate in British thermal units per hour (BTU/h), plus the unit sizes and the outlet to look for.
+    Garages heat up in ways a bedroom never does. A steel door bakes in the afternoon sun, the roof above may have little insulation, and the car you just parked keeps giving off heat. This garage AC size calculator starts with your floor area, then adjusts for how the garage is built, where it sits, and what you do in it. You get an estimated cooling load in British thermal units per hour (BTU/h), nearby air conditioner sizes, and typical electrical requirements.
   </p>
 
   <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Garage AC size calculator">
@@ -167,7 +167,7 @@ const faqs = [
           <div>
             <label for="watts" class="label">Tools and appliances (watts)</label>
             <input id="watts" type="number" inputmode="numeric" min="0" step="any" value="0" class="field" aria-describedby="watts-hint" />
-            <p id="watts-hint" class="hint mt-1">What runs at the same time, like a freezer or shop lights.</p>
+            <p id="watts-hint" class="hint mt-1">Approximate running watts of what operates at the same time, not each tool's maximum rating.</p>
           </div>
         </div>
 
@@ -180,14 +180,19 @@ const faqs = [
       <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="btu">17,600</span> <span class="text-2xl font-medium text-body">BTU/h</span></p>
       <p class="mt-1 text-sm text-body">About <span data-out="tons">1.5</span> tons</p>
 
-      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes"></div>
-      <p class="mt-3 flex items-start gap-2 text-sm text-ink" data-out="insulated"><Icon name="shield-check" size={16} class="mt-0.5 shrink-0 text-ok" /><span></span></p>
+      <div class="mt-5 rounded-[var(--radius-field)] border border-ok/30 bg-surface p-4" data-out="insulated">
+        <p class="flex items-center gap-2 text-sm font-semibold text-ink"><Icon name="shield-check" size={16} class="shrink-0 text-ok" /> Insulation comparison</p>
+        <div class="mt-2 space-y-1 text-sm" data-out="ins-rows"></div>
+        <p class="mt-2 text-xs text-muted">Estimated load only. A smaller load doesn't mean the same drop in your electric bill.</p>
+      </div>
+      <div class="mt-4 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes"></div>
+      <p class="mt-2 text-xs text-muted">Nearby sizes are shopping references, not confirmed equipment.</p>
       <p class="mt-3 hidden text-sm font-medium text-ink" data-out="portable"></p>
 
       <CallCta variant="result" />
 
       <div class="mt-5">
-        <p class="text-sm font-semibold text-ink">Where the load comes from</p>
+        <p class="text-sm font-semibold text-ink">Cooling load breakdown</p>
         <ul class="mt-2 space-y-1.5 text-sm" data-out="items"></ul>
       </div>
 
@@ -199,64 +204,81 @@ const faqs = [
   </section>
 
   <h2 id="two-car">How many BTU for a 2-car garage?</h2>
-  <p>A bare 20 by 20 ft attached garage in a mixed climate, with afternoon sun on the door and an 8-foot ceiling, needs about 17,600 BTU/h. That points to an 18,000 BTU/h mini split or window unit. Insulate the walls, ceiling, and door of that same garage, and the estimate drops to about 11,000 BTU/h, a size that runs on a standard outlet.</p>
-  <p>Climate moves the number a lot. In a hot climate, the bare garage climbs to about 21,120 BTU/h, past the 18,000 size, so you'd look at a 24,000 BTU/h mini split. Insulated, it needs about 13,200 BTU/h.</p>
+  <p>A bare 20 by 20 ft attached garage in a mixed climate, with afternoon sun on the door and an 8-foot ceiling, needs about 17,600 BTU/h. That makes 15,000 and 18,000 BTU/h units worth comparing. Insulate the walls, ceiling, and door of that same garage, and the estimate drops to about 11,000 BTU/h, a size often sold in 115-volt models.</p>
+  <p>Climate moves the number a lot. In a hot climate, the bare garage climbs to about 21,120 BTU/h, which puts 18,000 and 24,000 BTU/h units on the list. Insulated, it needs about 13,200 BTU/h.</p>
   <p>That spread explains why advice on what size AC for a garage runs anywhere from 10,000 to 24,000 BTU. Most of those answers come from car count alone, and they're all describing different garages.</p>
 
   <h2 id="chart">Garage AC size chart</h2>
   <p>Use this chart for a quick starting point. It assumes an attached garage, a mixed climate, some sun, and an 8-foot ceiling. Sun on the door adds about 10%, a hot climate adds about 20%, and a cool climate takes about 20% off.</p>
   <div class="overflow-x-auto">
     <table>
-      <thead><tr><th>Garage</th><th>Typical size</th><th>Finished</th><th>Partly insulated</th><th>Bare</th></tr></thead>
+      <thead><tr><th>Garage</th><th>Example dimensions</th><th>Finished</th><th>Partly insulated</th><th>Bare</th></tr></thead>
       <tbody>
         {chart.map((c) => <tr><td>{c.label}</td><td>{c.size}</td><td>{c.finished} BTU/h</td><td>{c.partial} BTU/h</td><td>{c.bare} BTU/h</td></tr>)}
       </tbody>
     </table>
   </div>
-  <p>Your own garage may not match these sizes. Deep tandem bays, 10-foot ceilings, and workshops full of tools all change the answer, so use the calculator for the real number.</p>
+  <p>Garage dimensions vary a lot. Deep tandem bays, 10-foot ceilings, and workshops full of tools all change the answer, so use the calculator for an estimate based on your garage's dimensions and conditions.</p>
 
   <h2 id="method">Inside the garage AC size calculator</h2>
-  <p>Our calculator begins with the <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">sizing chart from ENERGY STAR</a>, the same chart behind most room estimates. A 400 sq ft floor starts at 10,000 BTU/h. Then it adjusts the number in this order:</p>
+  <p>Our calculator uses the <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">sizing chart from ENERGY STAR</a> as a starting point. A 400 sq ft floor starts at 10,000 BTU/h. Because that chart wasn't developed for garages, we apply our own estimated adjustments, in this order:</p>
   <ol>
-    <li><strong>Climate:</strong> 20% less for cool climates and 20% more for hot ones.</li>
+    <li><strong>Climate:</strong> 20% less for cool climates and 20% more for hot ones. The IECC zones only group the locations; the percentages are ours.</li>
     <li><strong>Construction:</strong> no change for a finished garage, 30% more for one that's partly insulated, and 60% more for a bare one.</li>
-    <li><strong>Detached:</strong> 10% more, since sun and outdoor air reach every wall.</li>
+    <li><strong>Detached:</strong> 10% more, since more walls are exposed to outdoor conditions.</li>
     <li><strong>Ceiling height:</strong> about 6% more for each foot above 8 feet.</li>
     <li><strong>Sun:</strong> 10% less for a shaded garage and 10% more for afternoon sun on the door.</li>
-    <li><strong>People and tools:</strong> 600 BTU/h for each person past two, and 3.412 BTU/h for each watt of equipment running at once.</li>
+    <li><strong>People and equipment:</strong> 600 BTU/h for each person past two, and 3.412 BTU/h for each watt running at the same time.</li>
   </ol>
-  <p>The sun and people figures come from ENERGY STAR. The climate, construction, detached, and ceiling factors are our own simplified assumptions, based on how much faster heat gets through bare walls, a steel door, and an open roof. A garage BTU calculator can't see your actual roof or door, so treat the result as a starting point.</p>
+  <p>The sun and people figures come from ENERGY STAR room guidance. The rest are simplified assumptions, not established engineering values, so the result is a preliminary estimate rather than a detailed building load calculation.</p>
+  <p>For equipment, use the approximate running wattage of what operates at the same time, not the maximum rating of every tool in the garage. The math assumes that electricity ends up as heat inside the space.</p>
+  <p>Garages also carry moisture, especially along the Gulf Coast or when the door opens often. An air conditioner has to remove that moisture (the latent load) as well as heat (the sensible load). A garage BTU calculator like this one doesn't estimate the latent load or the extra heat that comes in through an open door, so leave some margin in humid climates.</p>
 
   <h2 id="why-hotter">Why a garage needs more cooling than a bedroom</h2>
-  <p>A bedroom of the same floor size sits inside insulated walls, under an insulated attic, with a window or two. A garage breaks most of those rules at once.</p>
+  <p>A bedroom of the same floor size sits inside the home's insulated building envelope, next to other conditioned space. A garage breaks most of those rules at once.</p>
   <ul>
-    <li><strong>The door.</strong> A thin steel door facing west can get too hot to touch by late afternoon, and an uninsulated one slows heat about as well as a single pane of glass.</li>
-    <li><strong>The roof.</strong> Many garages have no insulation overhead, or open rafters under a dark roof.</li>
-    <li><strong>The car.</strong> A car you just drove brings a hot engine and hot brakes inside. Leave the door open for a few minutes after you park, or let the car cool in the driveway first.</li>
-    <li><strong>The work.</strong> Compressors, saws, chargers, and shop lights all turn electricity into heat. A 1,500-watt load adds about 5,100 BTU/h.</li>
-    <li><strong>Air leaks.</strong> Gaps around the door and every trip in and out let hot air back in.</li>
+    <li><strong>The door.</strong> A thin steel door facing west picks up a lot of solar heat gain and can get too hot to touch by late afternoon. An uninsulated one slows heat about as well as a single pane of glass.</li>
+    <li><strong>The roof.</strong> Many garages have no insulation overhead, or open rafters under an uninsulated roof.</li>
+    <li><strong>The car.</strong> A car you just drove brings a hot engine and hot brakes inside. Let it cool in the driveway for a few minutes when you can.</li>
+    <li><strong>The work.</strong> Compressors, saws, chargers, and shop lights all turn electricity into heat. A 1,500-watt running load adds about 5,100 BTU/h.</li>
+    <li><strong>Air infiltration.</strong> Gaps around the door and every trip in and out let hot, humid air back in.</li>
   </ul>
-  <p>Picture a bare 2-car workshop with three people and 1,500 watts of tools running. It comes out near 23,318 BTU/h, which calls for a 24,000 BTU/h mini split.</p>
+  <p>Picture a bare 2-car workshop in a mixed climate, with afternoon sun on the door, an 8-foot ceiling, three people, and 1,500 watts of tools running. It comes out near 23,318 BTU/h, which makes a 24,000 BTU/h unit worth evaluating.</p>
 
   <h2 id="insulate">Insulate first or buy a bigger unit?</h2>
-  <p>Insulate first if you can. An uninsulated garage asks the air conditioner to fight heat that insulation would stop at the wall. In our 2-car example, insulating takes the estimate from about 17,600 to 11,000 BTU/h. That's one size class smaller, often a cheaper unit, and lower bills every summer.</p>
-  <p>Work in this order: what's above the garage, then the door, then the walls. Seal the gaps around the door with new weatherstripping and a bottom seal. A partly insulated 2-car garage with sun on the door still comes out near 14,300 BTU/h, so each step counts.</p>
-  <p>The result panel shows your garage both ways. If the finished number fits a unit you'd rather buy, that tells you where the money should go.</p>
+  <p>Insulate first if you can. An uninsulated garage asks the air conditioner to fight heat that insulation would slow at the wall. In our 2-car example, insulating takes the estimate from about 17,600 to 11,000 BTU/h, a 6,600 BTU/h drop. That may allow you to choose a smaller unit and bring potentially lower cooling costs, though a smaller load doesn't cut the bill by the same percentage.</p>
+  <p>No single order works for every garage. Start by finding where the most heat comes in. An uninsulated ceiling under a hot roof, a sun-exposed door, and gaps around the door are the usual places to look. Then prioritize by what insulation you already have, how leaky the door is, how much sun it gets, and your budget. A higher R-value slows heat more, and new garage door weatherstripping and a bottom seal cut air leaks.</p>
+  <p>A partly insulated 2-car garage with sun on the door still comes out near 14,300 BTU/h, so each step counts. The result panel shows your garage both ways, which helps you compare insulation and equipment costs.</p>
 
   <h2 id="types">Which type of AC works best in a garage?</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>AC type</th><th>Best suited for</th><th>Main limitation</th></tr></thead>
+      <tbody>
+        <tr><td>Ductless mini split</td><td>Workshops, gyms, and insulated garages used often</td><td>Higher installation cost</td></tr>
+        <tr><td>Window AC</td><td>Garages with a suitable window</td><td>Window size and electrical requirements</td></tr>
+        <tr><td>Through-the-wall AC</td><td>Garages without a suitable window</td><td>Needs a compatible wall sleeve and opening</td></tr>
+        <tr><td>Portable AC</td><td>Small garages or occasional cooling</td><td>Limited capacity; must vent outdoors</td></tr>
+      </tbody>
+    </table>
+  </div>
   <h3>Mini split</h3>
-  <p>A ductless mini split is the best fit for most garages you'll use often. It's quiet, it mounts high on the wall, and most models also heat. Garage mini split size works like any single room: pick the head size at or just above your estimate. Our <a href="/mini-split-size-calculator/">ductless head sizing</a> tool covers a garage that shares a system with other rooms.</p>
+  <p>For a garage you'll use often, a ductless mini split is a good general choice. It's quiet, mounts high on the wall, and most models also heat, though installation cost, how often you use the space, and insulation should all shape the decision. Garage mini split size takes more than matching a label. Compare your estimate with the unit's actual cooling capacity at your local summer outdoor design temperature. If your result falls between two nominal sizes, look at both their capacity and their minimum capacity, since a variable-speed compressor can only turn down so far. Final equipment selection, ideally under ACCA Manual S, should rest on the garage's calculated load and the manufacturer's performance data.</p>
+  <p>If you also plan to heat the garage in winter, check the mini split's heating capacity at your local winter design temperature. This calculator estimates cooling only, and heating can decide the final size in colder climates. Our <a href="/mini-split-size-calculator/">ductless head sizing</a> tool covers a garage that shares a system with other rooms.</p>
   <h3>Window or through-the-wall unit</h3>
-  <p>A window unit is the cheapest way to cool a garage that already has a window, and it doesn't need a refrigerant line. Many garage windows are too small or the wrong shape, though. A through-the-wall unit solves that with a sleeve cut into the wall.</p>
+  <p>A window unit is often a lower-cost option when the garage already has a compatible window and the right electrical supply. Many garage windows are too small or the wrong shape, though. A through-the-wall unit solves that with a sleeve set into the wall.</p>
   <h3>Portable unit</h3>
-  <p>A portable unit suits a small, insulated garage or a few hot hours at a workbench. Check its SACC rating, the newer and lower number on the box, and choose a dual-hose model. Our <a href="/portable-ac-size-calculator/">portable AC calculator</a> compares that rating with your load.</p>
+  <p>A portable unit suits a small, insulated garage or a few hot hours at a workbench. Compare its U.S. Department of Energy (DOE) SACC rating with your load, and choose a dual-hose model. Our <a href="/portable-ac-size-calculator/">portable AC calculator</a> does that comparison for you.</p>
+  <p>Whatever type you pick, treat the sizes in the result panel as shopping references, not confirmed equipment recommendations.</p>
 
   <h2 id="power">Power: 115 volts, 230 volts, and circuits</h2>
-  <p>Your garage outlet may decide the unit before the BTU number does. Air conditioners up to about 12,000 BTU/h commonly plug into a standard 115-volt outlet. At 14,000 to 15,000 BTU/h, you'll find both 115-volt and 230-volt models. At 18,000 BTU/h and up, expect a 230-volt circuit.</p>
-  <p>Many garage outlets also feed lights, a freezer, or the door opener. A compressor that shares that circuit can trip the breaker on a hot afternoon. Plan on a dedicated circuit for any mini split and for larger window units, and have an electrician check your panel first.</p>
+  <p>Your garage outlet may decide the unit before the BTU number does. Many smaller window and portable air conditioners run on a 115-volt supply, while larger units commonly need a 208/230-volt circuit. Mini split electrical requirements vary by manufacturer and model.</p>
+  <p>Check each unit's rated voltage, amperage, plug type, and circuit requirements before you buy. Many garage outlets also feed lights, a freezer, or the door opener, and a compressor sharing that circuit can trip the breaker on a hot afternoon. Have a qualified electrician confirm that your panel and wiring can support the unit.</p>
 
-  <h2 id="safety">Safety: carbon monoxide and a hot car</h2>
-  <p>An air conditioner controls temperature. It doesn't remove exhaust. Never run a car, generator, or gas tool in a closed garage, even with the AC on, and keep a working carbon monoxide alarm in the garage and the rooms next to it. If you store fuel or chemicals, keep the space ventilated and follow the labels.</p>
+  <h2 id="safety">Safety: carbon monoxide and garage ventilation</h2>
+  <p>An air conditioner controls temperature, but it doesn't protect you from carbon monoxide or exhaust fumes. Never run a portable generator inside a garage, even with the garage door open. Never idle a vehicle or run fuel-burning equipment inside the garage.</p>
+  <p>Install carbon monoxide alarms in your home according to the manufacturer's instructions and local safety requirements. If you use the garage for woodworking, painting, or other work that makes dust or fumes, provide proper ventilation and follow the equipment and chemical makers' safety instructions. Ordinary home air conditioners aren't necessarily suitable for spaces with flammable vapors or combustible dust.</p>
+  <p>Keep the garage's air separated from the home's living spaces, and consult a qualified HVAC professional before connecting garage cooling to the home's existing ductwork.</p>
 </CalculatorLayout>
 
 <script>
@@ -272,7 +294,7 @@ const faqs = [
   const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
   const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
   const checked = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value;
-  const VOLT = { '115': 'standard 115-volt outlet', either: '115 or 230 volts (check the label)', '230': '230-volt circuit' } as const;
+  const VOLT = { '115': 'Often 115 V', either: '115 V or 208/230 V', '230': 'Usually 208/230 V' } as const;
 
   const barMain = document.querySelector('[data-mrb-main]') as HTMLElement | null;
   const barSub = document.querySelector('[data-mrb-sub]') as HTMLElement | null;
@@ -373,15 +395,18 @@ const faqs = [
       out('sizes').innerHTML =
         row('Mini split', r.miniSplit.upper === null ? 'Above 36,000 BTU/h' : `${split} BTU/h`) +
         row('Window unit', r.window.upper === null ? 'Above 24,000 BTU/h' : `${win} BTU/h`) +
-        row('Likely power', next ? VOLT[likelyVoltage(next)] : '230-volt circuit');
+        row('Typical electrical requirements', next ? VOLT[likelyVoltage(next)] : 'Usually 208/230 V');
       setBar(`${n0(r.totalBtu)} BTU/h`, split ? `Mini split ${split}` : 'Your estimate');
 
-      const ins = out('insulated').querySelector('span') as HTMLElement;
       const saved = r.totalBtu - r.finishedBtu;
-      ins.innerHTML =
+      const line = (k: string, v: string, strong = false) =>
+        `<div class="flex justify-between gap-3"><span class="min-w-0 text-muted">${k}</span><span class="shrink-0 whitespace-nowrap ${strong ? 'font-semibold text-ok' : 'font-medium text-ink'}">${v}</span></div>`;
+      out('ins-rows').innerHTML =
         saved > 1
-          ? `<strong>Fully insulated:</strong> about ${n0(r.finishedBtu)} BTU/h, ${n0(saved)} BTU/h less.`
-          : '<strong>Already finished:</strong> insulating further won\'t change this estimate.';
+          ? line('Current construction', `${n0(r.totalBtu)} BTU/h`) +
+            line('If fully insulated', `${n0(r.finishedBtu)} BTU/h`) +
+            line('Reduction', `${n0(saved)} BTU/h (${Math.round((saved / r.totalBtu) * 100)}%)`, true)
+          : line('Current construction', `${n0(r.totalBtu)} BTU/h`) + '<p class="text-ink">Already fully insulated, so this estimate is the low end.</p>';
 
       const port = out('portable');
       port.textContent = r.portableOk

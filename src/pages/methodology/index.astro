@@ -35,7 +35,7 @@ const n = (v: number) => v.toLocaleString('en-US');
     <table>
       <thead><tr><th scope="col">Factor</th><th scope="col">What we apply</th><th scope="col">Why it's there</th></tr></thead>
       <tbody>
-        <tr><td>Climate</td><td>Cool 20% less, hot 20% more</td><td>Matches the ratio between our whole-home rates (20, 25, and 30 BTU/h per sq ft). IECC climate zones only show which group a city falls in.</td></tr>
+        <tr><td>Climate</td><td>Cool 20% less, hot 20% more</td><td>Matches the ratio between our whole-home rates (20, 25, and 30 BTU/h per sq ft). IECC climate zones only group the locations; the 20% adjustments are our own assumptions, not IECC values.</td></tr>
         <tr><td>Insulation and air sealing</td><td>Good 10% less, poor 10% more</td><td>A modest allowance for building condition</td></tr>
         <tr><td>Attic or roof above</td><td>10% more</td><td>Top-floor rooms gain heat through the ceiling</td></tr>
         <tr><td>Ceiling height</td><td>Half the extra volume above 8 feet, so 10 feet adds 12.5%</td><td>Taller rooms hold more air, but the floor and roof don't grow with height</td></tr>
@@ -49,7 +49,8 @@ const n = (v: number) => v.toLocaleString('en-US');
   <p>The whole-home mode of the AC tonnage calculator multiplies cooled floor area by a rate for your climate group: 20 BTU/h per sq ft for cool climates, 25 for mixed, and 30 for hot. Each rate matches a rule of thumb that HVAC sources publish, such as Carrier's general sizing rule for the cool rate and the common "one ton per 400 sq ft" rule for the hot rate. They are rough planning figures, not one industry formula. Ceiling height and insulation adjust the result in the same way as in a room. The central AC size calculator uses the same whole-home estimate.</p>
 
   <h2>Garage adjustments</h2>
-  <p>The garage calculator starts from the same ENERGY STAR room chart, then applies garage factors that are our own assumptions: no change for a finished garage, 30% more for one that's partly insulated, 60% more for a bare one, and 10% more for a detached garage. Sun (10% either way), 600 BTU/h for each person past two, and 3.412 BTU/h per watt work as they do in a room. It also shows the same garage fully insulated, and a general outlet guide: up to 12,000 BTU/h on 115 volts, 14,000 to 15,000 BTU/h on either, and 18,000 BTU/h and up on 230 volts.</p>
+  <p>The garage calculator uses the same ENERGY STAR room chart as a starting point. Because that chart wasn't developed for garages, we apply estimated adjustments that are our own assumptions, not established engineering values: no change for a finished garage, 30% more for one that's partly insulated, 60% more for a bare one, and 10% more for a detached garage. Sun (10% either way), 600 BTU/h for each person past two, and 3.412 BTU/h per running watt work as they do in a room.</p>
+  <p>The result also shows the same garage fully insulated, as an estimated load, not a promise of energy savings. Its electrical note is general: many smaller window and portable units run on 115 volts, larger units commonly need 208/230 volts, and mini split requirements vary by model. The calculator doesn't estimate the latent (moisture) load or heat from an open garage door.</p>
 
   <h2>Central AC system checks</h2>
   <p>The central AC calculator adds three checks to the whole-home estimate:</p>
