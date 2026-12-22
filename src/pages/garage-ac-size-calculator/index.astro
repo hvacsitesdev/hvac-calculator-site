@@ -1,0 +1,442 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import CallCta from '../../components/CallCta.astro';
+import Icon from '../../components/Icon.astro';
+import MobileResultBar from '../../components/MobileResultBar.astro';
+import { calculateGarageLoad, GARAGE_PRESETS, type Construction, type GarageSizePreset } from '../../lib/calc/garage';
+
+const n = (v: number) => Math.round(v).toLocaleString('en-US');
+const presets: { key: GarageSizePreset; label: string }[] = [
+  { key: 'one', label: '1-car' },
+  { key: 'two', label: '2-car' },
+  { key: 'three', label: '3-car' },
+];
+const chart = presets.map((p) => {
+  const { length, width } = GARAGE_PRESETS[p.key];
+  const area = length * width;
+  const load = (c: Construction) =>
+    n(calculateGarageLoad({ areaSqft: area, ceilingFt: 8, climate: 'mixed', construction: c, detached: false, sun: 'average', occupants: 0, watts: 0 }).totalBtu);
+  return { label: p.label, size: `${width} by ${length} ft (${area} sq ft)`, finished: load('finished'), partial: load('partial'), bare: load('bare') };
+});
+
+const faqs = [
+  {
+    q: 'Is it worth putting AC in a garage?',
+    a: "It's worth it if you spend real time out there, like a workshop, a home gym, or a hobby space. For a garage you only park in, insulating the door and attic often does more than an air conditioner. Price the insulation too, because it can shrink the unit you need by a third or more.",
+  },
+  {
+    q: 'Will an AC cool an uninsulated garage?',
+    a: "Yes, but it takes a lot more capacity. Our calculator assumes a bare garage needs about 60% more cooling than a finished one. In a mixed climate, a bare 2-car garage with afternoon sun on the door comes out near 17,600 BTU/h, compared with 11,000 BTU/h once it's insulated.",
+  },
+  {
+    q: 'Can I use a portable AC in a garage?',
+    a: "In a small or well-insulated garage, it can work. Most portable units top out around 12,000 BTU/h on their SACC rating, so a bare 2-car garage usually needs more than one can deliver. If you go portable, choose a dual-hose model and vent it through a sealed wall or window kit.",
+  },
+  {
+    q: 'Does a garage AC need a dedicated circuit?',
+    a: "Mini splits are wired to their own circuit, and many larger window units call for one too. Units up to 12,000 BTU/h usually plug into a standard 115-volt outlet, while 18,000 BTU/h and up usually need 230 volts. Check the unit's installation manual and have an electrician confirm your panel can carry it.",
+  },
+  {
+    q: 'Should I insulate the garage door first?',
+    a: "Start with whatever sits above the garage, then the door, then the walls. A thin steel door in the sun gets hot to the touch and passes that heat straight in. An insulated door or a foam panel kit is one of the cheapest upgrades, and it helps in winter too.",
+  },
+  {
+    q: 'Is a detached garage harder to cool?',
+    a: 'Usually, yes. An attached garage shares at least one wall with your cooled house, while a detached one has sun and outdoor air on every side. Our calculator adds 10% for a detached garage. A bare, detached 3-car garage in a mixed climate comes out around 31,680 BTU/h.',
+  },
+  {
+    q: 'How many BTU do I need for a 1-car garage?',
+    a: 'For a typical 12 by 22 ft single garage with an 8-foot ceiling in a mixed climate, the estimate runs from about 7,000 BTU/h when insulated to about 11,200 BTU/h when bare. Sun on the door adds about 10%, and a hot climate adds about 20%.',
+  },
+];
+---
+
+<CalculatorLayout
+  slug="garage-ac-size-calculator"
+  title="Garage AC Size Calculator: Find the BTU Your Garage Needs"
+  description="Find out how many BTU your garage needs. Our garage AC size calculator adjusts for insulation, the door, sun, and tools, then shows what fits your outlet."
+  h1="Garage AC Size Calculator"
+  faqs={faqs}
+>
+  <p slot="intro">
+    Garages heat up in ways a bedroom never does. A steel door bakes in the afternoon sun, the roof above has little insulation, and the car you just parked keeps giving off heat. This garage AC size calculator starts with your floor area, then adjusts for how the garage is built, where it sits, and what you do in it. You get a preliminary estimate in British thermal units per hour (BTU/h), plus the unit sizes and the outlet to look for.
+  </p>
+
+  <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Garage AC size calculator">
+    <div class="card min-w-0 p-4 sm:p-7">
+      <form id="garage-form" class="min-w-0" novalidate aria-label="Garage AC size calculator">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div role="radiogroup" aria-label="Garage size" class="inline-flex flex-wrap rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+            {presets.map((p) => (
+              <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+                <input type="radio" name="preset" value={p.key} class="sr-only" checked={p.key === 'two'} data-length={GARAGE_PRESETS[p.key].length} data-width={GARAGE_PRESETS[p.key].width} /> {p.label}
+              </label>
+            ))}
+            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+              <input type="radio" name="preset" value="custom" class="sr-only" /> Custom
+            </label>
+          </div>
+          <div role="radiogroup" aria-label="Units" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
+            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+              <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
+            </label>
+            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
+              <input type="radio" name="units" value="m" class="sr-only" /> Meters
+            </label>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-3 items-end gap-2 sm:gap-3">
+          <div>
+            <label for="length" class="label">Length</label>
+            <div class="relative">
+              <input id="length" type="number" inputmode="decimal" min="0" step="any" value="20" class="field pr-9" aria-describedby="length-err" />
+              <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+            </div>
+          </div>
+          <div>
+            <label for="width" class="label">Width</label>
+            <div class="relative">
+              <input id="width" type="number" inputmode="decimal" min="0" step="any" value="20" class="field pr-9" aria-describedby="length-err" />
+              <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+            </div>
+          </div>
+          <div>
+            <label for="ceiling" class="label">Ceiling</label>
+            <div class="relative">
+              <input id="ceiling" type="number" inputmode="decimal" min="0" step="any" value="8" class="field pr-9" aria-describedby="ceiling-err" />
+              <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+            </div>
+          </div>
+        </div>
+        <p id="length-err" class="mt-1 text-xs text-bad" hidden></p>
+        <p id="ceiling-err" class="mt-1 text-xs text-bad" hidden></p>
+        <p class="hint mt-1"><span data-out="area">400</span> <span data-unit="area">sq ft</span> of floor</p>
+
+        <fieldset class="mt-5">
+          <legend class="label">Your climate</legend>
+          <div class="grid gap-2 sm:grid-cols-3">
+            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="climate" value="cool" class="sr-only" />
+              <span class="block font-semibold text-ink">Cool</span>
+              <span class="block text-xs text-muted">IECC zones 5 to 8: Chicago, Denver, Boston, Minneapolis</span>
+            </label>
+            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="climate" value="mixed" class="sr-only" checked />
+              <span class="block font-semibold text-ink">Mixed</span>
+              <span class="block text-xs text-muted">IECC zones 3 and 4: Atlanta, Dallas, Nashville, Washington, DC</span>
+            </label>
+            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="radio" name="climate" value="hot" class="sr-only" />
+              <span class="block font-semibold text-ink">Hot</span>
+              <span class="block text-xs text-muted">IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="construction" class="label">How the garage is built</label>
+            <select id="construction" class="field" aria-describedby="construction-hint">
+              <option value="finished">Finished: fully insulated</option>
+              <option value="partial">Partly insulated</option>
+              <option value="bare" selected>Bare: no insulation</option>
+            </select>
+            <p id="construction-hint" class="hint mt-1">Finished means insulated walls, ceiling or attic floor, and door. Partly insulated means some of those.</p>
+          </div>
+          <div>
+            <label for="placement" class="label">Attached or detached</label>
+            <select id="placement" class="field">
+              <option value="attached" selected>Attached to the house</option>
+              <option value="detached">Detached</option>
+            </select>
+          </div>
+          <div>
+            <label for="sun" class="label">Sun on the garage</label>
+            <select id="sun" class="field">
+              <option value="shaded">Mostly shaded</option>
+              <option value="average">Some sun</option>
+              <option value="sunny" selected>Afternoon sun on the door</option>
+            </select>
+          </div>
+          <div>
+            <label for="people" class="label">People working inside</label>
+            <input id="people" type="number" inputmode="numeric" min="0" step="1" value="1" class="field" aria-describedby="people-hint" />
+            <p id="people-hint" class="hint mt-1">Adds 600 BTU/h for each person past two.</p>
+          </div>
+          <div>
+            <label for="watts" class="label">Tools and appliances (watts)</label>
+            <input id="watts" type="number" inputmode="numeric" min="0" step="any" value="0" class="field" aria-describedby="watts-hint" />
+            <p id="watts-hint" class="hint mt-1">What runs at the same time, like a freezer or shop lights.</p>
+          </div>
+        </div>
+
+        <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
+      </form>
+    </div>
+
+    <section id="garage-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
+      <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Estimated cooling load</p>
+      <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="btu">17,600</span> <span class="text-2xl font-medium text-body">BTU/h</span></p>
+      <p class="mt-1 text-sm text-body">About <span data-out="tons">1.5</span> tons</p>
+
+      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes"></div>
+      <p class="mt-3 flex items-start gap-2 text-sm text-ink" data-out="insulated"><Icon name="shield-check" size={16} class="mt-0.5 shrink-0 text-ok" /><span></span></p>
+      <p class="mt-3 hidden text-sm font-medium text-ink" data-out="portable"></p>
+
+      <CallCta variant="result" />
+
+      <div class="mt-5">
+        <p class="text-sm font-semibold text-ink">Where the load comes from</p>
+        <ul class="mt-2 space-y-1.5 text-sm" data-out="items"></ul>
+      </div>
+
+      <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
+      <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
+      <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">A preliminary estimate, not a Manual J load calculation. A hot car, an open door, or a dark roof can push the real load higher.</p>
+    </section>
+    <MobileResultBar resultId="garage-result" formId="garage-form" />
+  </section>
+
+  <h2 id="two-car">How many BTU for a 2-car garage?</h2>
+  <p>A bare 20 by 20 ft attached garage in a mixed climate, with afternoon sun on the door and an 8-foot ceiling, needs about 17,600 BTU/h. That points to an 18,000 BTU/h mini split or window unit. Insulate the walls, ceiling, and door of that same garage, and the estimate drops to about 11,000 BTU/h, a size that runs on a standard outlet.</p>
+  <p>Climate moves the number a lot. In a hot climate, the bare garage climbs to about 21,120 BTU/h, past the 18,000 size, so you'd look at a 24,000 BTU/h mini split. Insulated, it needs about 13,200 BTU/h.</p>
+  <p>That spread explains why advice on what size AC for a garage runs anywhere from 10,000 to 24,000 BTU. Most of those answers come from car count alone, and they're all describing different garages.</p>
+
+  <h2 id="chart">Garage AC size chart</h2>
+  <p>Use this chart for a quick starting point. It assumes an attached garage, a mixed climate, some sun, and an 8-foot ceiling. Sun on the door adds about 10%, a hot climate adds about 20%, and a cool climate takes about 20% off.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Garage</th><th>Typical size</th><th>Finished</th><th>Partly insulated</th><th>Bare</th></tr></thead>
+      <tbody>
+        {chart.map((c) => <tr><td>{c.label}</td><td>{c.size}</td><td>{c.finished} BTU/h</td><td>{c.partial} BTU/h</td><td>{c.bare} BTU/h</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>Your own garage may not match these sizes. Deep tandem bays, 10-foot ceilings, and workshops full of tools all change the answer, so use the calculator for the real number.</p>
+
+  <h2 id="method">Inside the garage AC size calculator</h2>
+  <p>Our calculator begins with the <a href="https://www.energystar.gov/products/room_air_conditioners" rel="noopener">sizing chart from ENERGY STAR</a>, the same chart behind most room estimates. A 400 sq ft floor starts at 10,000 BTU/h. Then it adjusts the number in this order:</p>
+  <ol>
+    <li><strong>Climate:</strong> 20% less for cool climates and 20% more for hot ones.</li>
+    <li><strong>Construction:</strong> no change for a finished garage, 30% more for one that's partly insulated, and 60% more for a bare one.</li>
+    <li><strong>Detached:</strong> 10% more, since sun and outdoor air reach every wall.</li>
+    <li><strong>Ceiling height:</strong> about 6% more for each foot above 8 feet.</li>
+    <li><strong>Sun:</strong> 10% less for a shaded garage and 10% more for afternoon sun on the door.</li>
+    <li><strong>People and tools:</strong> 600 BTU/h for each person past two, and 3.412 BTU/h for each watt of equipment running at once.</li>
+  </ol>
+  <p>The sun and people figures come from ENERGY STAR. The climate, construction, detached, and ceiling factors are our own simplified assumptions, based on how much faster heat gets through bare walls, a steel door, and an open roof. A garage BTU calculator can't see your actual roof or door, so treat the result as a starting point.</p>
+
+  <h2 id="why-hotter">Why a garage needs more cooling than a bedroom</h2>
+  <p>A bedroom of the same floor size sits inside insulated walls, under an insulated attic, with a window or two. A garage breaks most of those rules at once.</p>
+  <ul>
+    <li><strong>The door.</strong> A thin steel door facing west can get too hot to touch by late afternoon, and an uninsulated one slows heat about as well as a single pane of glass.</li>
+    <li><strong>The roof.</strong> Many garages have no insulation overhead, or open rafters under a dark roof.</li>
+    <li><strong>The car.</strong> A car you just drove brings a hot engine and hot brakes inside. Leave the door open for a few minutes after you park, or let the car cool in the driveway first.</li>
+    <li><strong>The work.</strong> Compressors, saws, chargers, and shop lights all turn electricity into heat. A 1,500-watt load adds about 5,100 BTU/h.</li>
+    <li><strong>Air leaks.</strong> Gaps around the door and every trip in and out let hot air back in.</li>
+  </ul>
+  <p>Picture a bare 2-car workshop with three people and 1,500 watts of tools running. It comes out near 23,318 BTU/h, which calls for a 24,000 BTU/h mini split.</p>
+
+  <h2 id="insulate">Insulate first or buy a bigger unit?</h2>
+  <p>Insulate first if you can. An uninsulated garage asks the air conditioner to fight heat that insulation would stop at the wall. In our 2-car example, insulating takes the estimate from about 17,600 to 11,000 BTU/h. That's one size class smaller, often a cheaper unit, and lower bills every summer.</p>
+  <p>Work in this order: what's above the garage, then the door, then the walls. Seal the gaps around the door with new weatherstripping and a bottom seal. A partly insulated 2-car garage with sun on the door still comes out near 14,300 BTU/h, so each step counts.</p>
+  <p>The result panel shows your garage both ways. If the finished number fits a unit you'd rather buy, that tells you where the money should go.</p>
+
+  <h2 id="types">Which type of AC works best in a garage?</h2>
+  <h3>Mini split</h3>
+  <p>A ductless mini split is the best fit for most garages you'll use often. It's quiet, it mounts high on the wall, and most models also heat. Garage mini split size works like any single room: pick the head size at or just above your estimate. Our <a href="/mini-split-size-calculator/">ductless head sizing</a> tool covers a garage that shares a system with other rooms.</p>
+  <h3>Window or through-the-wall unit</h3>
+  <p>A window unit is the cheapest way to cool a garage that already has a window, and it doesn't need a refrigerant line. Many garage windows are too small or the wrong shape, though. A through-the-wall unit solves that with a sleeve cut into the wall.</p>
+  <h3>Portable unit</h3>
+  <p>A portable unit suits a small, insulated garage or a few hot hours at a workbench. Check its SACC rating, the newer and lower number on the box, and choose a dual-hose model. Our <a href="/portable-ac-size-calculator/">portable AC calculator</a> compares that rating with your load.</p>
+
+  <h2 id="power">Power: 115 volts, 230 volts, and circuits</h2>
+  <p>Your garage outlet may decide the unit before the BTU number does. Air conditioners up to about 12,000 BTU/h commonly plug into a standard 115-volt outlet. At 14,000 to 15,000 BTU/h, you'll find both 115-volt and 230-volt models. At 18,000 BTU/h and up, expect a 230-volt circuit.</p>
+  <p>Many garage outlets also feed lights, a freezer, or the door opener. A compressor that shares that circuit can trip the breaker on a hot afternoon. Plan on a dedicated circuit for any mini split and for larger window units, and have an electrician check your panel first.</p>
+
+  <h2 id="safety">Safety: carbon monoxide and a hot car</h2>
+  <p>An air conditioner controls temperature. It doesn't remove exhaust. Never run a car, generator, or gas tool in a closed garage, even with the AC on, and keep a working carbon monoxide alarm in the garage and the rooms next to it. If you store fuel or chemicals, keep the space ventilated and follow the labels.</p>
+</CalculatorLayout>
+
+<script>
+  import { calculateGarageLoad, likelyVoltage, GarageError, type Construction } from '../../lib/calc/garage';
+  import { type Climate } from '../../lib/calc/wholeHome';
+  import { type SunExposure } from '../../lib/calc/acSize';
+  import { type LoadItem } from '../../lib/calc/load';
+  import { metersToFeet } from '../../lib/calc/units';
+
+  const form = document.getElementById('garage-form') as HTMLFormElement;
+  const result = document.getElementById('garage-result') as HTMLElement;
+  const out = (k: string) => result.querySelector(`[data-out="${k}"]`) as HTMLElement;
+  const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
+  const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
+  const checked = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value;
+  const VOLT = { '115': 'standard 115-volt outlet', either: '115 or 230 volts (check the label)', '230': '230-volt circuit' } as const;
+
+  const barMain = document.querySelector('[data-mrb-main]') as HTMLElement | null;
+  const barSub = document.querySelector('[data-mrb-sub]') as HTMLElement | null;
+  const setBar = (main: string, sub = 'Your estimate') => {
+    if (barMain) barMain.textContent = main;
+    if (barSub) barSub.textContent = sub;
+  };
+
+  function setError(id: string, msg: string) {
+    const err = document.getElementById(`${id}-err`);
+    if (err) {
+      err.textContent = msg;
+      err.hidden = !msg;
+    }
+  }
+
+  function fail(msg: string) {
+    setBar(msg);
+    out('error').textContent = msg;
+    out('error').classList.remove('hidden');
+    result.classList.add('opacity-60');
+  }
+
+  function num(id: string): number | null {
+    const raw = $(id).value.trim();
+    const v = Number(raw);
+    return raw === '' || !Number.isFinite(v) ? null : v;
+  }
+
+  function row(label: string, value: string) {
+    return `<div class="flex items-center justify-between gap-3 px-4 py-3"><span class="min-w-0 text-sm text-muted">${label}</span><span class="shrink-0 whitespace-nowrap text-right font-semibold text-ink">${value}</span></div>`;
+  }
+
+  const pair = (lower: number | null, upper: number | null) =>
+    [lower, upper].filter((s, i, a): s is number => s !== null && a.indexOf(s) === i).map(n0).join(' or ');
+
+  function showItems(items: LoadItem[], total: number) {
+    out('items').innerHTML =
+      items
+        .map((i) => {
+          const sign = i.key === 'base' ? '' : i.btu >= 0 ? '+' : '−';
+          return `<li class="flex items-center justify-between gap-3"><span class="min-w-0 truncate">${i.label}</span><span class="shrink-0 font-medium text-ink">${sign}${n0(Math.abs(i.btu))}</span></li>`;
+        })
+        .join('') + `<li class="flex justify-between gap-3 border-t border-heat-600/20 pt-1.5 font-semibold text-ink"><span>Total</span><span>${n0(total)} BTU/h</span></li>`;
+  }
+
+  function syncUnits() {
+    const metric = checked('units') === 'm';
+    form.querySelectorAll<HTMLElement>('[data-unit="len"]').forEach((el) => (el.textContent = metric ? 'm' : 'ft'));
+    form.querySelectorAll<HTMLElement>('[data-unit="area"]').forEach((el) => (el.textContent = metric ? 'sq m' : 'sq ft'));
+  }
+
+  function run() {
+    syncUnits();
+    out('error').classList.add('hidden');
+    out('note').classList.add('hidden');
+    result.classList.remove('opacity-60');
+    setError('length', '');
+    setError('ceiling', '');
+
+    const metric = checked('units') === 'm';
+    const toFt = (v: number) => (metric ? metersToFeet(v) : v);
+    const l = num('length');
+    const w = num('width');
+    if (l === null || w === null || l <= 0 || w <= 0) {
+      setError('length', 'Enter a length and width greater than zero.');
+      return fail('Check the garage size.');
+    }
+    const areaSqft = toFt(l) * toFt(w);
+    (form.querySelector('[data-out="area"]') as HTMLElement).textContent = metric ? (l * w).toFixed(1) : n0(areaSqft);
+    const c = num('ceiling');
+    const ceilingFt = c === null ? NaN : metric ? Math.round(metersToFeet(c) * 10) / 10 : c;
+    if (!(ceilingFt >= 7 && ceilingFt <= 20)) {
+      setError('ceiling', metric ? 'Enter a ceiling between 2.1 and 6.1 m.' : 'Enter a ceiling between 7 and 20 ft.');
+      return fail('Check the ceiling height.');
+    }
+    const people = num('people');
+    const watts = num('watts');
+
+    try {
+      const r = calculateGarageLoad({
+        areaSqft,
+        ceilingFt,
+        climate: checked('climate') as Climate,
+        construction: $<HTMLSelectElement>('construction').value as Construction,
+        detached: $<HTMLSelectElement>('placement').value === 'detached',
+        sun: $<HTMLSelectElement>('sun').value as SunExposure,
+        occupants: people === null ? 0 : Math.max(0, Math.round(people)),
+        watts: watts === null ? 0 : watts,
+      });
+      out('btu').textContent = n0(r.totalBtu);
+      out('tons').textContent = (r.totalBtu / 12000).toFixed(1);
+      showItems(r.items, r.totalBtu);
+
+      const split = pair(r.miniSplit.lower, r.miniSplit.upper);
+      const win = pair(r.window.lower, r.window.upper);
+      const next = r.miniSplit.upper ?? r.window.upper;
+      out('sizes').innerHTML =
+        row('Mini split', r.miniSplit.upper === null ? 'Above 36,000 BTU/h' : `${split} BTU/h`) +
+        row('Window unit', r.window.upper === null ? 'Above 24,000 BTU/h' : `${win} BTU/h`) +
+        row('Likely power', next ? VOLT[likelyVoltage(next)] : '230-volt circuit');
+      setBar(`${n0(r.totalBtu)} BTU/h`, split ? `Mini split ${split}` : 'Your estimate');
+
+      const ins = out('insulated').querySelector('span') as HTMLElement;
+      const saved = r.totalBtu - r.finishedBtu;
+      ins.innerHTML =
+        saved > 1
+          ? `<strong>Fully insulated:</strong> about ${n0(r.finishedBtu)} BTU/h, ${n0(saved)} BTU/h less.`
+          : '<strong>Already finished:</strong> insulating further won\'t change this estimate.';
+
+      const port = out('portable');
+      port.textContent = r.portableOk
+        ? 'A portable unit can cover this load if its SACC rating meets the estimate.'
+        : `This is more than most portable units deliver. Look at a mini split${r.window.upper === null ? '' : ' or a window unit'} instead.`;
+      port.classList.remove('hidden');
+
+      if (r.miniSplit.upper === null) {
+        out('note').textContent = 'Above 36,000 BTU/h, garages usually need two indoor units or a ducted system. Ask for a load calculation.';
+        out('note').classList.remove('hidden');
+      }
+    } catch (e) {
+      if (e instanceof GarageError) return fail(e.message);
+      throw e;
+    }
+  }
+
+  // Presets fill length and width; typing your own size switches to Custom.
+  form.querySelectorAll<HTMLInputElement>('input[name="preset"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      if (!el.dataset.length) return;
+      const metric = checked('units') === 'm';
+      const f = metersToFeet(1);
+      const conv = (v: number) => (metric ? String(Math.round((v / f) * 100) / 100) : String(v));
+      $('length').value = conv(Number(el.dataset.length));
+      $('width').value = conv(Number(el.dataset.width));
+    }),
+  );
+  ['length', 'width'].forEach((id) =>
+    $(id).addEventListener('input', () => {
+      (form.querySelector('input[name="preset"][value="custom"]') as HTMLInputElement).checked = true;
+    }),
+  );
+
+  let lastUnits = checked('units');
+  form.querySelectorAll('input[name="units"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const next = checked('units');
+      if (next === lastUnits) return;
+      const toM = next === 'm';
+      const f = metersToFeet(1);
+      ['length', 'width', 'ceiling'].forEach((id) => {
+        const v = Number($(id).value);
+        if ($(id).value !== '' && Number.isFinite(v)) $(id).value = String(Math.round((toM ? v / f : v * f) * 100) / 100);
+      });
+      lastUnits = next;
+    }),
+  );
+
+  form.addEventListener('input', run);
+  form.addEventListener('change', run);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run();
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  run();
+</script>

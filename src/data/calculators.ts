@@ -124,6 +124,15 @@ export const calculators: Calculator[] = [
     keywords: ['central air', 'central ac', 'replacement', 'model number', 'cfm', 'tons', 'split system'],
   },
   {
+    slug: 'garage-ac-size-calculator',
+    name: 'Garage AC Size Calculator',
+    short: 'Size an AC for a garage, workshop, or home gym.',
+    category: 'cooling',
+    live: true,
+    popular: true,
+    keywords: ['garage', 'workshop', 'uninsulated', '2 car garage', 'btu', 'mini split', 'detached'],
+  },
+  {
     slug: 'btu-to-tons-converter',
     name: 'BTU to Tons Converter',
     short: 'Switch between BTU per hour, tons, watts, and kilowatts.',

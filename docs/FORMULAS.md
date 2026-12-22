@@ -90,3 +90,12 @@ Site choices, not from ENERGY STAR:
 - Size check (`checkSystem`): ratio = system ÷ round(load). Under 1.0 = under; up to 1.15 (Manual S cooling limit) = close; above = over.
 - Airflow (`airflowForBtu`): tons × 350 / 400 / 450 CFM.
 - Page examples (tested): 1,600 sq ft mixed good 8 ft = 36,000 (3 tons); 4-ton = 133%, +12,000; 9 ft = 38,250; 1,500 mixed average = 37,500, 3-ton 96% (−1,500), 3.5-ton 112%; 1,800 hot average = 54,000 (4.5 tons), 5-ton 111%.
+
+## Garage AC Size Calculator
+
+- Base: ENERGY STAR room chart by floor area (higher row at boundaries).
+- Steps: climate (0.8/1/1.2) × construction (finished 1.0, partial 1.3, bare 1.6; site assumption) × detached 1.1 (site assumption) × ceiling `1 + 0.5 × (h/8 − 1)` × sun (0.9/1/1.1, ENERGY STAR); then + 600 per person past two + watts × 3.412.
+- Finished what-if: same steps with construction 1.0.
+- Presets: 1-car 12×22 (264 sq ft), 2-car 20×20 (400), 3-car 32×22 (704).
+- Nearby sizes: window ladder and mini split heads. Portable flag above 12,000 BTU/h. Voltage: ≤12,000 → 115 V; ≤15,000 → either; above → 230 V.
+- Page examples (tested): bare 2-car mixed sunny 17,600 / finished 11,000; hot 21,120 / 13,200; partial 14,300; workshop (3 people, 1,500 W) 23,318; 10 ft ceiling average sun 18,000; bare 1-car 11,200 / 7,000; bare detached 3-car 31,680 / 19,800; chart rows 7,000/9,100/11,200, 10,000/13,000/16,000, 18,000/23,400/28,800.
