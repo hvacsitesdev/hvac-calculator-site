@@ -102,13 +102,13 @@ Site choices, not from ENERGY STAR:
 
 ## RV AC Size Calculator (`src/lib/calc/rv.ts`)
 
-- Area: inside length × width + 30 sq ft per open slide-out (site assumption).
+- Area: inside length × width + slides × slide floor (entered length × depth, or 30 sq ft default; site assumption).
 - Base: area × camping rate (mild 40, warm 50, hot 60, desert 70 BTU/h per sq ft; site assumption).
 - Steps: insulation (four-season 0.85, standard 1.0, thin 1.15; site assumption) × sun (0.9/1/1.1, ENERGY STAR); then + 600 per person past two (ENERGY STAR).
-- Setup: smallest of 11,000 / 13,500 / 15,000 at or above the rounded load; above 15,000 the smallest pair of 13,500+13,500, 15,000+13,500, 15,000+15,000; above 30,000 "three or more". Loads up to 16,500 get a "one unit may keep up" note.
+- Setup: smallest of 11,000 / 13,500 / 15,000 at or above the rounded load; above 15,000 the smallest pair of 13,500+13,500, 15,000+13,500, 15,000+15,000; above 30,000 "three or more". Loads up to 16,500 get a "one unit may keep up" note. Single units with under 5% headroom get a near-capacity note. Loads below 11,000 show "11,000 BTU/h or smaller" with a variable-speed / lower capacity note. Headline rounds to the nearest 100.
 - Power: outlet 1,800 W, 30 A 3,600 W, 50 A 12,000 W. One unit: 30 A and 50 A ok, outlet and generator need a soft start. Two units: 50 A ok, 30 A needs soft starts, outlet no, generator check.
 - Presets (inside ft): travel trailer 26×8, fifth wheel 32×8 + 2 slides, toy hauler 22×8 + 1, Class A 33×8 + 2, Class C 22×7.5 + 1, Class B 16×6.
-- Page examples (tested): 26×8 hot full sun 4 people 14,928 → 15,000; warm 12,640 → 13,500; shaded 12,432; fifth wheel 316 sq ft 22,056 → two 13,500; Class B 6,336; thin desert 19,618; each slide hot full sun +1,980; chart rows at 8 ft wide, standard, partial sun, 2 people.
+- Page examples (tested): 26×8 hot full sun 4 people 14,928 → 15,000; warm 12,640 → 13,500; shaded 12,432; fifth wheel 316 sq ft 22,056 → two 13,500; Class B 6,336; thin desert 19,618; each slide hot full sun +1,980; chart rows at 8 ft wide, standard, partial sun, 2 people; 30 sq ft slide in hot = 1,800 before adjustments; two 12×3 slides = 280 sq ft.
 
 ## ZIP code climate lookup
 

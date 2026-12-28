@@ -52,6 +52,9 @@ export const POWER_WATTS: Record<Exclude<PowerSource, 'generator'>, number> = {
 /** Loads up to this share of one 15,000 BTU/h unit get a note that one unit may still cope. */
 export const NEAR_SINGLE_LIMIT = 1.1;
 
+/** Single-unit results with less than this share of headroom get a near-capacity note. */
+export const TIGHT_MARGIN = 1.05;
+
 export class RvError extends Error {}
 
 export interface RvInput {
@@ -62,6 +65,8 @@ export interface RvInput {
   insulation: RvInsulation;
   sun: SunExposure;
   occupants: number;
+  /** Floor added by each open slide, sq ft. Defaults to SLIDE_SQFT. */
+  slideSqft?: number;
 }
 
 export interface RvSetup {
@@ -76,6 +81,8 @@ export interface RvSetup {
   smaller: number | null;
   /** Load is only a little above one 15,000 BTU/h unit (up to 10% over). */
   nearSingle: boolean;
+  /** A single unit's nominal capacity is less than 5% above the load. */
+  tight: boolean;
 }
 
 export interface RvResult {
@@ -91,8 +98,8 @@ function step(items: LoadItem[], running: number, factor: number, key: string, l
   return next;
 }
 
-export function rvArea(lengthFt: number, widthFt: number, slides: number): number {
-  return lengthFt * widthFt + slides * SLIDE_SQFT;
+export function rvArea(lengthFt: number, widthFt: number, slides: number, slideSqft = SLIDE_SQFT): number {
+  return lengthFt * widthFt + slides * slideSqft;
 }
 
 export function rooftopSetup(loadBtu: number): RvSetup {
@@ -107,26 +114,28 @@ export function rooftopSetup(loadBtu: number): RvSetup {
       beyondTwo: false,
       smaller: i > 0 ? ROOFTOP_SIZES[i - 1] : null,
       nearSingle: false,
+      tight: load >= ROOFTOP_SIZES[0] && single < load * TIGHT_MARGIN,
     };
   }
   const top = ROOFTOP_SIZES[ROOFTOP_SIZES.length - 1];
   const nearSingle = load <= top * NEAR_SINGLE_LIMIT;
   const pair = TWO_UNIT_SETUPS.find(([a, b]) => a + b >= load);
-  if (pair) return { units: [...pair], totalBtu: pair[0] + pair[1], belowSmallest: false, beyondTwo: false, smaller: null, nearSingle };
-  return { units: [], totalBtu: 0, belowSmallest: false, beyondTwo: true, smaller: null, nearSingle: false };
+  if (pair) return { units: [...pair], totalBtu: pair[0] + pair[1], belowSmallest: false, beyondTwo: false, smaller: null, nearSingle, tight: false };
+  return { units: [], totalBtu: 0, belowSmallest: false, beyondTwo: true, smaller: null, nearSingle: false, tight: false };
 }
 
 export function calculateRvLoad(input: RvInput): RvResult {
-  const { lengthFt, widthFt, slides, conditions, insulation, sun, occupants } = input;
+  const { lengthFt, widthFt, slides, conditions, insulation, sun, occupants, slideSqft = SLIDE_SQFT } = input;
   if (!Number.isFinite(lengthFt) || lengthFt <= 0 || lengthFt > 45) throw new RvError('Enter an interior length between 1 and 45 ft.');
   if (!Number.isFinite(widthFt) || widthFt <= 0 || widthFt > 10) throw new RvError('Enter an interior width between 1 and 10 ft.');
   if (!Number.isInteger(slides) || slides < 0 || slides > MAX_SLIDES) throw new RvError(`Enter 0 to ${MAX_SLIDES} open slide-outs.`);
+  if (!Number.isFinite(slideSqft) || slideSqft <= 0 || slideSqft > 150) throw new RvError('Enter a slide size between 1 and 150 sq ft.');
   if (!(conditions in CAMP_RATE)) throw new RvError('Choose where you camp.');
   if (!(insulation in RV_INSULATION_FACTOR)) throw new RvError('Choose the insulation level.');
   if (!(sun in SUN_FACTOR)) throw new RvError('Choose a sun exposure option.');
   if (!Number.isInteger(occupants) || occupants < 0 || occupants > 12) throw new RvError('Enter 0 to 12 people.');
 
-  const areaSqft = rvArea(lengthFt, widthFt, slides);
+  const areaSqft = rvArea(lengthFt, widthFt, slides, slideSqft);
   const base = areaSqft * CAMP_RATE[conditions];
   const items: LoadItem[] = [{ key: 'base', label: 'Floor area and conditions', btu: base, source: 'estimate' }];
   let running = base;
@@ -150,4 +159,9 @@ export function powerCheck(units: number, source: PowerSource): PowerStatus {
   if (source === '30a') return units === 1 ? 'ok' : units === 2 ? 'soft-start' : 'no';
   if (source === 'outlet') return units === 1 ? 'soft-start' : 'no';
   return units === 1 ? 'soft-start' : 'check';
+}
+
+/** Headline value: the load rounded to the nearest 100 BTU/h, since the factors are approximate. */
+export function roundLoad(btu: number): number {
+  return Math.round(btu / 100) * 100;
 }

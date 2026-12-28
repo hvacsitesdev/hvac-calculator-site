@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateRvLoad, rooftopSetup, powerCheck, rvArea, RV_PRESETS, RvError, POWER_WATTS, type RvInput } from '../rv';
+import { calculateRvLoad, rooftopSetup, roundLoad, powerCheck, rvArea, RV_PRESETS, RvError, POWER_WATTS, type RvInput } from '../rv';
 
 const rv = (o: Partial<RvInput> = {}) =>
   calculateRvLoad({
@@ -113,5 +113,26 @@ describe('errors', () => {
 describe('slide-out FAQ', () => {
   it('each open slide adds about 1,980 BTU/h in hot weather with full sun', () => {
     expect(r(rv({ slides: 1 }).totalBtu - rv().totalBtu)).toBe(1980);
+  });
+});
+
+describe('review additions', () => {
+  it('a 30 sq ft slide in hot weather adds 1,800 BTU/h before insulation and sun', () => {
+    const a = rv({ slides: 1, sun: 'average' }).items[0].btu - rv({ sun: 'average' }).items[0].btu;
+    expect(r(a)).toBe(1800);
+  });
+  it('uses entered slide sizes: two 12 by 3 ft slides add 72 sq ft', () => {
+    expect(rv({ slides: 2, slideSqft: 36 }).areaSqft).toBe(280);
+    expect(() => rv({ slides: 1, slideSqft: 0 })).toThrow(RvError);
+  });
+  it('flags a single unit with under 5% headroom', () => {
+    expect(rv().setup.tight).toBe(true);
+    expect(rv({ conditions: 'warm' }).setup.tight).toBe(false);
+    expect(rv({ lengthFt: 16, widthFt: 6, occupants: 2 }).setup.tight).toBe(false);
+  });
+  it('rounds the headline to the nearest 100', () => {
+    expect(roundLoad(14928)).toBe(14900);
+    expect(roundLoad(22056)).toBe(22100);
+    expect(roundLoad(6336)).toBe(6300);
   });
 });
