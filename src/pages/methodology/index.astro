@@ -52,6 +52,10 @@ const n = (v: number) => v.toLocaleString('en-US');
   <p>The garage calculator uses the same ENERGY STAR room chart as a starting point. Because that chart wasn't developed for garages, we apply estimated adjustments that are our own assumptions, not established engineering values: no change for a finished garage, 30% more for one that's partly insulated, 60% more for a bare one, and 10% more for a detached garage. Sun (10% either way), 600 BTU/h for each person past two, and 3.412 BTU/h per running watt work as they do in a room.</p>
   <p>The result also shows the same garage fully insulated, as an estimated load, not a promise of energy savings. Its electrical note is general: many smaller window and portable units run on 115 volts, larger units commonly need 208/230 volts, and mini split requirements vary by model. The calculator doesn't estimate the latent (moisture) load or heat from an open garage door.</p>
 
+  <h2>RV adjustments</h2>
+  <p>RVs don't follow the ENERGY STAR room chart, so the RV calculator uses its own rates, which are our assumptions rather than published values. It multiplies interior floor area, plus about 30 sq ft for each open slide-out, by 40, 50, 60, or 70 BTU/h per sq ft for mild, warm, hot, or desert camping conditions. Insulation then takes off 15% for a four-season package or adds 15% for older, thin walls. Sun (10% either way) and 600 BTU/h for each person past two follow ENERGY STAR room guidance.</p>
+  <p>The setup it shows is the smallest common rooftop size (11,000, 13,500, or 15,000 BTU/h) at or above the load, or the smallest pair of 13,500 and 15,000 units when one isn't enough. Its power note uses 120 volts times the hookup's amps (about 1,800 watts for a 15 amp outlet, 3,600 for 30 amp, and 12,000 for 50 amp service with two legs), plus published soft start and generator experience. Actual starting and running watts vary by unit, so check the manufacturer's ratings.</p>
+
   <h2>Central AC system checks</h2>
   <p>The central AC calculator adds three checks to the whole-home estimate:</p>
   <ul>
@@ -90,6 +94,7 @@ const n = (v: number) => v.toLocaleString('en-US');
     <li>ENERGY STAR, <a href="https://www.energystar.gov/products/heating_cooling/heat_pumps_air_source/key_product_criteria" rel="noopener">air-source heat pump key product criteria</a> (cold-climate capacity at 5°F)</li>
     <li>Air Conditioning Contractors of America (ACCA), Manual J and <a href="https://www.acca.org/standards/manual-s" rel="noopener">Manual S</a></li>
     <li>Air-Conditioning, Heating, and Refrigeration Institute (AHRI), <a href="https://www.ahridirectory.org/" rel="noopener">Directory of Certified Product Performance</a></li>
+    <li>Camping World, <a href="https://blog.campingworld.com/gear-and-accessories/rv-ac-soft-start/" rel="noopener">RV AC soft start benefits</a> (generator size for one 13,500 BTU/h rooftop unit)</li>
     <li>Pacific Northwest National Laboratory for the U.S. Department of Energy, <a href="https://basc.pnnl.gov/guide-determining-climate-zone-county-data-files" rel="noopener">climate zone by county data</a>, used for the climate map and the ZIP code lookup. ZIP codes are matched to counties with open ZIP code data; a PO box or business ZIP takes the zone of the nearest ZIP in the same state.</li>
   </ul>
   <p>Found a number that looks wrong? Please <a href="/contact/">tell us</a>.</p>

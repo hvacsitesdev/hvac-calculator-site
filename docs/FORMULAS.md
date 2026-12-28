@@ -100,6 +100,16 @@ Site choices, not from ENERGY STAR:
 - Nearby sizes: window ladder and mini split heads (shopping references). Portable flag above 12,000 BTU/h. Typical electrical label: ≤12,000 → "Often 115 V"; ≤15,000 → "115 V or 208/230 V"; above → "Usually 208/230 V".
 - Page examples (tested): bare 2-car mixed sunny 17,600 / finished 11,000; hot 21,120 / 13,200; partial 14,300; workshop (3 people, 1,500 W) 23,318; 10 ft ceiling average sun 18,000; bare 1-car 11,200 / 7,000; bare detached 3-car 31,680 / 19,800; chart rows 7,000/9,100/11,200, 10,000/13,000/16,000, 18,000/23,400/28,800.
 
+## RV AC Size Calculator (`src/lib/calc/rv.ts`)
+
+- Area: inside length × width + 30 sq ft per open slide-out (site assumption).
+- Base: area × camping rate (mild 40, warm 50, hot 60, desert 70 BTU/h per sq ft; site assumption).
+- Steps: insulation (four-season 0.85, standard 1.0, thin 1.15; site assumption) × sun (0.9/1/1.1, ENERGY STAR); then + 600 per person past two (ENERGY STAR).
+- Setup: smallest of 11,000 / 13,500 / 15,000 at or above the rounded load; above 15,000 the smallest pair of 13,500+13,500, 15,000+13,500, 15,000+15,000; above 30,000 "three or more". Loads up to 16,500 get a "one unit may keep up" note.
+- Power: outlet 1,800 W, 30 A 3,600 W, 50 A 12,000 W. One unit: 30 A and 50 A ok, outlet and generator need a soft start. Two units: 50 A ok, 30 A needs soft starts, outlet no, generator check.
+- Presets (inside ft): travel trailer 26×8, fifth wheel 32×8 + 2 slides, toy hauler 22×8 + 1, Class A 33×8 + 2, Class C 22×7.5 + 1, Class B 16×6.
+- Page examples (tested): 26×8 hot full sun 4 people 14,928 → 15,000; warm 12,640 → 13,500; shaded 12,432; fifth wheel 316 sq ft 22,056 → two 13,500; Class B 6,336; thin desert 19,618; each slide hot full sun +1,980; chart rows at 8 ft wide, standard, partial sun, 2 people.
+
 ## ZIP code climate lookup
 
 - Data: `public/data/zip-climate.json` (about 5.6 KB gzipped), built from zipcodes-nrviens (ZIP → county FIPS, BSD-2-Clause) and DOE county IECC zones. Renamed counties mapped (46113 → 46102, 02270 → 02158). ZIPs with no county take the nearest matched ZIP's zone in the same state (within ~0.5°). Military and territory ZIPs are left out.

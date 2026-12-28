@@ -133,6 +133,15 @@ export const calculators: Calculator[] = [
     keywords: ['garage', 'workshop', 'uninsulated', '2 car garage', 'btu', 'mini split', 'detached'],
   },
   {
+    slug: 'rv-ac-size-calculator',
+    name: 'RV AC Size Calculator',
+    short: 'Pick a rooftop size, one unit or two, and check your power.',
+    category: 'cooling',
+    live: true,
+    popular: true,
+    keywords: ['rv', 'camper', 'travel trailer', 'fifth wheel', 'rooftop', '13500', '15000', '30 amp', 'generator'],
+  },
+  {
     slug: 'btu-to-tons-converter',
     name: 'BTU to Tons Converter',
     short: 'Switch between BTU per hour, tons, watts, and kilowatts.',

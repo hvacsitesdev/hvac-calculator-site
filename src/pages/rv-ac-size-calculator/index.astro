@@ -1,0 +1,512 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import CallCta from '../../components/CallCta.astro';
+import Icon from '../../components/Icon.astro';
+import MobileResultBar from '../../components/MobileResultBar.astro';
+import CalcFrame from '../../components/tool/CalcFrame.astro';
+import FormSection from '../../components/tool/FormSection.astro';
+import UnitsToggle from '../../components/tool/UnitsToggle.astro';
+import ResultCard from '../../components/tool/ResultCard.astro';
+import { calculateRvLoad, RV_PRESETS, type CampConditions, type RvType } from '../../lib/calc/rv';
+
+const n = (v: number) => Math.round(v).toLocaleString('en-US');
+
+const types: { key: RvType; label: string }[] = [
+  { key: 'travel-trailer', label: 'Travel trailer' },
+  { key: 'fifth-wheel', label: 'Fifth wheel' },
+  { key: 'toy-hauler', label: 'Toy hauler' },
+  { key: 'class-a', label: 'Class A motorhome' },
+  { key: 'class-c', label: 'Class C motorhome' },
+  { key: 'class-b', label: 'Class B camper van' },
+];
+
+const conditions: { value: CampConditions; label: string; note: string; color: string }[] = [
+  { value: 'mild', label: 'Mild', note: 'Highs below 85°F', color: '#6f8fe2' },
+  { value: 'warm', label: 'Warm', note: 'Highs 85 to 95°F', color: '#5db387' },
+  { value: 'hot', label: 'Hot', note: 'Highs 95 to 105°F', color: '#f0954a' },
+  { value: 'desert', label: 'Desert', note: 'Highs above 105°F', color: '#d9534f' },
+];
+
+const chartRows: { length: number; slides: number }[] = [
+  { length: 16, slides: 0 },
+  { length: 20, slides: 0 },
+  { length: 24, slides: 0 },
+  { length: 28, slides: 0 },
+  { length: 32, slides: 0 },
+  { length: 32, slides: 2 },
+];
+const chart = chartRows.map(({ length, slides }) => {
+  const cells = conditions.map((c) => {
+    const x = calculateRvLoad({ lengthFt: length, widthFt: 8, slides, conditions: c.value, insulation: 'standard', sun: 'average', occupants: 2 });
+    return { load: n(x.totalBtu), setup: x.setup.units.length === 2 ? 'Two units' : `One ${n(x.setup.units[0])}` };
+  });
+  const area = length * 8 + slides * 30;
+  return { label: `${length} ft${slides ? ` + ${slides} slides` : ''}`, area: `${area} sq ft`, cells };
+});
+
+const faqs = [
+  {
+    q: 'What size AC do I need for my RV?',
+    a: 'Most RVs need one 13,500 or 15,000 BTU/h rooftop unit, and bigger rigs with slide-outs often need two. Your interior floor area and summer heat decide which. A trailer with 26 by 8 ft of living space, in hot weather with full sun and four people aboard, needs about 14,928 BTU/h.',
+  },
+  {
+    q: 'What size AC do I need for a 30 ft travel trailer?',
+    a: "A 30 ft trailer usually has about 26 ft of living space inside. In hot weather with full sun and four people, it needs about 14,928 BTU/h, so a 15,000 BTU/h unit fits. If you mostly camp where highs stay between 85 and 95°F, a 13,500 covers the roughly 12,640 BTU/h it needs.",
+  },
+  {
+    q: 'Is a 15,000 BTU RV AC better than a 13,500?',
+    a: "It isn't better, just bigger. It gives about 11% more cooling and usually draws a little more power. Choose it when your estimate lands above 13,500 BTU/h, or when you often camp in the desert or the Deep South. If 13,500 already covers your load, the smaller unit is easier on a generator.",
+  },
+  {
+    q: 'Can I run two air conditioners on 30 amp service?',
+    a: 'Usually not without help. A 30 amp hookup supplies about 3,600 watts, and two rooftop units starting together pull more than that for a moment. With a soft start on each unit, many owners run both, but they keep the microwave, electric water heater, and other big loads off at the same time.',
+  },
+  {
+    q: 'What size generator do I need to run my RV AC?',
+    a: "Without a soft start, plan on at least 3,500 watts for one 13,500 BTU/h unit. With a soft start, many owners run one unit on a 2,000 to 2,200 watt inverter generator. Hot weather and high altitude reduce a generator's output, so leave some margin and check your unit's starting and running watts.",
+  },
+  {
+    q: 'Do slide-outs change the AC size I need?',
+    a: 'Yes. Each open slide adds about 30 sq ft of floor plus more wall and window area. In hot weather with full sun, our calculator adds about 1,980 BTU/h for every slide you open. A rig that stays cool with the slides in can fall behind once they are all out.',
+  },
+  {
+    q: 'Can I run my RV AC on a regular household outlet?',
+    a: "Sometimes. A 15 amp outlet supplies about 1,800 watts, and the start-up surge of a rooftop unit often trips that breaker. A soft start often lets one unit run on a 15 or 20 amp outlet with little else on. Use a short, heavy gauge extension cord rated for the load, never a thin household cord.",
+  },
+  {
+    q: 'Will a bigger AC cool my RV faster?',
+    a: "It will drop the temperature faster, but an oversized unit shuts off before it pulls much moisture out of the air. The RV ends up cool and clammy. Buy the size your load calls for, and add a second unit for a long rig rather than one oversized one.",
+  },
+];
+---
+
+<CalculatorLayout
+  slug="rv-ac-size-calculator"
+  title="RV AC Size Calculator: One AC or Two for Your Camper?"
+  description="Use our RV AC size calculator to see if one 13,500 or 15,000 BTU rooftop unit is enough, when you need two, and whether your 30 amp power can run them."
+  h1="RV AC Size Calculator"
+  faqs={faqs}
+>
+  <p slot="intro">
+    Rooftop air conditioners on most RVs come in only a few sizes, so the real question is which one, and how many. This RV AC size calculator works from your rig's interior living space and the heat where you camp, then adjusts for insulation, sun, and people. You get an estimated cooling load in British thermal units per hour (BTU/h), a rooftop setup to shop for, and a check on whether your shore power or generator can start it.
+  </p>
+
+  <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start" aria-label="RV AC size calculator">
+    <CalcFrame formId="rv-form" title="RV AC Size Calculator" label="RV AC size calculator">
+      <UnitsToggle slot="units" />
+
+      <FormSection title="Your RV">
+        <label for="rv-type" class="label">RV type</label>
+        <select id="rv-type" class="field" aria-describedby="rv-type-hint">
+          {types.map((t) => (
+            <option value={t.key} selected={t.key === 'travel-trailer'} data-length={RV_PRESETS[t.key].length} data-width={RV_PRESETS[t.key].width} data-slides={RV_PRESETS[t.key].slides}>{t.label}</option>
+          ))}
+          <option value="custom">Custom size</option>
+        </select>
+        <p id="rv-type-hint" class="hint mt-1">Fills in a typical interior size. Change any number to match your rig.</p>
+        <div class="mt-4 grid grid-cols-3 items-end gap-2 sm:gap-3">
+          <div>
+            <label for="length" class="label">Inside length</label>
+            <div class="relative">
+              <input id="length" type="number" inputmode="decimal" min="0" step="any" value="26" class="field pr-9" aria-describedby="length-err length-hint" />
+              <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+            </div>
+          </div>
+          <div>
+            <label for="width" class="label">Inside width</label>
+            <div class="relative">
+              <input id="width" type="number" inputmode="decimal" min="0" step="any" value="8" class="field pr-9" aria-describedby="length-err" />
+              <span data-unit="len" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">ft</span>
+            </div>
+          </div>
+          <div>
+            <label for="slides" class="label">Open slides</label>
+            <input id="slides" type="number" inputmode="numeric" min="0" max="6" step="1" value="0" class="field" aria-describedby="length-err" />
+          </div>
+        </div>
+        <p id="length-err" class="mt-1 text-xs text-bad" hidden></p>
+        <p id="length-hint" class="hint mt-1">Measure the living space inside. Brochure length includes the hitch and bumper.</p>
+        <p class="mt-2 inline-block rounded-md bg-page px-2.5 py-1 text-xs text-body">That's <strong class="text-ink"><span data-out="area">208</span> <span data-unit="area">sq ft</span></strong> of floor, slides included.</p>
+      </FormSection>
+
+      <FormSection title="Where and how you camp">
+        <fieldset>
+          <legend class="label">Typical summer highs where you camp</legend>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {conditions.map((c) => (
+              <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                <input type="radio" name="conditions" value={c.value} class="sr-only" checked={c.value === 'hot'} />
+                <span class="flex items-center gap-2 font-semibold text-ink"><span class="h-2.5 w-2.5 rounded-full" style={`background:${c.color}`} aria-hidden="true" />{c.label}</span>
+                <span class="mt-0.5 block text-xs text-muted">{c.note}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="insulation" class="label">Insulation</label>
+            <select id="insulation" class="field">
+              <option value="four-season">Four-season package</option>
+              <option value="standard" selected>Standard</option>
+              <option value="thin">Older or thin walls</option>
+            </select>
+          </div>
+          <div>
+            <label for="sun" class="label">Sun at your site</label>
+            <select id="sun" class="field">
+              <option value="shaded">Mostly shaded</option>
+              <option value="average">Partial sun</option>
+              <option value="sunny" selected>Full sun</option>
+            </select>
+          </div>
+        </div>
+      </FormSection>
+
+      <FormSection title="People and power">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="people" class="label">People aboard</label>
+            <input id="people" type="number" inputmode="numeric" min="0" max="12" step="1" value="4" class="field" aria-describedby="people-hint" />
+            <p id="people-hint" class="hint mt-1">Adds 600 BTU/h for each person past two.</p>
+          </div>
+          <div>
+            <label for="power" class="label">Your power source</label>
+            <select id="power" class="field">
+              <option value="outlet">Household outlet (15 or 20 amp)</option>
+              <option value="30a" selected>30 amp hookup</option>
+              <option value="50a">50 amp hookup</option>
+              <option value="generator">Generator</option>
+            </select>
+          </div>
+        </div>
+      </FormSection>
+
+      <ResultCard slot="result" id="rv-result" title="Your RV AC estimate">
+        <Fragment slot="headline">
+          <p class="mt-1 font-display text-4xl font-semibold text-ink sm:text-5xl whitespace-nowrap"><span data-out="btu">14,928</span> <span class="text-xl font-medium text-body">BTU/h</span></p>
+          <p class="mt-1 text-sm text-body" data-out="setup-short">One 15,000 BTU/h unit</p>
+        </Fragment>
+
+        <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] border border-line" data-out="sizes"></div>
+        <p class="mt-2 text-xs text-muted">Rooftop sizes are shopping references, not confirmed equipment.</p>
+
+        <div class="mt-4 rounded-[var(--radius-field)] border p-4" data-out="power-box">
+          <p class="flex items-center gap-2 text-sm font-semibold text-ink"><span data-out="power-icon"></span> <span data-out="power-title">Power check</span></p>
+          <p class="mt-1.5 text-sm text-body" data-out="power-text"></p>
+        </div>
+
+        <p class="mt-3 hidden text-sm font-medium text-ink" data-out="note"></p>
+
+        <CallCta variant="result" />
+
+        <div class="mt-5">
+          <p class="text-sm font-semibold text-ink">Cooling load breakdown</p>
+          <ul class="mt-2 space-y-1.5 text-sm" data-out="items"></ul>
+        </div>
+
+        <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
+        <p class="mt-4 border-t border-line pt-3 text-xs">A preliminary estimate, not a measured load. Humidity, an open door, and a dark roof can push the real load higher.</p>
+      </ResultCard>
+    </CalcFrame>
+
+    <aside class="min-w-0">
+      <div class="card hidden p-4 lg:sticky lg:top-24 lg:block">
+        <p class="font-display text-base font-semibold text-ink">Measuring your rig</p>
+        <ul class="mt-2 space-y-2 text-sm text-body">
+          <li class="flex gap-2"><Icon name="ruler" size={16} class="mt-0.5 shrink-0 text-brand-600" /> Measure inside, wall to wall. A 30 ft trailer often has about 26 ft of living space.</li>
+          <li class="flex gap-2"><Icon name="maximize" size={16} class="mt-0.5 shrink-0 text-brand-600" /> Count only the slides you open while the AC runs. Each adds about 30 sq ft.</li>
+          <li class="flex gap-2"><Icon name="thermometer" size={16} class="mt-0.5 shrink-0 text-brand-600" /> Pick the hottest place you camp often, not the coolest.</li>
+        </ul>
+        <p class="mt-4 tool-label !mb-2">Common rooftop sizes</p>
+        <div class="flex flex-wrap gap-2 text-sm">
+          <span class="rounded-full border border-line px-2.5 py-1 font-medium text-ink">11,000</span>
+          <span class="rounded-full border border-line px-2.5 py-1 font-medium text-ink">13,500</span>
+          <span class="rounded-full border border-line px-2.5 py-1 font-medium text-ink">15,000</span>
+        </div>
+        <p class="mt-2 text-xs text-muted">BTU/h. Rigs that need more than one 15,000 usually run two units.</p>
+      </div>
+    </aside>
+    <MobileResultBar resultId="rv-result" formId="rv-form" />
+  </section>
+
+  <h2 id="sizes">13,500 vs 15,000 BTU RV AC</h2>
+  <p>For most travel trailers and Class C motorhomes, the choice comes down to these two rooftop sizes. A 15,000 BTU/h unit gives about 11% more cooling than a 13,500, and it usually draws a little more power while it runs.</p>
+  <p>Take a 30 ft travel trailer with about 26 by 8 ft of living space inside. In hot weather (highs of 95 to 105°F) with full sun and four people aboard, it comes out near 14,928 BTU/h, so the 15,000 is the better fit. Camp that same trailer where highs stay between 85 and 95°F, and the estimate drops to about 12,640 BTU/h, which a 13,500 covers. Back it into shade on the hot day instead, and it needs about 12,432 BTU/h.</p>
+  <p>So the right size depends less on brochure length and more on where you take the rig in July. If you chase summer in Arizona or Texas, lean toward 15,000. If you mostly camp in the mountains or along the northern coasts, a 13,500 often does the job.</p>
+
+  <h2 id="method">How our RV AC size calculator works</h2>
+  <p>Most charts online size an RV by length alone. That misses slide-outs, shade, and the gap between a lakeside site in Michigan and a desert lot in Quartzsite. Our RV air conditioner size calculator starts with interior floor area and builds from there:</p>
+  <ol>
+    <li><strong>Floor area:</strong> interior living length times width, plus about 30 sq ft for each slide-out you open. Measure inside, since brochure length includes the hitch and bumper and often runs 3 to 5 feet longer.</li>
+    <li><strong>Camping conditions:</strong> 40 BTU/h per sq ft for mild weather (highs below 85°F), 50 for warm (85 to 95°F), 60 for hot (95 to 105°F), and 70 for desert heat above 105°F.</li>
+    <li><strong>Insulation:</strong> 15% less for a four-season package, and 15% more for an older rig with thin walls or single-pane windows.</li>
+    <li><strong>Sun:</strong> 10% less when parked in shade, and 10% more in full sun.</li>
+    <li><strong>People:</strong> 600 BTU/h for each person past two.</li>
+  </ol>
+  <p>Those RV AC BTU per square foot rates and the insulation factors are our own assumptions, based on common rooftop sizes and how RVs hold up in summer heat. The sun and people figures come from ENERGY STAR room guidance. Together they give a preliminary estimate, not a measured load.</p>
+  <p>Humid campgrounds along the Gulf Coast add a moisture load (the latent load) that this estimate doesn't measure. Leave some margin there, and run the fan on a lower speed so the unit pulls more water out of the air.</p>
+
+  <h2 id="chart">RV AC size chart by interior size and heat</h2>
+  <p>Use this chart for a quick starting point. It assumes an 8 ft wide interior, standard insulation, partial sun, and two people. Lengths are inside living space, not brochure length.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Inside length</th><th>Floor</th>{conditions.map((c) => <th>{c.label}</th>)}</tr></thead>
+      <tbody>
+        {chart.map((row) => (
+          <tr>
+            <td class="whitespace-nowrap">{row.label}</td>
+            <td class="whitespace-nowrap">{row.area}</td>
+            {row.cells.map((c) => <td class="whitespace-nowrap">{c.load} BTU/h<br /><span class="text-xs text-muted">{c.setup}</span></td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>Full sun adds about 10% to each figure, and each extra person adds 600 BTU/h. Loads under 11,000 BTU/h fall below the smallest common rooftop size, so any standard unit covers them. Camper vans often use a smaller low-profile unit instead.</p>
+
+  <h2 id="two-units">When one rooftop unit isn't enough</h2>
+  <p>A single 15,000 BTU/h unit is the top of the common sizes. Once your estimate passes it, plan on two units, usually one over the living area and one over the bedroom.</p>
+  <p>Picture a 36 ft fifth wheel with about 32 by 8 ft of living space and two slides open, roughly 316 sq ft of floor. In hot weather with full sun and four people, it needs about 22,056 BTU/h. Two 13,500 units (27,000 BTU/h together) cover that with room to spare. An older 30 ft trailer with thin walls in desert heat lands near 19,618 BTU/h, which also calls for two units even without slides.</p>
+  <p>If your result comes in just over 15,000 BTU/h, one unit may still keep up on most days, but it will run nonstop on the hottest afternoons. A second unit also cools the bedroom faster at night.</p>
+  <p>Past 30,000 BTU/h, large motorhomes often run three units on 50 amp service. Ducted systems spread that cooling more evenly than ceiling units that blow straight down, so have an RV technician check a setup that size.</p>
+
+  <h2 id="power">Shore power, generators, and soft starts</h2>
+  <p>Every rooftop unit pulls a big surge for a split second when the compressor starts. That surge, more than the running load, is what trips breakers and stalls small generators. A soft start is a small module that ramps the compressor up gently, and it changes what your power can handle.</p>
+  <h3>30 amp hookup</h3>
+  <p>A 30 amp hookup supplies about 3,600 watts (120 volts times 30 amps). That runs one rooftop unit, as long as the microwave and electric water heater aren't running at the same moment. Running two AC units on 30 amp usually takes a soft start on both, and even then little else can run.</p>
+  <h3>50 amp hookup</h3>
+  <p>A 50 amp hookup has two 120-volt legs of 50 amps each, about 12,000 watts in total, or more than three times a 30 amp hookup. That's why rigs with two or three rooftop units come wired for 50 amp.</p>
+  <h3>Household outlet</h3>
+  <p>A 15 amp household outlet supplies about 1,800 watts. A typical 13,500 BTU/h unit draws roughly 10 to 13 amps while running, but its start-up surge often trips the breaker. With a soft start, one unit often runs on a 15 or 20 amp circuit with little else turned on. Use a short, heavy gauge extension cord rated for the load.</p>
+  <h3>Generator</h3>
+  <p>Without a soft start, plan on at least 3,500 watts to start one 13,500 BTU/h unit. With a soft start, many owners run one unit on a 2,000 to 2,200 watt inverter generator, though heat and high altitude cut into that margin. Camping World's <a href="https://blog.campingworld.com/gear-and-accessories/rv-ac-soft-start/" rel="noopener">soft start overview</a> covers how the device works. Two units need a larger generator, or two inverter generators linked in parallel, plus a soft start on each.</p>
+  <p>Ratings vary by brand and model, so check your unit's rated amps and the generator's starting and running watts before you buy. Run any generator outdoors, well away from windows, doors, and vents, and keep a working carbon monoxide alarm in the RV.</p>
+
+  <h2 id="why-more">Why an RV needs more BTU per square foot than a house</h2>
+  <p>On the ENERGY STAR chart, a bedroom or living room in a house needs roughly 20 to 35 BTU/h per sq ft. Our RV rates run from 40 to 70. An RV breaks almost every rule that keeps a house cool:</p>
+  <ul>
+    <li><strong>Thin walls.</strong> RV walls are only a few inches thick, with far less insulation than a house wall.</li>
+    <li><strong>Lots of glass.</strong> Big windows, a windshield on a motorhome, and roof vents all let in sun.</li>
+    <li><strong>A roof in full sun.</strong> The roof faces the sky all day, often with the AC unit sitting right on it.</li>
+    <li><strong>A small, busy space.</strong> Cooking, people, and a door that opens every few minutes add heat to a small volume of air fast.</li>
+  </ul>
+  <p>That's why a rooftop unit that looks huge for 200 sq ft can still fall behind on a 105°F afternoon.</p>
+
+  <h2 id="tips">Ways to help the AC you already have</h2>
+  <ul>
+    <li><strong>Park for shade.</strong> Put the biggest windows on the north or east side, and put the awning out on the sunny side.</li>
+    <li><strong>Cover the glass.</strong> Reflective covers on the windshield and skylights cut a lot of solar heat gain.</li>
+    <li><strong>Start early.</strong> Turn the AC on in the morning, before the sun heats the roof. Catching up at 3 p.m. is much harder.</li>
+    <li><strong>Keep it clean.</strong> Wash or replace the filters often, and have the coils cleaned before summer.</li>
+    <li><strong>Close off space.</strong> Shut the bedroom door or pull the slides in during the hottest hours.</li>
+  </ul>
+  <p>For a small van with no roof unit, a portable air conditioner can help. Compare its SACC rating with the estimate on this page rather than a home chart. Our <a href="/portable-ac-size-calculator/">portable unit sizing tool</a> explains what that rating means.</p>
+</CalculatorLayout>
+
+<script>
+  import { calculateRvLoad, powerCheck, RvError, type CampConditions, type RvInsulation, type PowerSource, type PowerStatus } from '../../lib/calc/rv';
+  import { type SunExposure } from '../../lib/calc/acSize';
+  import { type LoadItem } from '../../lib/calc/load';
+  import { metersToFeet } from '../../lib/calc/units';
+  import { setSummary } from '../../lib/ui/summary';
+
+  const form = document.getElementById('rv-form') as HTMLFormElement;
+  const result = document.getElementById('rv-result') as HTMLElement;
+  const out = (k: string) => result.querySelector(`[data-out="${k}"]`) as HTMLElement;
+  const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
+  const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
+  const checked = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value;
+  const selText = (id: string) => {
+    const s = $<HTMLSelectElement>(id);
+    return s.options[s.selectedIndex].text;
+  };
+  const COND = { mild: 'Mild (below 85°F)', warm: 'Warm (85 to 95°F)', hot: 'Hot (95 to 105°F)', desert: 'Desert (above 105°F)' } as const;
+  const POWER_NAME = { outlet: 'a household outlet', '30a': '30 amp service', '50a': '50 amp service', generator: 'a generator' } as const;
+
+  const barMain = document.querySelector('[data-mrb-main]') as HTMLElement | null;
+  const barSub = document.querySelector('[data-mrb-sub]') as HTMLElement | null;
+  const setBar = (main: string, sub = 'Your estimate') => {
+    if (barMain) barMain.textContent = main;
+    if (barSub) barSub.textContent = sub;
+  };
+
+  function fail(msg: string) {
+    setBar(msg);
+    out('error').textContent = msg;
+    out('error').classList.remove('hidden');
+    result.classList.add('opacity-60');
+  }
+
+  function num(id: string): number | null {
+    const raw = $(id).value.trim();
+    const v = Number(raw);
+    return raw === '' || !Number.isFinite(v) ? null : v;
+  }
+
+  const row = (label: string, value: string) =>
+    `<div class="flex items-center justify-between gap-3 px-4 py-3"><span class="min-w-0 text-sm text-muted">${label}</span><span class="shrink-0 whitespace-nowrap text-right font-semibold text-ink">${value}</span></div>`;
+
+  function showItems(items: LoadItem[], total: number) {
+    out('items').innerHTML =
+      items
+        .map((i) => {
+          const sign = i.key === 'base' ? '' : i.btu >= 0 ? '+' : '−';
+          return `<li class="flex items-center justify-between gap-3"><span class="min-w-0 truncate">${i.label}</span><span class="shrink-0 font-medium text-ink">${sign}${n0(Math.abs(i.btu))}</span></li>`;
+        })
+        .join('') + `<li class="flex justify-between gap-3 border-t border-heat-600/20 pt-1.5 font-semibold text-ink"><span>Total</span><span>${n0(total)} BTU/h</span></li>`;
+  }
+
+  const STATUS: Record<PowerStatus, { title: string; box: string; icon: string }> = {
+    ok: { title: 'Should run on', box: 'border-ok/30', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-ok" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' },
+    'soft-start': { title: 'Needs a soft start on', box: 'border-heat-600/40', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-heat-600" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>' },
+    no: { title: 'Not enough power on', box: 'border-bad/40', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-bad" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>' },
+    check: { title: 'Check the numbers for', box: 'border-line', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-brand-600" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>' },
+  };
+
+  function powerText(units: number, source: PowerSource, biggest: number): string {
+    const one = units === 1;
+    if (units === 0) return 'Three or more rooftop units usually need 50 amp service. Have an RV technician check the setup and your power.';
+    if (source === '50a') return units <= 3 ? '50 amp service supplies about 12,000 watts, enough to run this setup with room for other appliances.' : 'Have an RV technician check this setup.';
+    if (source === '30a') {
+      if (one) return '30 amp service supplies about 3,600 watts, enough for one rooftop unit. Avoid running the microwave or an electric water heater at the same moment.';
+      return '30 amp service (about 3,600 watts) usually can’t start two units at once. With a soft start on each unit, many owners run both with little else on. Otherwise, run one unit at a time.';
+    }
+    if (source === 'outlet') {
+      if (one) return 'A 15 amp outlet supplies about 1,800 watts, and a rooftop unit’s start-up surge often trips it. A soft start often lets one unit run with little else on. Use a short, heavy gauge cord rated for the load.';
+      return 'A household outlet can’t run two rooftop units. Run one unit with a soft start, or use a 30 or 50 amp hookup.';
+    }
+    if (one)
+      return `Without a soft start, plan on at least 3,500 watts to start a 13,500 BTU/h unit${biggest > 13500 ? ', and more for a 15,000' : ''}. With a soft start, many owners run one unit on a 2,000 to 2,200 watt inverter generator. Heat and altitude reduce that margin.`;
+    return 'Two units need a large generator, or two inverter generators linked in parallel, plus a soft start on each. Check both units’ starting and running watts against the generator’s rating.';
+  }
+
+  function syncUnits() {
+    const metric = checked('units') === 'm';
+    form.querySelectorAll<HTMLElement>('[data-unit="len"]').forEach((el) => (el.textContent = metric ? 'm' : 'ft'));
+    form.querySelectorAll<HTMLElement>('[data-unit="area"]').forEach((el) => (el.textContent = metric ? 'sq m' : 'sq ft'));
+  }
+
+  function run() {
+    syncUnits();
+    out('error').classList.add('hidden');
+    out('note').classList.add('hidden');
+    out('note').textContent = '';
+    result.classList.remove('opacity-60');
+    const err = $('length-err') as HTMLElement;
+    err.hidden = true;
+
+    const metric = checked('units') === 'm';
+    const toFt = (v: number) => (metric ? metersToFeet(v) : v);
+    const l = num('length');
+    const w = num('width');
+    const s = num('slides');
+    if (l === null || w === null || l <= 0 || w <= 0) {
+      err.textContent = 'Enter an inside length and width greater than zero.';
+      err.hidden = false;
+      return fail('Check the RV size.');
+    }
+    const slides = s === null ? 0 : Math.max(0, Math.round(s));
+    const people = num('people');
+
+    try {
+      const r = calculateRvLoad({
+        lengthFt: toFt(l),
+        widthFt: toFt(w),
+        slides,
+        conditions: checked('conditions') as CampConditions,
+        insulation: $<HTMLSelectElement>('insulation').value as RvInsulation,
+        sun: $<HTMLSelectElement>('sun').value as SunExposure,
+        occupants: people === null ? 0 : Math.max(0, Math.round(people)),
+      });
+      (form.querySelector('[data-out="area"]') as HTMLElement).textContent = metric ? (r.areaSqft / 10.7639).toFixed(1) : n0(r.areaSqft);
+      out('btu').textContent = n0(r.totalBtu);
+      showItems(r.items, r.totalBtu);
+
+      const { setup } = r;
+      const units = setup.units.length;
+      let setupLabel: string;
+      if (setup.beyondTwo) setupLabel = 'Three or more units';
+      else if (units === 1) setupLabel = `One ${n0(setup.units[0])} BTU/h unit`;
+      else setupLabel = setup.units[0] === setup.units[1] ? `Two ${n0(setup.units[0])} BTU/h units` : `${n0(setup.units[0])} + ${n0(setup.units[1])} BTU/h`;
+      out('setup-short').textContent = setupLabel;
+
+      setSummary(result, [
+        ['RV', selText('rv-type')],
+        ['Floor area', `${n0(r.areaSqft)} sq ft`],
+        ['Summer highs', COND[checked('conditions') as CampConditions]],
+        ['Insulation', selText('insulation')],
+        ['Sun', selText('sun')],
+      ]);
+
+      let rows = row('Rooftop setup', setupLabel);
+      if (units === 2) rows += row('Combined capacity', `${n0(setup.totalBtu)} BTU/h`);
+      if (units === 1 && setup.smaller) rows += row('Next size down', `${n0(setup.smaller)} BTU/h`);
+      out('sizes').innerHTML = rows;
+
+      const source = $<HTMLSelectElement>('power').value as PowerSource;
+      const status = setup.beyondTwo ? (source === '50a' ? 'check' : 'no') : powerCheck(units, source);
+      const st = STATUS[status];
+      const box = out('power-box');
+      box.className = `mt-4 rounded-[var(--radius-field)] border bg-surface p-4 ${st.box}`;
+      out('power-icon').innerHTML = st.icon;
+      out('power-title').textContent = `${st.title} ${POWER_NAME[source]}`;
+      out('power-text').textContent = powerText(setup.beyondTwo ? 0 : units, source, setup.units[0] ?? 0);
+
+      const note = out('note');
+      let msg = '';
+      if (setup.belowSmallest) msg = 'This is below the smallest common rooftop size, so any standard unit covers it. Camper vans often use a smaller low-profile unit.';
+      else if (setup.nearSingle) msg = 'This is just over one 15,000 BTU/h unit. One unit may keep up on most days if you park in shade, but two hold the temperature better on hot afternoons.';
+      else if (setup.beyondTwo) msg = 'Above 30,000 BTU/h, large motorhomes often run three units on 50 amp service. Have an RV technician check the setup.';
+      if (msg) {
+        note.textContent = msg;
+        note.classList.remove('hidden');
+      }
+      setBar(`${n0(r.totalBtu)} BTU/h`, setupLabel);
+    } catch (e) {
+      if (e instanceof RvError) return fail(e.message);
+      throw e;
+    }
+  }
+
+  // RV type fills a typical interior size; typing your own size switches to Custom.
+  const typeSel = $<HTMLSelectElement>('rv-type');
+  typeSel.addEventListener('change', () => {
+    const opt = typeSel.options[typeSel.selectedIndex];
+    if (!opt.dataset.length) return;
+    const metric = checked('units') === 'm';
+    const f = metersToFeet(1);
+    const conv = (v: number) => (metric ? String(Math.round((v / f) * 100) / 100) : String(v));
+    $('length').value = conv(Number(opt.dataset.length));
+    $('width').value = conv(Number(opt.dataset.width));
+    $('slides').value = opt.dataset.slides ?? '0';
+  });
+  ['length', 'width'].forEach((id) =>
+    $(id).addEventListener('input', () => {
+      typeSel.value = 'custom';
+    }),
+  );
+
+  let lastUnits = checked('units');
+  form.querySelectorAll('input[name="units"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      const next = checked('units');
+      if (next === lastUnits) return;
+      const toM = next === 'm';
+      const f = metersToFeet(1);
+      ['length', 'width'].forEach((id) => {
+        const v = Number($(id).value);
+        if ($(id).value !== '' && Number.isFinite(v)) $(id).value = String(Math.round((toM ? v / f : v * f) * 100) / 100);
+      });
+      lastUnits = next;
+    }),
+  );
+
+  form.addEventListener('input', run);
+  form.addEventListener('change', run);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run();
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  run();
+</script>
