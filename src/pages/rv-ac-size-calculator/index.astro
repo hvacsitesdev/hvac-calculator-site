@@ -87,12 +87,12 @@ const faqs = [
 <CalculatorLayout
   slug="rv-ac-size-calculator"
   title="RV AC Size Calculator: One AC or Two for Your Camper?"
-  description="Use our RV AC size calculator to see if one 13,500 or 15,000 BTU rooftop unit is enough, when you need two, and whether your 30 amp power can run them."
+  description="Use our RV AC size calculator to estimate BTU needs, compare 13,500 and 15,000 BTU units, and find out if your camper needs one AC or two."
   h1="RV AC Size Calculator"
   faqs={faqs}
 >
   <p slot="intro">
-    Rooftop air conditioners on most RVs come in only a few sizes, so the real question is which one, and how many. This RV AC size calculator works from your rig's interior living space and the heat where you camp, then adjusts for insulation, sun, and people. You get an estimated cooling load in British thermal units per hour (BTU/h), a rooftop setup to shop for, and a check on whether your shore power or generator can start it.
+    Not sure whether your RV needs a 13,500 British thermal unit (BTU) air conditioner, a 15,000 BTU unit, or two rooftop ACs? The right size depends on more than the length of your camper. Use this RV AC size calculator to estimate your cooling needs from interior floor area, slide-outs, insulation, summer temperatures, sun exposure, and the number of people aboard. You'll get an estimated cooling requirement in BTU per hour (BTU/h), a recommended rooftop AC configuration, and preliminary guidance on shore power or generator compatibility.
   </p>
 
   <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start" aria-label="RV AC size calculator">
@@ -238,7 +238,7 @@ const faqs = [
         <p class="font-display text-base font-semibold text-ink">Measuring your rig</p>
         <ul class="mt-2 space-y-2 text-sm text-body">
           <li class="flex gap-2"><Icon name="ruler" size={16} class="mt-0.5 shrink-0 text-brand-600" /> Measure inside, wall to wall. A 30 ft trailer often has about 26 ft of living space.</li>
-          <li class="flex gap-2"><Icon name="maximize" size={16} class="mt-0.5 shrink-0 text-brand-600" /> Count only the slides you open while the AC runs. Each adds about 30 sq ft.</li>
+          <li class="flex gap-2"><Icon name="maximize" size={16} class="mt-0.5 shrink-0 text-brand-600" /> Count only the slides you open while the AC runs. Each slide-out is estimated to add about 30 sq ft.</li>
           <li class="flex gap-2"><Icon name="thermometer" size={16} class="mt-0.5 shrink-0 text-brand-600" /> Pick the hottest place you camp often, not the coolest.</li>
         </ul>
         <p class="mt-4 tool-label !mb-2">Common rooftop sizes</p>
@@ -256,7 +256,7 @@ const faqs = [
   <h2 id="sizes">13,500 vs 15,000 BTU RV AC</h2>
   <p>For most travel trailers and Class C motorhomes, the choice comes down to these two rooftop sizes. A 15,000 BTU/h unit gives about 11% more cooling than a 13,500, and it usually draws a little more power while it runs.</p>
   <p>Take a 30 ft travel trailer with about 26 by 8 ft of living space inside. In hot weather (highs of 95 to 105°F) with full sun and four people aboard, it comes out near 14,928 BTU/h, so the 15,000 is the better fit. That's close to the unit's nominal capacity, though, so expect it to run hard on the hottest, most humid afternoons. Camp that same trailer where highs stay between 85 and 95°F, and the estimate drops to about 12,640 BTU/h, which a 13,500 covers. Back it into shade on the hot day instead, and it needs about 12,432 BTU/h.</p>
-  <p>So the right size depends less on brochure length and more on where you take the rig in July. If you chase summer in Arizona or Texas, lean toward 15,000. If you mostly camp in the mountains or along the northern coasts, a 13,500 often does the job.</p>
+  <p>So the right size depends less on brochure length and more on where you take the rig in July. If you chase summer in Arizona or Texas, lean toward 15,000. If you mostly camp in the mountains or along the northern coasts, a 13,500 BTU/h unit is often sufficient.</p>
 
   <h2 id="chart">RV AC size chart by interior size and climate</h2>
   <p>Use this chart for a quick starting point. It assumes an 8 ft wide interior, standard insulation, partial sun, and two people. Lengths are inside living space, not brochure length.</p>
@@ -293,10 +293,10 @@ const faqs = [
   <p>A single 15,000 BTU/h unit is the top of the common sizes. Once your estimate passes it, plan on two units, usually one over the living area and one over the bedroom.</p>
   <p>Picture a 36 ft fifth wheel with about 32 by 8 ft of living space and two slides open, roughly 316 sq ft of floor. In hot weather with full sun and four people, it needs about 22,056 BTU/h. Two 13,500 units (27,000 BTU/h together) cover that with room to spare. An older 30 ft trailer with thin walls in desert heat lands near 19,618 BTU/h, which also calls for two units even without slides.</p>
   <p>If your result comes in just over 15,000 BTU/h, one unit may still keep up on most days, but it will run nonstop on the hottest afternoons. A second unit also cools the bedroom faster at night.</p>
-  <p>Past 30,000 BTU/h, large motorhomes often run three units on 50 amp service. Have an RV technician check a setup that size.</p>
+  <p>For cooling loads above 30,000 BTU/h, large motorhomes often run three units on 50 amp service. Have an RV technician check a setup that size.</p>
 
   <h2 id="power">Shore power, generators, and soft starts</h2>
-  <p>A rooftop unit draws two kinds of power. Starting current is a big surge for a split second while the compressor gets going, and the spec sheet may list it as locked rotor amps (LRA). Running current, the rated running amps, is the steady draw after that. The surge is what trips breakers and stalls small generators. A soft start is a small module that ramps the compressor up gently. It cuts the starting surge, but it doesn't change the running draw much.</p>
+  <p>A rooftop unit draws two kinds of power. Conventional rooftop AC compressors can draw a high starting current for a split second while they get going, and the spec sheet may list it as locked rotor amps (LRA). Running current, the rated running amps, is the steady draw after that. The surge is what trips breakers and stalls small generators. A soft start is a small module that ramps the compressor up gently. It cuts the starting surge, but it doesn't change the running draw much.</p>
   <h3>30 amp hookup</h3>
   <p>A 30 amp hookup supplies about 3,600 watts (120 volts times 30 amps). That runs one rooftop unit, as long as the microwave and electric water heater aren't running at the same moment. Running two AC units on 30 amp works with some equipment combinations, but it isn't guaranteed. Soft starts handle the surge, while the combined running amps of both units still have to fit inside 30 amps along with everything else that's on. Check both units' electrical ratings first. Some rigs have an energy management system that switches off other loads when the total gets close to the limit.</p>
   <h3>50 amp hookup</h3>
@@ -336,7 +336,7 @@ const faqs = [
   <p>In a long fifth wheel or motorhome with a separate bedroom, a second unit can make the rig more comfortable even when the total BTU need looks manageable for one. A non-ducted unit over the living room won't do much for a bedroom behind a closed door.</p>
 
   <h2 id="why-more">Why an RV needs more BTU per square foot than a house</h2>
-  <p>On the ENERGY STAR chart, a bedroom or living room in a house needs roughly 20 to 35 BTU/h per sq ft. Our RV rates run from 40 to 70. An RV's thermal envelope, its walls, roof, floor, and windows, breaks almost every rule that keeps a house cool:</p>
+  <p>On the ENERGY STAR chart, a bedroom or living room in a house needs roughly 20 to 35 BTU/h per sq ft, and our <a href="/">residential AC sizing</a> tool works from that kind of figure. Our RV rates run from 40 to 70. An RV's thermal envelope, its walls, roof, floor, and windows, breaks almost every rule that keeps a house cool:</p>
   <ul>
     <li><strong>Thin walls.</strong> RV walls are only a few inches thick, with far less insulation than a house wall.</li>
     <li><strong>Lots of glass.</strong> Big windows, a windshield on a motorhome, and roof vents all let in sun.</li>
