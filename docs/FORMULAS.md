@@ -99,3 +99,9 @@ Site choices, not from ENERGY STAR:
 - Presets: 1-car 12×22 (264 sq ft), 2-car 20×20 (400), 3-car 32×22 (704).
 - Nearby sizes: window ladder and mini split heads (shopping references). Portable flag above 12,000 BTU/h. Typical electrical label: ≤12,000 → "Often 115 V"; ≤15,000 → "115 V or 208/230 V"; above → "Usually 208/230 V".
 - Page examples (tested): bare 2-car mixed sunny 17,600 / finished 11,000; hot 21,120 / 13,200; partial 14,300; workshop (3 people, 1,500 W) 23,318; 10 ft ceiling average sun 18,000; bare 1-car 11,200 / 7,000; bare detached 3-car 31,680 / 19,800; chart rows 7,000/9,100/11,200, 10,000/13,000/16,000, 18,000/23,400/28,800.
+
+## ZIP code climate lookup
+
+- Data: `public/data/zip-climate.json` (about 5.6 KB gzipped), built from zipcodes-nrviens (ZIP → county FIPS, BSD-2-Clause) and DOE county IECC zones. Renamed counties mapped (46113 → 46102, 02270 → 02158). ZIPs with no county take the nearest matched ZIP's zone in the same state (within ~0.5°). Military and territory ZIPs are left out.
+- Encoding: runs of consecutive ZIPs with the same zone, split at gaps over 60; `gap.length.codeIndex` in base 36.
+- Group: zones 1–2 hot, 3–4 mixed, 5–8 cool (`groupForZone`). Tested on each city named in the climate options.

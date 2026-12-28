@@ -11,8 +11,13 @@ const options = [
 ];
 ---
 
-<fieldset>
+<fieldset data-climate-picker data-form={formId}>
   <legend class="label">Your climate</legend>
+  <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <label for={`${formId}-zip`} class="text-sm text-body">Find it by ZIP code</label>
+    <input id={`${formId}-zip`} data-zip type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="e.g. 85004" class="field !w-28 !py-1.5 text-sm" aria-describedby={`${formId}-zip-out`} />
+    <p id={`${formId}-zip-out`} data-zip-out class="w-full text-xs text-muted" aria-live="polite"></p>
+  </div>
   <div class="grid gap-2 sm:grid-cols-3">
     {
       options.map((o) => (
@@ -29,3 +34,53 @@ const options = [
     <ClimateMap formId={formId} variant="inline" />
   </details>
 </fieldset>
+
+<script>
+  import { buildIndex, lookupZip, groupForZone, type ZipIndex, type ZipData } from '../../lib/calc/zipClimate';
+
+  const LABEL = { cool: 'Cool', mixed: 'Mixed', hot: 'Hot' } as const;
+  let indexPromise: Promise<ZipIndex> | null = null;
+  const loadIndex = () =>
+    (indexPromise ??= fetch('/data/zip-climate.json')
+      .then((r) => {
+        if (!r.ok) throw new Error('load');
+        return r.json() as Promise<ZipData>;
+      })
+      .then(buildIndex)
+      .catch((e) => {
+        indexPromise = null;
+        throw e;
+      }));
+
+  document.querySelectorAll<HTMLElement>('[data-climate-picker]').forEach((box) => {
+    const form = document.getElementById(box.dataset.form!) as HTMLFormElement | null;
+    const input = box.querySelector<HTMLInputElement>('[data-zip]');
+    const status = box.querySelector<HTMLElement>('[data-zip-out]');
+    if (!form || !input || !status) return;
+    const say = (msg: string, bad = false) => {
+      status.textContent = msg;
+      status.classList.toggle('text-bad', bad);
+      status.classList.toggle('text-muted', !bad);
+    };
+    input.addEventListener('focus', () => void loadIndex().catch(() => {}), { once: true });
+    input.addEventListener('input', async () => {
+      const zip = input.value.replace(/\D/g, '').slice(0, 5);
+      if (zip !== input.value) input.value = zip;
+      if (zip.length < 5) return say('');
+      try {
+        const zone = lookupZip(await loadIndex(), zip);
+        if (input.value !== zip) return;
+        if (!zone) return say("We couldn't find that ZIP code. Choose your climate below.", true);
+        const group = groupForZone(zone);
+        const radio = form.querySelector<HTMLInputElement>(`input[name="climate"][value="${group}"]`);
+        if (radio && !radio.checked) {
+          radio.checked = true;
+          radio.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        say(`ZIP ${zip} is in IECC climate zone ${zone}, so we picked ${LABEL[group]}.`);
+      } catch {
+        say("The ZIP lookup didn't load. Choose your climate below.", true);
+      }
+    });
+  });
+</script>
