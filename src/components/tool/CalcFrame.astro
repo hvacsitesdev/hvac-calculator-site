@@ -1,0 +1,54 @@
+---
+/**
+ * Framed calculator card: a navy frame with the tool name and units toggle, a white panel with the
+ * form sections, a Calculate button, and the result card. The result stays hidden until the first
+ * Calculate press; after that the page's own script keeps it live as values change.
+ */
+interface Props {
+  formId: string;
+  title: string;
+  label: string;
+  button?: string;
+}
+const { formId, title, label, button = 'Calculate AC size' } = Astro.props;
+---
+
+<div class="min-w-0 rounded-[18px] bg-navy p-1.5 shadow-[0_24px_60px_-24px_rgb(11_27_58/0.55)] sm:p-2" data-tool-card>
+  <form id={formId} class="min-w-0" novalidate aria-label={label}>
+    <div class="px-3 pt-5 pb-5 text-center sm:pt-6">
+      <p class="font-display text-xl font-semibold text-white sm:text-2xl">{title}</p>
+      <span class="mx-auto mt-2 block h-1 w-10 rounded-full bg-heat-600" aria-hidden="true"></span>
+      <div class="mt-4 flex justify-center"><slot name="units" /></div>
+    </div>
+    <div class="rounded-[13px] bg-surface p-4 sm:p-7">
+      <slot />
+      <div class="mt-7 flex justify-center">
+        <button type="submit" class="btn w-full px-7 py-3 text-base sm:w-auto" data-tool-calc>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h4"></path></svg>
+          {button}
+        </button>
+      </div>
+      <slot name="after-button" />
+      <slot name="result" />
+    </div>
+  </form>
+</div>
+
+<script>
+  // Reveal the result on the first Calculate press. Capture phase runs before the page's own submit
+  // handler, so its scroll lands on a visible panel.
+  document.addEventListener(
+    'submit',
+    (e) => {
+      const form = e.target as HTMLFormElement;
+      if (!form.closest('[data-tool-card]')) return;
+      const result = form.querySelector<HTMLElement>('[data-tool-result]');
+      if (result && result.hidden) {
+        result.hidden = false;
+        form.dataset.revealed = 'true';
+        form.querySelector('[data-tool-calc]')?.setAttribute('aria-expanded', 'true');
+      }
+    },
+    true,
+  );
+</script>

@@ -3,6 +3,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolCard from '../components/ToolCard.astro';
 import CallCta from '../components/CallCta.astro';
 import MobileResultBar from '../components/MobileResultBar.astro';
+import CalcFrame from '../components/tool/CalcFrame.astro';
+import FormSection from '../components/tool/FormSection.astro';
+import UnitsToggle from '../components/tool/UnitsToggle.astro';
+import ResultCard from '../components/tool/ResultCard.astro';
+import ClimatePicker from '../components/tool/ClimatePicker.astro';
+import ClimateMap from '../components/tool/ClimateMap.astro';
 import Icon from '../components/Icon.astro';
 import { liveCalculators } from '../data/calculators';
 import { site } from '../data/site';
@@ -92,16 +98,11 @@ const schema = [
         </ul>
       </div>
 
-      <div id="calculator" class="window mx-auto mt-12 max-w-[1080px] scroll-mt-28">
-        <div class="flex items-center justify-between gap-4 border-b border-line bg-page px-5 py-3">
-          <div class="flex items-center gap-3">
-            <span class="flex gap-1.5" aria-hidden="true"><i class="h-2.5 w-2.5 rounded-full bg-line"></i><i class="h-2.5 w-2.5 rounded-full bg-line"></i><i class="h-2.5 w-2.5 rounded-full bg-line"></i></span>
-            <span class="text-sm font-semibold text-ink">AC tonnage estimate</span>
-          </div>
-          <span class="hidden whitespace-nowrap rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 sm:inline">Updates as you type</span>
-        </div>
-        <div class="grid grid-cols-[minmax(0,1fr)] gap-6 p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_380px]">
-          <form id="tonnage-form" class="min-w-0" novalidate aria-label="AC tonnage calculator">
+      <div id="calculator" class="mx-auto mt-12 grid max-w-[1080px] scroll-mt-28 grid-cols-[minmax(0,1fr)] gap-6 text-left lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        <CalcFrame formId="tonnage-form" title="AC Tonnage Calculator" label="AC tonnage calculator">
+          <UnitsToggle slot="units" />
+
+            <FormSection title="What are you sizing?">
             <div role="radiogroup" aria-label="What are you sizing?" class="grid grid-cols-2 gap-1 rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-semibold">
               <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
                 <input type="radio" name="mode" value="home" class="sr-only" checked /> Whole home
@@ -111,21 +112,16 @@ const schema = [
               </label>
             </div>
 
-            <div class="mt-6 flex flex-wrap items-end justify-between gap-3">
+            </FormSection>
+
+            <FormSection title="Size">
+            <div class="flex flex-wrap items-end justify-between gap-3">
               <div role="radiogroup" aria-label="Enter size as" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium" data-group="room">
                 <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
                   <input type="radio" name="sizeby" value="dims" class="sr-only" checked /> Length and width
                 </label>
                 <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
                   <input type="radio" name="sizeby" value="area" class="sr-only" /> Floor area
-                </label>
-              </div>
-              <div role="radiogroup" aria-label="Units" class="ml-auto inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
-                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-                  <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
-                </label>
-                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-                  <input type="radio" name="units" value="m" class="sr-only" /> Meters
                 </label>
               </div>
             </div>
@@ -165,28 +161,12 @@ const schema = [
                 <p id="ceiling-err" class="mt-1 text-xs text-bad" hidden></p>
               </div>
             </div>
-            <p class="hint mt-1" data-size="dims" hidden>Area: <span data-out="dims-area">224 sq ft</span></p>
+            <p class="mt-2 inline-block rounded-md bg-page px-2.5 py-1 text-xs text-body" data-size="dims" hidden>That's <strong class="text-ink" data-out="dims-area">224 sq ft</strong> of floor area.</p>
 
-            <fieldset class="mt-5">
-              <legend class="label">Your climate</legend>
-              <div class="grid gap-2 sm:grid-cols-3">
-                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                  <input type="radio" name="climate" value="cool" class="sr-only" />
-                  <span class="block font-semibold text-ink">Cool</span>
-                  <span class="block text-xs text-muted">IECC zones 5 to 8: Chicago, Denver, Boston, Minneapolis</span>
-                </label>
-                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                  <input type="radio" name="climate" value="mixed" class="sr-only" checked />
-                  <span class="block font-semibold text-ink">Mixed</span>
-                  <span class="block text-xs text-muted">IECC zones 3 and 4: Atlanta, Dallas, Nashville, Washington, DC</span>
-                </label>
-                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                  <input type="radio" name="climate" value="hot" class="sr-only" />
-                  <span class="block font-semibold text-ink">Hot</span>
-                  <span class="block text-xs text-muted">IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix</span>
-                </label>
-              </div>
-            </fieldset>
+            </FormSection>
+
+            <FormSection title="Location and home">
+            <ClimatePicker formId="tonnage-form" />
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
@@ -206,7 +186,10 @@ const schema = [
               </div>
             </div>
 
-            <div class="mt-4 hidden" data-group="room">
+            </FormSection>
+
+            <FormSection title="Room details" class="hidden" data-group="room">
+            <div>
               <div class="grid gap-4 sm:grid-cols-3">
                 <div>
                   <label for="roomtype" class="label">Room type</label>
@@ -258,15 +241,15 @@ const schema = [
                 </div>
               </details>
             </div>
+            </FormSection>
 
-            <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
-          </form>
-          <section id="tonnage-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
-            <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Estimated cooling load</p>
-            <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="tons">4.2</span> <span class="text-2xl font-medium text-body">tons</span></p>
-            <p class="mt-1 text-lg text-ink"><span data-out="btu">50,000</span> BTU per hour</p>
+      <ResultCard slot="result" id="tonnage-result" title="Your AC tonnage estimate">
+        <Fragment slot="headline">
+          <p class="mt-1 font-display text-4xl whitespace-nowrap font-semibold text-ink"><span data-out="tons">4.2</span> <span class="text-xl font-medium text-body">tons</span></p>
+          <p class="mt-1 text-base text-ink"><span data-out="btu">50,000</span> BTU per hour</p>
+        </Fragment>
 
-            <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes">
+            <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] border border-line" data-out="sizes">
               <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-sm text-muted">4-ton system</span><span class="font-semibold text-ink">48,000 BTU/h</span></div><div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-sm text-muted">5-ton system</span><span class="font-semibold text-ink">60,000 BTU/h</span></div>
             </div>
             <p class="mt-2 text-xs text-muted" data-mode-hint="home">Nearby nominal sizes for planning. The smaller one isn't automatically enough; a contractor should confirm the load with Manual J and pick equipment with Manual S.</p>
@@ -274,17 +257,18 @@ const schema = [
             <CallCta variant="result" />
 
             <div class="mt-5">
-              <p class="text-sm font-semibold text-ink">Where the load comes from</p>
-              <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-surface" data-out="bar" aria-hidden="true"></div>
+              <p class="text-sm font-semibold text-ink">Cooling load breakdown</p>
+              <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-page" data-out="bar" aria-hidden="true"></div>
               <ul class="mt-3 space-y-1.5 text-sm" data-out="items"></ul>
             </div>
 
             <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
             <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
-            <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">Homes with the same floor area can need different sizes. Ask for a Manual J load calculation before buying central AC.</p>
-          </section>
-          <MobileResultBar resultId="tonnage-result" formId="tonnage-form" />
-        </div>
+            <p class="mt-4 border-t border-line pt-3 text-xs">Homes with the same floor area can need different sizes. Ask for a Manual J load calculation before buying central AC.</p>
+                </ResultCard>
+        </CalcFrame>
+        <aside class="min-w-0"><ClimateMap formId="tonnage-form" variant="aside" /></aside>
+        <MobileResultBar resultId="tonnage-result" formId="tonnage-form" />
       </div>
     </div>
   </section>
@@ -651,6 +635,7 @@ const schema = [
   import { WholeHomeError, type Climate } from '../lib/calc/wholeHome';
   import { AcSizeError, type SunExposure } from '../lib/calc/acSize';
   import { metersToFeet, sqmToSqft } from '../lib/calc/units';
+  import { setSummary, CLIMATE_LABEL } from '../lib/ui/summary';
 
   const form = document.getElementById('tonnage-form') as HTMLFormElement;
   const result = document.getElementById('tonnage-result') as HTMLElement;
@@ -783,6 +768,13 @@ const schema = [
         const r = calculateHomeLoad({ areaSqft, ceilingFt, climate, insulation });
         out('tons').textContent = r.tons.toFixed(1);
         out('btu').textContent = n0(r.totalBtu);
+        const insSel = $<HTMLSelectElement>('insulation');
+        setSummary(result, [
+          ['Cooled floor area', `${n0(areaSqft)} sq ft`],
+          ['Ceiling height', `${ceilingFt} ft`],
+          ['Climate', CLIMATE_LABEL[climate]],
+          ['Insulation', insSel.options[insSel.selectedIndex].text.split(':')[0]],
+        ]);
         const sizes = [1.5, 2, 2.5, 3, 3.5, 4, 5];
         const t = Math.round(r.tons * 100) / 100;
         const lower = [...sizes].reverse().find((x) => x <= t);
@@ -827,6 +819,14 @@ const schema = [
         });
         out('tons').textContent = r.tons >= 1 ? r.tons.toFixed(1) : r.tons.toFixed(2);
         out('btu').textContent = n0(r.totalBtu);
+        const rtSel = $<HTMLSelectElement>('roomtype');
+        setSummary(result, [
+          ['Floor area', `${n0(areaSqft)} sq ft`],
+          ['Room volume', `${n0(areaSqft * ceilingFt)} cu ft`],
+          ['Climate', CLIMATE_LABEL[climate]],
+          ['Room type', rtSel.options[rtSel.selectedIndex].text],
+          ['People', String(occ)],
+        ]);
         out('sizes').innerHTML =
           row('Window unit', r.windowUnit ? `${n0(r.windowUnit)} BTU` : 'Above 24,000 BTU') +
           row('Ductless mini-split', r.miniSplit ? `${n0(r.miniSplit)} BTU<span class="block text-xs font-normal text-muted">${r.miniSplit / 12000} ${r.miniSplit / 12000 === 1 ? 'ton' : r.miniSplit < 12000 ? 'ton' : 'tons'}</span>` : 'Multi-zone system') +

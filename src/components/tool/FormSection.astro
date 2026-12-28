@@ -1,0 +1,13 @@
+---
+interface Props {
+  title: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const { title, class: cls = '', ...rest } = Astro.props;
+---
+
+<div class:list={['tool-section', cls]} {...rest}>
+  <p class="tool-label">{title}</p>
+  <slot />
+</div>

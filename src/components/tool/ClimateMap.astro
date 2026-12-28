@@ -1,0 +1,81 @@
+---
+/**
+ * U.S. climate map in our three groups (cool = IECC zones 5 to 8, mixed = 3 and 4, hot = 1 and 2),
+ * drawn from DOE county climate zone data and simplified. Shapes are defined once (variant "aside",
+ * which also carries the defs) and reused by the compact "inline" variant through <use>.
+ * Clicking a region or legend item picks that climate in the form.
+ */
+import paths from '../../data/climateMap.json';
+interface Props {
+  formId: string;
+  variant: 'aside' | 'inline';
+}
+const { formId, variant } = Astro.props;
+const groups = [
+  { key: 'cool', label: 'Cool', zones: 'IECC 5 to 8', color: '#6f8fe2' },
+  { key: 'mixed', label: 'Mixed', zones: 'IECC 3 and 4', color: '#5db387' },
+  { key: 'hot', label: 'Hot', zones: 'IECC 1 and 2', color: '#f0954a' },
+];
+---
+
+{
+  variant === 'aside' && (
+    <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="iecc-cool" viewBox="0 0 975 610"><path d={paths.cool} /></symbol>
+        <symbol id="iecc-mixed" viewBox="0 0 975 610"><path d={paths.mixed} /></symbol>
+        <symbol id="iecc-hot" viewBox="0 0 975 610"><path d={paths.hot} /></symbol>
+        <symbol id="iecc-lines" viewBox="0 0 975 610"><path d={paths.states} fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round" /></symbol>
+      </defs>
+    </svg>
+  )
+}
+
+<div class:list={[variant === 'aside' ? 'card hidden p-4 lg:sticky lg:top-24 lg:block' : 'mt-3 rounded-[var(--radius-field)] border border-line p-3 lg:hidden']} data-climate-map data-form={formId}>
+  {variant === 'aside' && (
+    <>
+      <p class="font-display text-base font-semibold text-ink">Not sure of your climate?</p>
+      <p class="mt-1 text-sm text-muted">Tap your area on the map to choose it in the calculator.</p>
+    </>
+  )}
+  <svg viewBox="0 0 975 610" class:list={['w-full', variant === 'aside' ? 'mt-3' : '']} role="img" aria-label="U.S. map of cool, mixed, and hot climate groups">
+    {groups.map((g) => (
+      <use href={`#iecc-${g.key}`} data-climate-pick={g.key} fill={g.color} class="cursor-pointer transition-opacity" />
+    ))}
+    <use href="#iecc-lines" pointer-events="none" />
+  </svg>
+  <div class="mt-3 flex flex-wrap justify-center gap-2">
+    {groups.map((g) => (
+      <button type="button" data-climate-pick={g.key} class="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs font-medium text-ink transition hover:border-ink/30 aria-pressed:border-navy aria-pressed:bg-tint">
+        <span class="h-2.5 w-2.5 rounded-full" style={`background:${g.color}`} aria-hidden="true" />
+        {g.label} <span class="text-muted">{g.zones}</span>
+      </button>
+    ))}
+  </div>
+  <p class="mt-2 text-[11px] leading-snug text-muted">Approximate, by county, from U.S. Department of Energy climate zone data. Near a border? Check your county's zone.</p>
+</div>
+
+<script>
+  function sync(map: HTMLElement, form: HTMLFormElement) {
+    const current = (form.querySelector('input[name="climate"]:checked') as HTMLInputElement | null)?.value;
+    map.querySelectorAll<SVGElement | HTMLElement>('[data-climate-pick]').forEach((el) => {
+      const on = el.dataset.climatePick === current;
+      if (el instanceof HTMLButtonElement) el.setAttribute('aria-pressed', String(on));
+      else (el as SVGElement).style.opacity = current && !on ? '0.45' : '1';
+    });
+  }
+  document.querySelectorAll<HTMLElement>('[data-climate-map]').forEach((map) => {
+    const form = document.getElementById(map.dataset.form!) as HTMLFormElement | null;
+    if (!form) return;
+    map.addEventListener('click', (e) => {
+      const pick = (e.target as Element).closest<HTMLElement | SVGElement>('[data-climate-pick]');
+      if (!pick) return;
+      const radio = form.querySelector<HTMLInputElement>(`input[name="climate"][value="${(pick as HTMLElement).dataset.climatePick}"]`);
+      if (!radio) return;
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    form.addEventListener('change', () => sync(map, form));
+    sync(map, form);
+  });
+</script>

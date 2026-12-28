@@ -1,0 +1,31 @@
+---
+import ClimateMap from './ClimateMap.astro';
+interface Props {
+  formId: string;
+}
+const { formId } = Astro.props;
+const options = [
+  { value: 'cool', label: 'Cool', note: 'IECC zones 5 to 8: Chicago, Denver, Boston, Minneapolis', color: '#6f8fe2' },
+  { value: 'mixed', label: 'Mixed', note: 'IECC zones 3 and 4: Atlanta, Dallas, Nashville, Washington, DC', color: '#5db387' },
+  { value: 'hot', label: 'Hot', note: 'IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix', color: '#f0954a' },
+];
+---
+
+<fieldset>
+  <legend class="label">Your climate</legend>
+  <div class="grid gap-2 sm:grid-cols-3">
+    {
+      options.map((o) => (
+        <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+          <input type="radio" name="climate" value={o.value} class="sr-only" checked={o.value === 'mixed'} />
+          <span class="flex items-center gap-2 font-semibold text-ink"><span class="h-2.5 w-2.5 rounded-full" style={`background:${o.color}`} aria-hidden="true" />{o.label}</span>
+          <span class="mt-0.5 block text-xs text-muted">{o.note}</span>
+        </label>
+      ))
+    }
+  </div>
+  <details class="group lg:hidden">
+    <summary class="mt-2 inline-flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-brand-600 [&::-webkit-details-marker]:hidden">Not sure? Show the climate map</summary>
+    <ClimateMap formId={formId} variant="inline" />
+  </details>
+</fieldset>

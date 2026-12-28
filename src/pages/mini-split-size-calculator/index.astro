@@ -3,6 +3,12 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 import CallCta from '../../components/CallCta.astro';
 import Icon from '../../components/Icon.astro';
 import MobileResultBar from '../../components/MobileResultBar.astro';
+import CalcFrame from '../../components/tool/CalcFrame.astro';
+import FormSection from '../../components/tool/FormSection.astro';
+import UnitsToggle from '../../components/tool/UnitsToggle.astro';
+import ResultCard from '../../components/tool/ResultCard.astro';
+import ClimatePicker from '../../components/tool/ClimatePicker.astro';
+import ClimateMap from '../../components/tool/ClimateMap.astro';
 import { APPLIANCE_WATTS, nearbyHeadSizes } from '../../lib/calc/load';
 import { ENERGY_STAR_CHART } from '../../lib/calc/acSize';
 
@@ -63,9 +69,11 @@ const faqs = [
     Use this mini split size calculator to estimate the cooling capacity you need based on room size, climate, insulation, ceiling height, and other room conditions. Calculate the BTU requirements for one room or up to five rooms, compare nearby indoor unit sizes, and estimate the outdoor unit capacity for a multi-zone system.
   </p>
 
-  <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Mini split size calculator">
-    <div class="card min-w-0 p-4 sm:p-7">
-      <form id="ms-form" class="min-w-0" novalidate aria-label="Mini split size calculator">
+  <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start" aria-label="Mini split size calculator">
+    <CalcFrame formId="ms-form" title="Mini Split Size Calculator" label="Mini split size calculator">
+      <UnitsToggle slot="units" />
+
+        <FormSection title="Rooms to size">
         <div role="radiogroup" aria-label="Rooms to size" class="grid grid-cols-2 rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-semibold">
           <label class="cursor-pointer rounded-lg px-3 py-2 text-center has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
             <input type="radio" name="mode" value="single" class="sr-only" checked /> One room
@@ -84,38 +92,17 @@ const faqs = [
               <input type="radio" name="sizeby" value="area" class="sr-only" /> Floor area
             </label>
           </div>
-          <div role="radiogroup" aria-label="Units" class="ml-auto inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
-            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-              <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
-            </label>
-            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-              <input type="radio" name="units" value="m" class="sr-only" /> Meters
-            </label>
-          </div>
         </div>
 
-        <fieldset class="mt-5">
-          <legend class="label">Your climate</legend>
-          <div class="grid gap-2 sm:grid-cols-3">
-            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-              <input type="radio" name="climate" value="cool" class="sr-only" />
-              <span class="block font-semibold text-ink">Cool</span>
-              <span class="block text-xs text-muted">IECC zones 5 to 8: Chicago, Denver, Boston, Minneapolis</span>
-            </label>
-            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-              <input type="radio" name="climate" value="mixed" class="sr-only" checked />
-              <span class="block font-semibold text-ink">Mixed</span>
-              <span class="block text-xs text-muted">IECC zones 3 and 4: Atlanta, Dallas, Nashville, Washington, DC</span>
-            </label>
-            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-              <input type="radio" name="climate" value="hot" class="sr-only" />
-              <span class="block font-semibold text-ink">Hot</span>
-              <span class="block text-xs text-muted">IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix</span>
-            </label>
-          </div>
-        </fieldset>
+        </FormSection>
 
-        <div id="rooms" class="mt-5 space-y-4"></div>
+        <FormSection title="Location">
+        <ClimatePicker formId="ms-form" />
+        </FormSection>
+
+        <FormSection title="Room details">
+
+        <div id="rooms" class="space-y-4"></div>
 
         <button type="button" id="add-room" class="btn-outline mt-4 hidden w-full !py-2 text-sm" hidden>
           <Icon name="plus" size={16} /> Add a room
@@ -146,15 +133,43 @@ const faqs = [
             </div>
           </div>
         </details>
+        </FormSection>
 
-        <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
-        <p class="mt-4 flex gap-2 text-sm text-muted">
+      <p slot="after-button" class="mt-4 flex justify-center gap-2 text-center text-sm text-muted">
           <Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" />
           <span>This calculator estimates cooling requirements only. If you plan to use your mini split for heating, you'll also need a heating load calculation before choosing equipment.</span>
         </p>
-      </form>
+      <ResultCard slot="result" id="ms-result" title="Your mini split estimate">
+        <Fragment slot="headline">
+          <p class="mt-1 font-display text-4xl whitespace-nowrap font-semibold text-ink"><span data-out="btu">8,000</span> <span class="text-xl font-medium text-body">BTU/h</span></p>
+          <p class="mt-1 text-sm text-body">About <span data-out="tons">0.7</span> tons</p>
+        </Fragment>
 
-      <template id="room-tpl">
+      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] border border-line" data-out="sizes"></div>
+      <p class="mt-2 text-xs text-muted" data-out="sizes-note">Nearby head sizes are shopping references, not a final equipment choice.</p>
+
+      <div class="mt-5 hidden" data-out="zones-wrap">
+        <p class="text-sm font-semibold text-ink">Room by room</p>
+        <ul class="mt-2 divide-y divide-line rounded-[var(--radius-field)] border border-line text-sm" data-out="zones"></ul>
+      </div>
+
+      <CallCta variant="result" />
+
+      <div class="mt-5" data-out="breakdown">
+        <p class="text-sm font-semibold text-ink">Cooling load breakdown</p>
+        <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-page" data-out="bar" aria-hidden="true"></div>
+        <ul class="mt-3 space-y-1.5 text-sm" data-out="items"></ul>
+      </div>
+
+      <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
+      <p class="mt-4 hidden flex gap-2 text-sm text-ink" data-out="heat"><Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" /><span data-out="heat-text"></span></p>
+      <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
+      <p class="mt-4 border-t border-line pt-3 text-xs">Cooling estimate only. Heating requirements must be calculated separately.</p>
+      <p class="mt-1 text-xs">A preliminary estimate from room details. Final equipment selection should be based on an ACCA Manual J load calculation and equipment performance data.</p>
+          </ResultCard>
+    </CalcFrame>
+    <aside class="min-w-0"><ClimateMap formId="ms-form" variant="aside" /></aside>
+    <template id="room-tpl">
         <div class="rounded-[var(--radius-field)] border border-line p-4" data-room>
           <div class="flex items-center justify-between gap-3">
             <label class="sr-only" data-for="name">Room name</label>
@@ -239,35 +254,6 @@ const faqs = [
           <p class="mt-2 text-xs text-bad" data-o="error" hidden></p>
         </div>
       </template>
-    </div>
-
-    <section id="ms-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
-      <p class="text-sm font-semibold uppercase tracking-wide text-heat-600" data-out="label">Estimated cooling load</p>
-      <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="btu">8,000</span> <span class="text-2xl font-medium text-body">BTU/h</span></p>
-      <p class="mt-1 text-sm text-body">About <span data-out="tons">0.7</span> tons</p>
-
-      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes"></div>
-      <p class="mt-2 text-xs text-muted" data-out="sizes-note">Nearby head sizes are shopping references, not a final equipment choice.</p>
-
-      <div class="mt-5 hidden" data-out="zones-wrap">
-        <p class="text-sm font-semibold text-ink">Room by room</p>
-        <ul class="mt-2 divide-y divide-line rounded-[var(--radius-field)] bg-surface text-sm" data-out="zones"></ul>
-      </div>
-
-      <CallCta variant="result" />
-
-      <div class="mt-5" data-out="breakdown">
-        <p class="text-sm font-semibold text-ink">Where the load comes from</p>
-        <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-surface" data-out="bar" aria-hidden="true"></div>
-        <ul class="mt-3 space-y-1.5 text-sm" data-out="items"></ul>
-      </div>
-
-      <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
-      <p class="mt-4 hidden flex gap-2 text-sm text-ink" data-out="heat"><Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" /><span data-out="heat-text"></span></p>
-      <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
-      <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">Cooling estimate only. Heating requirements must be calculated separately.</p>
-      <p class="mt-1 text-xs">A preliminary estimate from room details. Final equipment selection should be based on an ACCA Manual J load calculation and equipment performance data.</p>
-    </section>
     <MobileResultBar resultId="ms-result" formId="ms-form" />
   </section>
 
@@ -383,6 +369,7 @@ const faqs = [
   import { AcSizeError, type SunExposure } from '../../lib/calc/acSize';
   import type { Climate } from '../../lib/calc/wholeHome';
   import { metersToFeet, sqmToSqft } from '../../lib/calc/units';
+  import { setSummary, CLIMATE_LABEL } from '../../lib/ui/summary';
 
   const MAX_ROOMS = 5;
   const form = document.getElementById('ms-form') as HTMLFormElement;
@@ -603,6 +590,14 @@ const faqs = [
         out('btu').textContent = n0(r.totalBtu);
         out('tons').textContent = r.tons.toFixed(1);
         out('sizes').innerHTML = nearbyRows(m, 'Head', '36,000');
+        const t0 = roomEls[0].querySelector<HTMLSelectElement>('[data-f="type"]')!;
+        setSummary(result, [
+          ['Floor area', `${n0(inputs[0].areaSqft)} sq ft`],
+          ['Room volume', `${n0(inputs[0].areaSqft * inputs[0].ceilingFt)} cu ft`],
+          ['Climate', CLIMATE_LABEL[checked('climate')]],
+          ['Room type', t0.options[t0.selectedIndex].text],
+          ['People', String(inputs[0].occupants)],
+        ]);
         out('sizes-note').textContent = 'Nearby indoor unit sizes are nominal shopping references, not a final equipment choice.';
         show(out('zones-wrap'), false);
         show(out('breakdown'), true);
@@ -623,6 +618,11 @@ const faqs = [
         out('label').textContent = 'Total cooling load';
         out('btu').textContent = n0(z.totalBtu);
         out('tons').textContent = z.tons.toFixed(1);
+        setSummary(result, [
+          ['Rooms', String(inputs.length)],
+          ['Total floor area', `${n0(inputs.reduce((t, x) => t + x.areaSqft, 0))} sq ft`],
+          ['Climate', CLIMATE_LABEL[checked('climate')]],
+        ]);
         const o = z.outdoor;
         const outdoorText = o.upper === null ? 'Above 48,000 BTU/h' : o.lower === null || o.lower === o.upper ? `${n0(o.upper)} BTU/h` : `${n0(o.lower)} to ${n0(o.upper)} BTU/h`;
         out('sizes').innerHTML =

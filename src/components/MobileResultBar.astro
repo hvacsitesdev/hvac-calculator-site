@@ -32,11 +32,12 @@ const { resultId, formId } = Astro.props;
     let resultVisible = true;
     let formVisible = false;
     const update = () => {
-      const show = formVisible && !resultVisible;
+      const show = formVisible && !resultVisible && !result.hidden;
       bar.classList.toggle('translate-y-full', !show);
       bar.classList.toggle('pointer-events-none', !show);
       bar.setAttribute('aria-hidden', show ? 'false' : 'true');
     };
+    new MutationObserver(update).observe(result, { attributes: true, attributeFilter: ['hidden'] });
     new IntersectionObserver(([e]) => {
       resultVisible = e.isIntersecting;
       update();

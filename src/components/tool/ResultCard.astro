@@ -1,0 +1,29 @@
+---
+/**
+ * Result card shown under the Calculate button: a calculation summary beside the headline number,
+ * then the page's own details. Hidden until the first Calculate press (see CalcFrame).
+ */
+import Icon from '../Icon.astro';
+interface Props {
+  id: string;
+  title: string;
+  label?: string;
+}
+const { id, title, label = 'Estimated cooling load' } = Astro.props;
+---
+
+<section id={id} data-tool-result hidden class="mt-7 scroll-mt-24 rounded-[var(--radius-card)] border-2 border-navy/85 p-4 sm:p-6" aria-live="polite">
+  <p class="font-display text-xl font-semibold text-ink">{title}</p>
+  <div class="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,270px)] sm:items-center">
+    <div class="order-2 min-w-0 sm:order-1">
+      <p class="tool-label !mb-1">Calculation summary</p>
+      <div class="divide-y divide-line text-sm" data-out="summary"></div>
+    </div>
+    <div class="order-1 rounded-[var(--radius-field)] bg-heat-50 px-4 py-5 text-center sm:order-2">
+      <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-surface text-heat-600 shadow-sm"><Icon name="sun" size={20} /></span>
+      <p class="mt-2 text-xs font-semibold uppercase tracking-wide text-heat-600" data-out="label">{label}</p>
+      <slot name="headline" />
+    </div>
+  </div>
+  <slot />
+</section>

@@ -3,6 +3,12 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 import CallCta from '../../components/CallCta.astro';
 import Icon from '../../components/Icon.astro';
 import MobileResultBar from '../../components/MobileResultBar.astro';
+import CalcFrame from '../../components/tool/CalcFrame.astro';
+import FormSection from '../../components/tool/FormSection.astro';
+import UnitsToggle from '../../components/tool/UnitsToggle.astro';
+import ResultCard from '../../components/tool/ResultCard.astro';
+import ClimatePicker from '../../components/tool/ClimatePicker.astro';
+import ClimateMap from '../../components/tool/ClimateMap.astro';
 import { APPLIANCE_WATTS, PORTABLE_MAX_SACC } from '../../lib/calc/load';
 import { ENERGY_STAR_CHART } from '../../lib/calc/acSize';
 
@@ -55,11 +61,13 @@ const faqs = [
     Portable air conditioners often display two BTU ratings, but the SACC rating is the better number to use when sizing a unit for your room. This portable AC size calculator estimates your cooling needs based on room size, ceiling height, sunlight, insulation, and other room conditions. It also lets you check whether a model you're considering has enough rated cooling capacity for your space.
   </p>
 
-  <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Portable AC size calculator">
-    <div class="card min-w-0 p-4 sm:p-7">
-<form id="portable-form" class="min-w-0" novalidate aria-label="Portable AC size calculator">
+  <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start" aria-label="Portable AC size calculator">
+    <CalcFrame formId="portable-form" title="Portable AC Size Calculator" label="Portable AC size calculator">
+      <UnitsToggle slot="units" />
+
             
 
+            <FormSection title="Room size">
             <div class="flex flex-wrap items-end justify-between gap-3">
               <div role="radiogroup" aria-label="Enter size as" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
                 <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
@@ -67,14 +75,6 @@ const faqs = [
                 </label>
                 <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
                   <input type="radio" name="sizeby" value="area" class="sr-only" /> Floor area
-                </label>
-              </div>
-              <div role="radiogroup" aria-label="Units" class="ml-auto inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
-                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-                  <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
-                </label>
-                <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-                  <input type="radio" name="units" value="m" class="sr-only" /> Meters
                 </label>
               </div>
             </div>
@@ -113,28 +113,12 @@ const faqs = [
                 <p id="ceiling-err" class="mt-1 text-xs text-bad" hidden></p>
               </div>
             </div>
-            <p class="hint mt-1" data-size="dims" hidden>Area: <span data-out="dims-area">224 sq ft</span></p>
+            <p class="mt-2 inline-block rounded-md bg-page px-2.5 py-1 text-xs text-body" data-size="dims" hidden>That's <strong class="text-ink" data-out="dims-area">224 sq ft</strong> of floor area.</p>
 
-            <fieldset class="mt-5">
-              <legend class="label">Your climate</legend>
-              <div class="grid gap-2 sm:grid-cols-3">
-                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                  <input type="radio" name="climate" value="cool" class="sr-only" />
-                  <span class="block font-semibold text-ink">Cool</span>
-                  <span class="block text-xs text-muted">IECC zones 5 to 8: Chicago, Denver, Boston, Minneapolis</span>
-                </label>
-                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                  <input type="radio" name="climate" value="mixed" class="sr-only" checked />
-                  <span class="block font-semibold text-ink">Mixed</span>
-                  <span class="block text-xs text-muted">IECC zones 3 and 4: Atlanta, Dallas, Nashville, Washington, DC</span>
-                </label>
-                <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                  <input type="radio" name="climate" value="hot" class="sr-only" />
-                  <span class="block font-semibold text-ink">Hot</span>
-                  <span class="block text-xs text-muted">IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix</span>
-                </label>
-              </div>
-            </fieldset>
+            </FormSection>
+
+            <FormSection title="Location and room">
+            <ClimatePicker formId="portable-form" />
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
@@ -154,7 +138,10 @@ const faqs = [
               </div>
             </div>
 
-            <div class="mt-4">
+            </FormSection>
+
+            <FormSection title="Room characteristics">
+            <div>
               <div class="grid gap-4 sm:grid-cols-3">
                 <div>
                   <label for="roomtype" class="label">Room type</label>
@@ -207,7 +194,10 @@ const faqs = [
               </details>
             </div>
 
-            <div class="mt-4 rounded-[var(--radius-field)] border border-line p-4">
+            </FormSection>
+
+            <FormSection title="Compare a unit">
+            <div class="rounded-[var(--radius-field)] border border-line p-4">
               <label for="sacc" class="label">SACC rating of a unit you're considering <span class="font-normal text-muted">(optional)</span></label>
               <div class="relative sm:max-w-[240px]">
                 <input id="sacc" type="number" inputmode="numeric" min="0" step="any" placeholder="e.g. 9200" class="field pr-16" aria-describedby="sacc-hint" />
@@ -215,15 +205,15 @@ const faqs = [
               </div>
               <p id="sacc-hint" class="hint mt-1">Use the smaller number on the box or listing, marked SACC or DOE.</p>
             </div>
+            </FormSection>
 
-            <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
-          </form>    </div>
-    <section id="portable-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
-      <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Estimated cooling load</p>
-      <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="btu">6,000</span> <span class="text-2xl font-medium text-body">BTU/h</span></p>
-      <p class="mt-1 text-sm text-body">About <span data-out="tons">0.5</span> tons</p>
+      <ResultCard slot="result" id="portable-result" title="Your portable AC estimate">
+        <Fragment slot="headline">
+          <p class="mt-1 font-display text-4xl whitespace-nowrap font-semibold text-ink"><span data-out="btu">6,000</span> <span class="text-xl font-medium text-body">BTU/h</span></p>
+          <p class="mt-1 text-sm text-body">About <span data-out="tons">0.5</span> tons</p>
+        </Fragment>
 
-      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes"></div>
+      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] border border-line" data-out="sizes"></div>
       <p class="mt-2 text-xs text-muted">Compare this with the unit's DOE SACC rating, not the larger ASHRAE number on the box. Ratings are references, not confirmed models.</p>
       <p class="mt-3 hidden text-sm" data-out="check" hidden></p>
       <p class="mt-3 flex gap-2 text-sm text-ink"><Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-600" /><span>Many models plug into a standard 115-volt outlet. Check the amperage on the spec sheet and follow the manual's advice on extension cords.</span></p>
@@ -231,15 +221,17 @@ const faqs = [
       <CallCta variant="result" />
 
       <div class="mt-5">
-        <p class="text-sm font-semibold text-ink">Where the load comes from</p>
-        <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-surface" data-out="bar" aria-hidden="true"></div>
+        <p class="text-sm font-semibold text-ink">Cooling load breakdown</p>
+        <div class="mt-2 flex h-2.5 overflow-hidden rounded-full bg-page" data-out="bar" aria-hidden="true"></div>
         <ul class="mt-3 space-y-1.5 text-sm" data-out="items"></ul>
       </div>
 
       <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
       <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
-      <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">A preliminary estimate from room details. Check the SACC rating, window kit, and outlet on the product listing before you buy.</p>
-    </section>
+      <p class="mt-4 border-t border-line pt-3 text-xs">A preliminary estimate from room details. Check the SACC rating, window kit, and outlet on the product listing before you buy.</p>
+          </ResultCard>
+    </CalcFrame>
+    <aside class="min-w-0"><ClimateMap formId="portable-form" variant="aside" /></aside>
     <MobileResultBar resultId="portable-result" formId="portable-form" />
   </section>
 
@@ -333,6 +325,7 @@ const faqs = [
   import { AcSizeError, type SunExposure } from '../../lib/calc/acSize';
   import type { Climate } from '../../lib/calc/wholeHome';
   import { metersToFeet, sqmToSqft } from '../../lib/calc/units';
+  import { setSummary, CLIMATE_LABEL } from '../../lib/ui/summary';
 
   const form = document.getElementById('portable-form') as HTMLFormElement;
   const result = document.getElementById('portable-result') as HTMLElement;
@@ -480,6 +473,14 @@ const faqs = [
       const m = nearbyPortableSacc(r.totalBtu);
       out('btu').textContent = n0(r.totalBtu);
       out('tons').textContent = r.tons.toFixed(1);
+      const rtSel = $<HTMLSelectElement>('roomtype');
+      setSummary(result, [
+        ['Floor area', `${n0(areaSqft)} sq ft`],
+        ['Room volume', `${n0(areaSqft * ceilingFt)} cu ft`],
+        ['Climate', CLIMATE_LABEL[checked('climate')]],
+        ['Room type', rtSel.options[rtSel.selectedIndex].text],
+        ['People', String(occ)],
+      ]);
       showItems(r.items, r.totalBtu);
 
       if (m.upper === null) {

@@ -3,6 +3,12 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 import CallCta from '../../components/CallCta.astro';
 import Icon from '../../components/Icon.astro';
 import MobileResultBar from '../../components/MobileResultBar.astro';
+import CalcFrame from '../../components/tool/CalcFrame.astro';
+import FormSection from '../../components/tool/FormSection.astro';
+import UnitsToggle from '../../components/tool/UnitsToggle.astro';
+import ResultCard from '../../components/tool/ResultCard.astro';
+import ClimatePicker from '../../components/tool/ClimatePicker.astro';
+import ClimateMap from '../../components/tool/ClimateMap.astro';
 import { CENTRAL_SIZES, airflowForBtu } from '../../lib/calc/central';
 
 const n = (v: number) => v.toLocaleString('en-US');
@@ -54,21 +60,13 @@ const faqs = [
     Replacing your central air is the best chance to fix a system that was sized wrong the first time. Before you get quotes, this central AC size calculator gives you a preliminary estimate of your home's cooling load, reads the size of your current unit from its model number, and shows whether that size still fits. It also lists the airflow each nearby size needs.
   </p>
 
-  <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start" aria-label="Central AC size calculator">
-    <div class="card min-w-0 p-4 sm:p-7">
-      <form id="central-form" class="min-w-0" novalidate aria-label="Central AC size calculator">
-        <div class="flex justify-end">
-          <div role="radiogroup" aria-label="Units" class="inline-flex rounded-[var(--radius-field)] border border-line bg-page p-1 text-sm font-medium">
-            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-              <input type="radio" name="units" value="ft" class="sr-only" checked /> Feet
-            </label>
-            <label class="cursor-pointer rounded-lg px-3 py-1.5 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-sm">
-              <input type="radio" name="units" value="m" class="sr-only" /> Meters
-            </label>
-          </div>
-        </div>
+  <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start" aria-label="Central AC size calculator">
+    <CalcFrame formId="central-form" title="Central AC Size Calculator" label="Central AC size calculator">
+      <UnitsToggle slot="units" />
 
-        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+
+        <FormSection title="Home size">
+        <div class="grid gap-4 sm:grid-cols-3">
           <div class="sm:col-span-2">
             <label for="area" class="label">Cooled floor area</label>
             <div class="relative">
@@ -88,26 +86,10 @@ const faqs = [
           </div>
         </div>
 
-        <fieldset class="mt-5">
-          <legend class="label">Your climate</legend>
-          <div class="grid gap-2 sm:grid-cols-3">
-            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-              <input type="radio" name="climate" value="cool" class="sr-only" />
-              <span class="block font-semibold text-ink">Cool</span>
-              <span class="block text-xs text-muted">IECC zones 5 to 8: Chicago, Denver, Boston, Minneapolis</span>
-            </label>
-            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-              <input type="radio" name="climate" value="mixed" class="sr-only" checked />
-              <span class="block font-semibold text-ink">Mixed</span>
-              <span class="block text-xs text-muted">IECC zones 3 and 4: Atlanta, Dallas, Nashville, Washington, DC</span>
-            </label>
-            <label class="cursor-pointer rounded-[var(--radius-field)] border border-line p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-              <input type="radio" name="climate" value="hot" class="sr-only" />
-              <span class="block font-semibold text-ink">Hot</span>
-              <span class="block text-xs text-muted">IECC zones 1 and 2: Miami, Houston, New Orleans, Phoenix</span>
-            </label>
-          </div>
-        </fieldset>
+        </FormSection>
+
+        <FormSection title="Location and home">
+        <ClimatePicker formId="central-form" />
 
         <div class="mt-5">
           <label for="insulation" class="label">Insulation and air sealing</label>
@@ -118,9 +100,10 @@ const faqs = [
           </select>
         </div>
 
-        <div class="mt-5 rounded-[var(--radius-field)] border border-line p-4">
-          <p class="flex items-center gap-2 text-sm font-semibold text-ink"><Icon name="tag" size={16} class="text-brand-600" /> Your current system <span class="font-normal text-muted">(optional)</span></p>
-          <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        </FormSection>
+
+        <FormSection title="Your current system (optional)">
+          <div class="grid gap-4 sm:grid-cols-2">
             <div>
               <label for="model" class="label">Outdoor unit model number</label>
               <input id="model" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 13HPX-048" class="field uppercase placeholder:normal-case" aria-describedby="model-out" />
@@ -134,32 +117,31 @@ const faqs = [
               </select>
             </div>
           </div>
-        </div>
+        </FormSection>
 
-        <button type="submit" class="btn mt-6 w-full sm:w-auto">See my result</button>
-      </form>
-    </div>
+      <ResultCard slot="result" id="central-result" title="Your central AC estimate">
+        <Fragment slot="headline">
+          <p class="mt-1 font-display text-4xl whitespace-nowrap font-semibold text-ink"><span data-out="btu">36,000</span> <span class="text-xl font-medium text-body">BTU/h</span></p>
+          <p class="mt-1 text-sm text-body">About <span data-out="tons">3.0</span> tons</p>
+        </Fragment>
 
-    <section id="central-result" class="rounded-[var(--radius-card)] border border-heat-600/30 bg-heat-50 p-5 sm:p-7 lg:sticky lg:top-24 lg:self-start" aria-live="polite">
-      <p class="text-sm font-semibold uppercase tracking-wide text-heat-600">Estimated cooling load</p>
-      <p class="mt-2 font-display text-5xl font-semibold text-ink"><span data-out="btu">36,000</span> <span class="text-2xl font-medium text-body">BTU/h</span></p>
-      <p class="mt-1 text-sm text-body">About <span data-out="tons">3.0</span> tons</p>
-
-      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] bg-surface" data-out="sizes"></div>
+      <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] border border-line" data-out="sizes"></div>
       <p class="mt-2 text-xs text-muted">Nominal sizes from 1.5 to 5 tons. Airflow assumes about 400 CFM for each ton.</p>
       <p class="mt-3 hidden text-sm" data-out="check" hidden></p>
 
       <CallCta variant="result" />
 
       <div class="mt-5">
-        <p class="text-sm font-semibold text-ink">Where the load comes from</p>
+        <p class="text-sm font-semibold text-ink">Cooling load breakdown</p>
         <ul class="mt-2 space-y-1.5 text-sm" data-out="items"></ul>
       </div>
 
       <p class="mt-4 hidden text-sm font-medium text-ink" data-out="note"></p>
       <p class="mt-3 hidden text-sm font-medium text-bad" data-out="error" role="alert"></p>
-      <p class="mt-4 border-t border-heat-600/20 pt-3 text-xs">A preliminary estimate, not a Manual J load calculation. Choose the final size from a Manual J and the equipment's performance data.</p>
-    </section>
+      <p class="mt-4 border-t border-line pt-3 text-xs">A preliminary estimate, not a Manual J load calculation. Choose the final size from a Manual J and the equipment's performance data.</p>
+          </ResultCard>
+    </CalcFrame>
+    <aside class="min-w-0"><ClimateMap formId="central-form" variant="aside" /></aside>
     <MobileResultBar resultId="central-result" formId="central-form" />
   </section>
 
@@ -218,6 +200,7 @@ const faqs = [
   import { WholeHomeError, type Climate } from '../../lib/calc/wholeHome';
   import { nearbyCentralSizes, decodeModelNumber, checkSystem, airflowForBtu } from '../../lib/calc/central';
   import { metersToFeet, sqmToSqft } from '../../lib/calc/units';
+  import { setSummary, CLIMATE_LABEL } from '../../lib/ui/summary';
 
   const form = document.getElementById('central-form') as HTMLFormElement;
   const result = document.getElementById('central-result') as HTMLElement;
@@ -321,6 +304,13 @@ const faqs = [
         insulation: $<HTMLSelectElement>('insulation').value as Insulation,
       });
       out('btu').textContent = n0(r.totalBtu);
+      const insSel = $<HTMLSelectElement>('insulation');
+      setSummary(result, [
+        ['Cooled floor area', `${n0(areaSqft)} sq ft`],
+        ['Ceiling height', `${ceilingFt} ft`],
+        ['Climate', CLIMATE_LABEL[checked('climate')]],
+        ['Insulation', insSel.options[insSel.selectedIndex].text.split(':')[0]],
+      ]);
       out('tons').textContent = r.tons.toFixed(1);
       showItems(r.items, r.totalBtu);
 

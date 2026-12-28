@@ -1,0 +1,17 @@
+---
+/** Feet / meters toggle styled for the navy card header. Radios keep name="units" so page scripts work. */
+interface Props {
+  options?: { value: string; label: string }[];
+}
+const { options = [{ value: 'ft', label: 'Feet' }, { value: 'm', label: 'Meters' }] } = Astro.props;
+---
+
+<div role="radiogroup" aria-label="Units" class="inline-flex rounded-full bg-white/10 p-1 text-sm font-semibold text-white/80 ring-1 ring-white/15">
+  {
+    options.map((o, i) => (
+      <label class="cursor-pointer rounded-full px-4 py-1.5 transition has-[:checked]:bg-heat-600 has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-white">
+        <input type="radio" name="units" value={o.value} class="sr-only" checked={i === 0} /> {o.label}
+      </label>
+    ))
+  }
+</div>
