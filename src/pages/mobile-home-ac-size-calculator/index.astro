@@ -69,6 +69,18 @@ const faqs = [
     a: 'Not automatically, since the original unit may have been chosen without a detailed load calculation. Enter your current size in the calculator. A 3-ton AC on a 26,880 BTU/h estimate is about 34% above it, which is worth checking. A contractor can confirm the right size with Manual J and Manual S.',
   },
   {
+    q: 'Can I put a 3-ton AC in a single-wide mobile home?',
+    a: "Possibly. In our estimate, a 16x80 or 18x80 in a hot climate lands between 2.5 and 3 tons, so 3 tons can be a fair comparison. Whether it fits depends on the home's actual cooling load, the duct rating on its Comfort Cooling Certificate, and a coil that matches the furnace. Floor area alone can't decide it.",
+  },
+  {
+    q: 'Can I use a heat pump in a manufactured home?',
+    a: "Yes. A heat pump with an indoor coil or air handler that matches your furnace setup can heat and cool the home. Size it for the cooling load, then check its heating capacity at your winter temperatures and make sure the ducts can carry its airflow.",
+  },
+  {
+    q: 'Why is my mobile home hot even with a large AC?',
+    a: "A bigger unit can't make up for heat getting in or air not getting through. Damaged belly ducts, a loose crossover duct, poor insulation, blocked return airflow, air leaks, and strong sun on the roof and windows can all keep a home warm. An oversized unit can make it worse by short cycling and leaving the air clammy.",
+  },
+  {
     q: 'Is a bigger AC better for a hot mobile home?',
     a: 'No. An oversized unit cools the air fast and shuts off before it removes much moisture, so the home feels cool and clammy. Mobile home ducts are small, too, so a unit bigger than their rating can raise static pressure and cut airflow.',
   },
@@ -78,7 +90,7 @@ const faqs = [
 <CalculatorLayout
   slug="mobile-home-ac-size-calculator"
   title="Mobile Home AC Size Calculator: Find the Right Tonnage"
-  description="Use our mobile home AC size calculator to find the right tonnage for your single-wide or double-wide, then check it against your ducts and current unit."
+  description="Use our mobile home AC size calculator to estimate BTU and tonnage for your single-wide or double-wide and check your home's duct capacity."
   h1="Mobile Home AC Size Calculator"
   faqs={faqs}
 >
