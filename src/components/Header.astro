@@ -1,9 +1,20 @@
 ---
 import Logo from './Logo.astro';
-import Icon from './Icon.astro';
+import Icon, { type IconName } from './Icon.astro';
 import { categoriesWithTools, liveInCategory, toolHref, hubHref } from '../data/calculators';
 
 const path = Astro.url.pathname;
+
+// Each calculator gets its own menu icon; anything not listed uses its category icon.
+const TOOL_ICON: Record<string, IconName> = {
+  '': 'gauge',
+  'window-ac-size-calculator': 'app-window',
+  'mini-split-size-calculator': 'air-vent',
+  'portable-ac-size-calculator': 'fan',
+  'central-ac-size-calculator': 'house',
+  'garage-ac-size-calculator': 'warehouse',
+  'rv-ac-size-calculator': 'caravan',
+};
 ---
 
 <div class="bg-navy text-sm text-white/85">
@@ -33,26 +44,32 @@ const path = Astro.url.pathname;
                   {c.menu}
                   <Icon name="chevron-down" size={16} class="transition group-hover:rotate-180 group-focus-within:rotate-180" />
                 </a>
-                <div class="invisible absolute left-0 top-full w-[360px] pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                  <div class="card p-3 shadow-[var(--shadow-lift)]">
-                    <ul class="space-y-1">
-                      {tools.map((t) => (
-                        <li>
-                          <a href={toolHref(t)} class="flex items-start gap-3 rounded-lg p-2 hover:bg-page">
-                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                              <Icon name={c.icon} size={16} />
-                            </span>
-                            <span>
-                              <span class="block text-sm font-semibold text-ink">{t.name}</span>
-                              <span class="block text-xs font-normal text-muted">{t.short}</span>
-                            </span>
-                          </a>
-                        </li>
-                      ))}
+                <div class="invisible absolute left-1/2 top-full -translate-x-1/2 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div class:list={['card p-2 shadow-[var(--shadow-lift)]', tools.length > 4 ? 'w-[640px]' : 'w-[340px]']}>
+                    <ul class:list={['grid gap-0.5', tools.length > 4 && 'grid-cols-2']}>
+                      {tools.map((t) => {
+                        const here = t.slug ? path.startsWith(toolHref(t)) : path === '/';
+                        return (
+                          <li>
+                            <a href={toolHref(t)} class:list={['flex h-full items-start gap-3 rounded-lg px-3 py-2.5 hover:bg-page', here && 'bg-page']} aria-current={here ? 'page' : undefined}>
+                              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                                <Icon name={TOOL_ICON[t.slug ?? ''] ?? c.icon} size={18} />
+                              </span>
+                              <span class="min-w-0">
+                                <span class="block text-sm font-semibold leading-5 text-ink">{t.name}</span>
+                                <span class="mt-0.5 block text-xs font-normal leading-4 text-muted">{t.short}</span>
+                              </span>
+                            </a>
+                          </li>
+                        );
+                      })}
                     </ul>
-                    <a href={hubHref(c)} class="mt-2 block border-t border-line px-2 pt-3 pb-1 text-sm font-semibold text-brand-600">
-                      See all {c.menu} calculators
-                    </a>
+                    <div class="mt-1 flex items-center justify-between border-t border-line px-3 pt-2.5 pb-1.5">
+                      <span class="text-xs font-normal text-muted">{tools.length} free calculators</span>
+                      <a href={hubHref(c)} class="flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline">
+                        See all {c.menu} calculators <Icon name="arrow-right" size={14} />
+                      </a>
+                    </div>
                   </div>
                 </div>
               </li>
