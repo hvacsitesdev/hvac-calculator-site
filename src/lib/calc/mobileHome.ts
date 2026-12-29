@@ -41,6 +41,8 @@ export interface MobileHomeInput {
   age: HomeAge;
   ceiling: MhCeiling;
   sun: SunExposure;
+  /** Measured conditioned floor area, sq ft. When given, it replaces width × length. */
+  areaSqft?: number;
 }
 
 export interface MobileHomeResult {
@@ -58,15 +60,17 @@ function step(items: LoadItem[], running: number, factor: number, key: string, l
 }
 
 export function calculateMobileHomeLoad(input: MobileHomeInput): MobileHomeResult {
-  const { widthFt, lengthFt, climate, age, ceiling, sun } = input;
-  if (!Number.isFinite(widthFt) || widthFt < 8 || widthFt > 48) throw new MobileHomeError('Enter a width between 8 and 48 ft.');
-  if (!Number.isFinite(lengthFt) || lengthFt < 20 || lengthFt > 100) throw new MobileHomeError('Enter a length between 20 and 100 ft.');
+  const { widthFt, lengthFt, climate, age, ceiling, sun, areaSqft: measured } = input;
+  if (measured !== undefined && (!Number.isFinite(measured) || measured < 200 || measured > 4000))
+    throw new MobileHomeError('Enter a floor area between 200 and 4,000 sq ft.');
+  if (measured === undefined && (!Number.isFinite(widthFt) || widthFt < 8 || widthFt > 48)) throw new MobileHomeError('Enter a width between 8 and 48 ft.');
+  if (measured === undefined && (!Number.isFinite(lengthFt) || lengthFt < 20 || lengthFt > 100)) throw new MobileHomeError('Enter a length between 20 and 100 ft.');
   if (!(climate in MH_CLIMATE_RATE)) throw new MobileHomeError('Choose a climate.');
   if (!(age in AGE_FACTOR)) throw new MobileHomeError('Choose when the home was built.');
   if (!(ceiling in MH_CEILING_FACTOR)) throw new MobileHomeError('Choose a ceiling type.');
   if (!(sun in SUN_FACTOR)) throw new MobileHomeError('Choose a sun exposure option.');
 
-  const areaSqft = widthFt * lengthFt;
+  const areaSqft = measured ?? widthFt * lengthFt;
   const base = areaSqft * MH_CLIMATE_RATE[climate];
   const items: LoadItem[] = [{ key: 'base', label: 'Floor area and climate', btu: base, source: 'estimate' }];
   let running = base;
@@ -93,4 +97,9 @@ export function checkDucts(loadBtu: number, ductBtu: number, sizes: Nearby): Duc
     loadOver: Math.round(loadBtu) > ductBtu,
     upperOver: sizes.upper !== null && sizes.upper > ductBtu,
   };
+}
+
+/** How far a nominal size sits from the load, in percent (negative = below), to one decimal. */
+export function percentFromLoad(sizeBtu: number, loadBtu: number): number {
+  return Math.round((sizeBtu / loadBtu - 1) * 1000) / 10;
 }

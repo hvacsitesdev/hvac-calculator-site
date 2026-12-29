@@ -87,3 +87,30 @@ describe('FAQ: 1,200 sq ft home (30 by 40 ft equivalent area)', () => {
     expect([a('cool'), a('mixed'), a('hot')]).toEqual([21600, 25200, 28800]);
   });
 });
+
+describe('review additions', () => {
+  it('nominal sizes vs the 26,880 load: 2 tons 10.7% below, 2.5 tons 11.6% above', async () => {
+    const { percentFromLoad } = await import('../mobileHome');
+    expect(percentFromLoad(24000, 26880)).toBe(-10.7);
+    expect(percentFromLoad(30000, 26880)).toBe(11.6);
+    expect(percentFromLoad(36000, 26880)).toBe(33.9);
+  });
+  it('a measured floor area replaces width times length', () => {
+    const x = mh({ areaSqft: 1216 });
+    expect(x.areaSqft).toBe(1216);
+    expect(r(x.totalBtu)).toBe(25536);
+    expect(() => mh({ areaSqft: 50 })).toThrow(MobileHomeError);
+  });
+  it('2.24 tons shown to two decimals', () => {
+    expect(mh().tons.toFixed(2)).toBe('2.24');
+  });
+});
+
+describe('model code table', () => {
+  it('codes 018 to 060 map to 1.5 to 5 tons', async () => {
+    const { CENTRAL_SIZES } = await import('../central');
+    expect(CENTRAL_SIZES.map((b) => [String(b / 1000).padStart(3, '0'), b / 12000])).toEqual([
+      ['018', 1.5], ['024', 2], ['030', 2.5], ['036', 3], ['042', 3.5], ['048', 4], ['060', 5],
+    ]);
+  });
+});

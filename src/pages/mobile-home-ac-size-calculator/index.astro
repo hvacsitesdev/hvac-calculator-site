@@ -58,7 +58,7 @@ const faqs = [
   },
   {
     q: 'Do mobile homes need a special AC unit?',
-    a: 'The outdoor unit can be a standard split system condenser. The indoor coil is the special part: it has to be listed for your downflow furnace, because a standard upflow coil won’t fit or seal in that cabinet. Ask for the coil model and a matched AHRI certificate in writing.',
+    a: 'The outdoor unit can be a standard split system condenser. The indoor coil must be compatible with your downflow furnace and its cabinet, because a standard upflow coil won’t fit or seal there. Ask for the coil model and a matched AHRI certificate in writing.',
   },
   {
     q: 'Can I add central air to a mobile home that doesn’t have it?',
@@ -66,11 +66,11 @@ const faqs = [
   },
   {
     q: 'Should I replace my mobile home AC with the same size?',
-    a: 'Not automatically. Many homes got whatever size was on hand. Enter your current size in the calculator: a 3-ton unit on a 26,880 BTU/h load is about 134% of the estimate, well past the 115% Manual S generally allows, so a smaller unit may run better.',
+    a: 'Not automatically, since the original unit may have been chosen without a detailed load calculation. Enter your current size in the calculator. A 3-ton AC on a 26,880 BTU/h estimate is about 34% above it, which is worth checking. A contractor can confirm the right size with Manual J and Manual S.',
   },
   {
     q: 'Is a bigger AC better for a hot mobile home?',
-    a: 'No. An oversized unit cools the air fast and shuts off before it removes much moisture, so the home feels cool and clammy. Mobile home ducts are small, too, so a unit bigger than their rating adds noise and wear without much comfort.',
+    a: 'No. An oversized unit cools the air fast and shuts off before it removes much moisture, so the home feels cool and clammy. Mobile home ducts are small, too, so a unit bigger than their rating can raise static pressure and cut airflow.',
   },
 ];
 ---
@@ -83,7 +83,7 @@ const faqs = [
   faqs={faqs}
 >
   <p slot="intro">
-    Most single-wides and double-wides cool with a central split system tied to a downflow furnace, and the right size depends on more than the home's length. This mobile home AC size calculator gives a preliminary estimate from your floor area, climate, the year the home was built, the ceiling, and sun. You get the cooling load in British thermal units per hour (BTU/h) and tons, two nearby central AC sizes to compare, and a check against your duct rating and the unit you have now.
+    Use this mobile home AC size calculator to estimate how many British thermal units per hour (BTU/h) and tons of cooling your single-wide or double-wide needs. Enter your home's dimensions, climate, year built, ceiling type, and sun exposure to get an estimated cooling load and compare nearby central AC sizes. Unlike a basic square-footage calculator, it also checks the estimate against your existing AC and your duct capacity, which matters in manufactured homes, where underfloor ducts can limit the size of system you can install.
   </p>
 
   <section slot="tool" class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start" aria-label="Mobile home AC size calculator">
@@ -117,11 +117,23 @@ const faqs = [
         </div>
         <p id="size-err" class="mt-1 text-xs text-bad" hidden></p>
         <p id="size-hint" class="hint mt-1">Listed lengths often include the hitch. Measure the outside walls for a closer number.</p>
+        <details class="mt-3 rounded-[var(--radius-field)] border border-line px-3 py-2">
+          <summary class="cursor-pointer text-sm font-medium text-brand-600">Know your actual floor area? Enter it instead</summary>
+          <div class="mt-3 sm:max-w-[260px]">
+            <label for="area" class="label">Conditioned floor area</label>
+            <div class="relative">
+              <input id="area" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 1216" class="field pr-16" aria-describedby="area-hint" />
+              <span data-unit="area" class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted">sq ft</span>
+            </div>
+            <p id="area-hint" class="hint mt-1">Replaces width times length. Leave blank to use the size above.</p>
+          </div>
+        </details>
         <p class="mt-2 inline-block rounded-md bg-page px-2.5 py-1 text-xs text-body">That's <strong class="text-ink"><span data-out="area">1,280</span> <span data-unit="area">sq ft</span></strong> of floor.</p>
       </FormSection>
 
       <FormSection title="Location and home">
         <ClimatePicker formId="mh-form" />
+        <p class="hint mt-2">Climate groups follow IECC zones, not your local summer design temperature. If your summers run hotter than your group suggests, try the next one up.</p>
         <div class="mt-5 grid gap-4 sm:grid-cols-3">
           <div>
             <label for="age" class="label">Year built</label>
@@ -173,11 +185,12 @@ const faqs = [
       <ResultCard slot="result" id="mh-result" title="Your mobile home AC estimate">
         <Fragment slot="headline">
           <p class="mt-1 font-display text-4xl whitespace-nowrap font-semibold text-ink"><span data-out="btu">26,880</span> <span class="text-xl font-medium text-body">BTU/h</span></p>
-          <p class="mt-1 text-sm text-body">About <span data-out="tons">2.2</span> tons</p>
+          <p class="mt-1 text-sm text-body">Calculated tonnage: <span data-out="tons">2.24</span> tons</p>
         </Fragment>
 
         <div class="mt-5 divide-y divide-line rounded-[var(--radius-field)] border border-line" data-out="sizes"></div>
-        <p class="mt-2 text-xs text-muted">Nominal sizes from 1.5 to 5 tons, as shopping references. Airflow assumes about 400 CFM for each ton.</p>
+        <p class="mt-2 text-xs text-muted">We show the nominal size just below and just above your estimate so you can compare them. Nominal tonnage is a starting point: actual cooling capacity varies with outdoor temperature, indoor humidity, airflow, and the matched indoor coil, so a unit's rated tonnage alone doesn't confirm it can meet the load. Airflow uses an approximate 400 CFM per ton.</p>
+        <p class="mt-3 text-sm text-ink" data-out="meaning"></p>
         <p class="mt-3 hidden text-sm" data-out="duct"></p>
         <p class="mt-3 hidden text-sm" data-out="check"></p>
         <p class="mt-3 hidden text-sm font-medium text-ink" data-out="note"></p>
@@ -213,29 +226,39 @@ const faqs = [
       </tbody>
     </table>
   </div>
-  <p>Single wide AC size usually lands between 1.5 and 3 tons, and double wide AC size between 2.5 and 5 tons. For 16x80 mobile home AC size, one of the most common single-wide layouts, start near 26,880 BTU/h in a mixed climate. That's about 2.24 tons, so compare 2 and 2.5 tons. Move that home to a hot climate and it needs about 30,720 BTU/h, so the choice shifts to 2.5 or 3 tons.</p>
-  <p>Listed sizes often include the hitch, so a 16x80 may have a few feet less living space. If your result sits right between two sizes, measure the outside walls and run it again.</p>
+  <p>Single wide AC size usually lands between 1.5 and 3 tons, and double wide AC size between 2.5 and 5 tons. For 16x80 mobile home AC size, one of the most common single-wide layouts, start near 26,880 BTU/h in a mixed climate. That's about 2.24 tons, so compare 2 and 2.5 tons. The same home in a hot climate has an estimated cooling load of about 30,720 BTU/h, which shifts the choice to 2.5 or 3 tons.</p>
+  <p>Listed sizes often include the hitch, so a 16x80 may have a few feet less living space. If you know the actual conditioned floor area, enter it in the calculator instead.</p>
 
   <h2 id="method">How our mobile home AC size calculator works</h2>
-  <p>General AC calculators often carry a warning that they don't fit manufactured homes, and a few even say these homes tend to be sized larger than site-built homes. This tool starts from floor area and adjusts for the things that actually change a manufactured home's cooling load:</p>
+  <p>Manufactured homes have construction and ductwork that can change how an AC should be sized, so this tool uses its own simplified floor-area model rather than a site-built rule of thumb.</p>
+  <h3>Calculation formula and assumptions</h3>
   <ol>
     <li><strong>Climate:</strong> 18 BTU/h per sq ft in a cool climate, 21 in a mixed climate, and 24 in a hot one. Enter your ZIP code or pick a zone on the U.S. Department of Energy (DOE) climate map.</li>
-    <li><strong>Year built:</strong> 30% more for a home built before the federal HUD Code took effect in mid-1976, 15% more for 1976 to 1993, no change for 1994 or later, and 10% less for an ENERGY STAR home. HUD tightened its thermal rules in 1993, so homes from 1994 on are generally better insulated.</li>
+    <li><strong>Year built:</strong> 30% more for a home built before the federal HUD Code took effect in mid-1976, 15% more for 1976 to 1993, no change for 1994 or later, and 10% less for an ENERGY STAR home. HUD tightened its thermal envelope rules, set by HUD thermal zones, in 1993, so homes from 1994 on are generally better insulated.</li>
     <li><strong>Ceiling:</strong> 10% more for a vaulted ceiling.</li>
     <li><strong>Sun:</strong> 10% less in shade and 10% more in full sun.</li>
   </ol>
-  <p>The per-square-foot rates and age factors are our own assumptions, set against published manufactured home sizing ranges. They sit below the rates in our whole-home tool because those ranges reflect the low ceilings and compact layouts of these homes. The sun factor comes from ENERGY STAR. The result is a preliminary estimate, so the final mobile home AC tonnage should come from a Manual J load calculation and Manual S equipment selection.</p>
-  <p>The rates mostly cover heat you can feel (the sensible load). In humid places like the Gulf Coast, the unit also has to pull moisture out of the air (the latent load), which is one more reason not to oversize.</p>
+  <p>The sun factor comes from ENERGY STAR. The per-square-foot rates and the age and ceiling factors are our own screening estimates, not HUD-prescribed or ACCA-approved sizing factors. We set them so typical homes land within the ranges in the Manufactured Housing Research Alliance's 2005 sizing guidelines and in published contractor and retailer sizing tables. They sit below the rates in our whole-home tool because those ranges reflect the low ceilings and compact layouts of these homes.</p>
+  <h3>What the estimate does not account for</h3>
+  <p>Actual cooling needs depend on insulation, air infiltration, windows, duct leakage, and your local outdoor design temperature. Climate groups follow IECC zones, so a mixed-climate town can still have very hot summers. This simplified estimate also doesn't calculate sensible and latent cooling loads separately. In humid climates, moisture removal can strongly affect equipment choice and comfort. A professional Manual J load calculation accounts for both, so your final mobile home AC tonnage should come from a Manual J and Manual S equipment selection.</p>
+
+  <h2 id="choose">How to choose the right AC size for a mobile home</h2>
+  <p>The calculator shows the nominal size just below and just above your estimate. Nominal tonnage is a starting point for comparing equipment, not a promise. A unit's total cooling capacity changes with outdoor temperature, indoor humidity, airflow, and the matched indoor coil, so check the manufacturer's equipment performance data at your conditions.</p>
+  <h3>When your result falls between two sizes</h3>
+  <p>For that 16x80 in a mixed climate, 2 tons (24,000 BTU/h) is 10.7% below the estimate, and 2.5 tons (30,000 BTU/h) is 11.6% above it. Resist rounding up automatically. Compare the real performance of both units, the condition of your ducts, and how well your current AC holds the temperature on hot days. The larger unit has more capacity, but it can cause airflow or humidity problems if your ducts can't carry it.</p>
 
   <h2 id="ducts">Your ducts set the ceiling</h2>
-  <p>Mobile home central air size comes down to two numbers: what the home needs and what its ducts can carry. The supply ducts run in the belly under the floor, and they're smaller than the ducts in most site-built homes. A unit bigger than they can move air for adds noise and wear without much more comfort.</p>
-  <p>Federal rules require a <a href="https://www.ecfr.gov/current/title-24/subtitle-B/chapter-XX/part-3280/subpart-F/section-3280.511" rel="noopener">Comfort Cooling Certificate</a> inside every manufactured home. If the home was built ready for central air, the certificate says so and lists the BTU/h capacity the duct system was sized for. Look inside kitchen cabinets and bedroom closets, often near the data plate. Enter that number in the tool, and it warns you when the estimate or the next size up is above it.</p>
-  <p>Airflow is the other half. A central AC needs roughly 400 cubic feet per minute (CFM) of air for each ton, so a 2.5-ton unit wants about 1,000 CFM through those belly ducts. If the certificate says the system wasn't designed for central air, or your estimate is well above its rating, ductless units are often the easier fix. Our <a href="/mini-split-size-calculator/">room-by-room mini split estimate</a> sizes each head.</p>
+  <p>Mobile home central air size comes down to two numbers: what the home needs and what its ducts can carry. The supply ducts run in the belly under the floor, and they're smaller than the ducts in most site-built homes. A central AC typically needs around 400 cubic feet per minute (CFM) of air for each ton, depending on the equipment, so a 2.5-ton unit needs about 1,000 CFM through those belly ducts. Push more than the ducts can carry and external static pressure climbs, which cuts airflow, adds noise, and wears the blower.</p>
+  <h3>Finding your Comfort Cooling Certificate</h3>
+  <p>Manufactured homes built under the HUD Code are required to carry a <a href="https://www.ecfr.gov/current/title-24/subtitle-B/chapter-XX/part-3280/subpart-F/section-3280.511" rel="noopener">Comfort Cooling Certificate</a> on an interior surface. If the home was built ready for central air, it says so and lists the BTU/h capacity the duct system was sized for. Look inside kitchen cabinets and bedroom closets, often near the data plate. Homes built before mid-1976 may not have one.</p>
+  <p>If you can't find it, check the original homeowner's manual or contact the manufacturer with the home's model and serial number. If the ducts have been changed since the home was built, the certificate may no longer apply. In either case, an HVAC technician can check the duct system, blower airflow, and external static pressure before recommending a replacement. Don't assume the ducts can handle a larger unit just because the current one is connected to them.</p>
+  <h3>What if your ducts can't support a larger AC?</h3>
+  <p>If your estimate is above the certificate's capacity, don't automatically install a larger central AC. Have the ducts inspected for leaks, restrictions, and damaged crossover connections. Depending on what turns up, sealing and repairing the ducts, improving insulation, or adding ductless cooling for the hottest rooms may make more sense than more central tonnage. A duct redesign should follow ACCA Manual D. Our <a href="/mini-split-size-calculator/">room-by-room mini split estimate</a> sizes ductless heads.</p>
 
-  <h2 id="fit">What fits a mobile home furnace</h2>
+  <h2 id="fit">What AC systems fit a mobile home?</h2>
   <p>Most manufactured homes have a downflow furnace that pushes air down into the belly ducts. That shapes what you can install:</p>
   <ul>
-    <li><strong>Split system:</strong> a standard outdoor condenser paired with an indoor coil listed for your downflow furnace. A regular upflow coil won't fit or seal in that cabinet.</li>
+    <li><strong>Split system:</strong> a standard outdoor condenser paired with an indoor coil. The coil must be compatible with your downflow furnace and its cabinet, since a regular upflow coil won't fit or seal there.</li>
     <li><strong>Matched equipment:</strong> ask for the coil model and an Air-Conditioning, Heating, and Refrigeration Institute (AHRI) certificate showing the condenser and coil as a rated pair.</li>
     <li><strong>Package unit:</strong> everything in one outdoor cabinet, tied into the ducts. It's an option when there's no room for a coil in the furnace.</li>
     <li><strong>Ductless mini splits:</strong> no ducts needed, which helps when the belly ducts are damaged or too small.</li>
@@ -243,17 +266,30 @@ const faqs = [
   <p>Refrigerant work needs a technician certified under Environmental Protection Agency (EPA) Section 608, and many areas require a permit. Check that the breaker and wire size match the new unit's rating too.</p>
 
   <h2 id="replace">Replacing an old unit: same size or not?</h2>
-  <p>Matching the old tonnage is the easy quote, but many mobile homes got whatever size was on the truck. Pick your current size in the tool, and it compares it with the estimate. A 3-ton unit on that 16x80 in a mixed climate is about 134% of the estimate, past the 115% Manual S generally allows for cooling. A 2.5-ton unit would land within it.</p>
-  <p>If your current unit is a little under the estimate but keeps the home comfortable on the hottest days, that gap may not matter. For a full check of an existing system, our <a href="/central-ac-size-calculator/">replacement size check</a> also reads the size code in the outdoor unit's model number.</p>
+  <p>Replacing an existing AC with the same tonnage may seem straightforward, but the original unit may have been selected without a detailed load calculation. Pick your current size in the tool to compare it. On that 16x80 in a mixed climate, a 3-ton AC has a nominal capacity of 36,000 BTU/h, about 34% above the estimated load. That makes it worth checking whether the system is oversized. A contractor can confirm the right replacement capacity with a Manual J load calculation and Manual S equipment selection.</p>
+  <p>If your current unit is a little under the estimate but keeps the home comfortable on the hottest days, that gap may not matter.</p>
+  <h3>How to find your existing AC tonnage</h3>
+  <p>Look at the data plate on the outdoor unit. Many model numbers include a capacity code in thousands of BTU/h:</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Code in model number</th><th>Nominal capacity</th><th>AC size</th></tr></thead>
+      <tbody>
+        {CENTRAL_SIZES.map((b) => (
+          <tr><td>{String(b / 1000).padStart(3, '0')}</td><td>{n(b)} BTU/h</td><td>{b / 12000} tons</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>These codes are common but not universal, so confirm them against the manufacturer's specifications. Our <a href="/central-ac-size-calculator/">replacement size check</a> reads the code straight from a model number.</p>
 
   <h2 id="back-bedroom">Why the back bedroom stays hot</h2>
-  <p>Most manufactured homes have no return ducts. Air comes back to the furnace through a louvered closet door or a grille, so a closed bedroom door can starve that room. Before you blame the AC size, check these:</p>
+  <p>Most manufactured homes have no return ducts. Supply air reaches each room through the belly ducts, but return air comes back to the furnace through a louvered closet door or a grille, so a closed bedroom door can starve that room. Before you blame the AC size, check these:</p>
   <div class="overflow-x-auto">
     <table>
       <thead><tr><th>What you notice</th><th>Likely cause</th></tr></thead>
       <tbody>
         <tr><td>Room is fine with the door open, hot with it shut</td><td>No return path; undercut the door or add a transfer grille</td></tr>
-        <tr><td>Weak airflow at the far end of the home</td><td>Leaky or crushed belly ducts, or a torn belly wrap</td></tr>
+        <tr><td>Weak airflow at the far end of the home</td><td>Duct leakage, crushed belly ducts, or a torn belly wrap</td></tr>
         <tr><td>One half of a double-wide runs warmer</td><td>Crushed or loose crossover duct under the home</td></tr>
         <tr><td>Whole home struggles even in mild weather</td><td>Dirty filter or coil, or a unit that needs service</td></tr>
         <tr><td>Short cycles and a clammy feel</td><td>Oversized unit or poor humidity control</td></tr>
@@ -265,19 +301,19 @@ const faqs = [
   <h2 id="lower-load">Lower the load before you buy bigger</h2>
   <ul>
     <li><strong>Coat the roof.</strong> A white or reflective roof coating cuts the heat coming through a metal roof.</li>
-    <li><strong>Close in the skirting.</strong> Intact skirting keeps hot air and critters away from the belly and its ducts.</li>
-    <li><strong>Seal the ducts.</strong> Fix leaks at the furnace and the floor registers, and repair any torn belly wrap.</li>
+    <li><strong>Repair the skirting.</strong> Fix damaged skirting while keeping the required under-home ventilation open. Check the belly wrap, duct insulation, and duct connections for damage that adds to cooling losses.</li>
+    <li><strong>Seal the ducts.</strong> Fix leaks at the furnace and the floor registers.</li>
     <li><strong>Shade the windows.</strong> Awnings or reflective film on west- and south-facing windows help on long afternoons.</li>
   </ul>
 </CalculatorLayout>
 
 <script>
-  import { calculateMobileHomeLoad, checkDucts, MobileHomeError, type HomeAge, type MhCeiling } from '../../lib/calc/mobileHome';
+  import { calculateMobileHomeLoad, checkDucts, percentFromLoad, MobileHomeError, type HomeAge, type MhCeiling } from '../../lib/calc/mobileHome';
   import { checkSystem, airflowForBtu } from '../../lib/calc/central';
   import { type SunExposure } from '../../lib/calc/acSize';
   import { type LoadItem } from '../../lib/calc/load';
   import { type Climate } from '../../lib/calc/wholeHome';
-  import { metersToFeet } from '../../lib/calc/units';
+  import { metersToFeet, sqmToSqft } from '../../lib/calc/units';
   import { setSummary, CLIMATE_LABEL } from '../../lib/ui/summary';
 
   const form = document.getElementById('mh-form') as HTMLFormElement;
@@ -349,7 +385,9 @@ const faqs = [
     const toFt = (v: number) => (metric ? metersToFeet(v) : v);
     const w = num('width');
     const l = num('length');
-    if (w === null || l === null || w <= 0 || l <= 0) {
+    const a = num('area');
+    const measured = a !== null && a > 0 ? (metric ? sqmToSqft(a) : a) : undefined;
+    if (measured === undefined && (w === null || l === null || w <= 0 || l <= 0)) {
       err.textContent = 'Enter a width and length greater than zero.';
       err.hidden = false;
       return fail('Check the home size.');
@@ -357,8 +395,9 @@ const faqs = [
 
     try {
       const r = calculateMobileHomeLoad({
-        widthFt: toFt(w),
-        lengthFt: toFt(l),
+        widthFt: toFt(w ?? 0),
+        lengthFt: toFt(l ?? 0),
+        areaSqft: measured,
         climate: checked('climate') as Climate,
         age: $<HTMLSelectElement>('age').value as HomeAge,
         ceiling: $<HTMLSelectElement>('ceiling').value as MhCeiling,
@@ -366,7 +405,7 @@ const faqs = [
       });
       (form.querySelector('[data-out="area"]') as HTMLElement).textContent = metric ? (r.areaSqft / 10.7639).toFixed(1) : n0(r.areaSqft);
       out('btu').textContent = n0(r.totalBtu);
-      out('tons').textContent = r.tons.toFixed(1);
+      out('tons').textContent = r.tons.toFixed(2);
       showItems(r.items, r.totalBtu);
       setSummary(result, [
         ['Home', selText('preset')],
@@ -379,37 +418,62 @@ const faqs = [
       const m = r.sizes;
       const sizes = [m.lower, m.upper].filter((s, i, arr): s is number => s !== null && arr.indexOf(s) === i);
       const near = sizes.map(t).join(' or ');
-      const cfm = sizes.map((s) => n0(airflowForBtu(s).nominal)).join(' or ');
-      out('sizes').innerHTML = row('Nominal sizes to compare', near || 'None') + row('Airflow for those sizes', cfm ? `${cfm} CFM` : 'None');
+      const pct = (s: number) => {
+        const p = percentFromLoad(s, r.totalBtu);
+        return p === 0 ? 'Matches the estimate' : `${Math.abs(p).toFixed(1)}% ${p < 0 ? 'below' : 'above'}`;
+      };
+      const airflow = sizes.map((s) => n0(airflowForBtu(s).nominal));
+
+      const duct = num('duct');
+      const d = duct !== null && duct > 0 ? checkDucts(r.totalBtu, duct, m) : null;
+      const cur = Number($<HTMLSelectElement>('current').value);
+      const curPct = cur > 0 ? percentFromLoad(cur, r.totalBtu) : null;
+
+      let rows = sizes
+        .map(
+          (s) =>
+            `<div class="flex items-center justify-between gap-3 px-4 py-3"><span class="min-w-0"><span class="block font-semibold text-ink">${t(s)}</span><span class="block text-xs text-muted">${n0(s)} BTU/h</span></span><span class="shrink-0 text-right text-sm font-medium text-ink">${pct(s)}</span></div>`,
+        )
+        .join('');
+      if (!sizes.length) rows = row('Equipment sizes to evaluate', 'Outside 1.5 to 5 tons');
+      rows += row('Estimated airflow', airflow.length ? `${airflow.join(' to ')} CFM` : 'None');
+      rows += row('Duct compatibility', d === null ? 'Not verified' : d.loadOver ? 'Estimate above rating' : d.upperOver ? 'Larger size above rating' : 'Within rating');
+      rows += row('Current AC comparison', curPct === null ? 'Not provided' : `${cur / 12000} tons, ${Math.abs(Math.round(curPct))}% ${curPct < 0 ? 'below' : 'above'}`);
+      out('sizes').innerHTML = `<p class="px-4 pt-3 text-xs font-bold uppercase tracking-[0.1em] text-navy-700">Equipment sizes to evaluate</p>` + rows;
       setBar(`${n0(r.totalBtu)} BTU/h`, near ? `Compare ${near}` : 'Your estimate');
+
+      out('meaning').innerHTML =
+        sizes.length === 2
+          ? `<strong>What this means:</strong> your estimate falls between ${t(sizes[0])} and ${t(sizes[1])}. Compare the actual performance of both, and confirm your ducts can carry the airflow, before choosing a replacement.`
+          : sizes.length === 1
+            ? `<strong>What this means:</strong> ${t(sizes[0])} lines up with your estimate. Confirm it against the equipment's performance data and your duct rating.`
+            : '<strong>What this means:</strong> your estimate is outside the 1.5 to 5 ton range this tool compares. See the note below.';
 
       let note = '';
       if (m.upper === null) note = 'Your estimate is above 5 tons, the largest common size for one system. Large multi-section homes this size often need two systems or a mix of central and ductless. Ask for a Manual J.';
       else if (m.lower === null) note = 'Your estimate is below 1.5 tons, the smallest common central AC size. A ductless mini split may suit a load this small better.';
       show(out('note'), note);
 
-      const duct = num('duct');
-      if (duct !== null && duct > 0) {
-        const d = checkDucts(r.totalBtu, duct, m);
+      if (d) {
         const lim = d.limit ? `${t(d.limit)}` : 'less than 1.5 tons';
         if (d.loadOver)
-          show(out('duct'), `<strong>Your ducts are rated for ${n0(duct)} BTU/h</strong>, below this estimate. A bigger unit won't push more air through them. Keep the central unit at ${lim} or less and add a ductless head for the hottest rooms, or have the ducts checked.`, true);
+          show(out('duct'), `<strong>Your ducts are rated for ${n0(duct!)} BTU/h</strong>, below this estimate. A larger central unit may not get the airflow it needs through these ducts. Have them inspected, and consider keeping the central unit at ${lim} or less with ductless cooling for the hottest rooms.`, true);
         else if (d.upperOver)
-          show(out('duct'), `<strong>Your ducts are rated for ${n0(duct)} BTU/h.</strong> That covers the estimate, but the next size up is above it, so stay at ${lim} or less.`);
-        else show(out('duct'), `<strong>Your ducts are rated for ${n0(duct)} BTU/h</strong>, enough for the sizes above.`);
-      } else show(out('duct'), '');
+          show(out('duct'), `<strong>Your ducts are rated for ${n0(duct!)} BTU/h.</strong> That covers the estimate, but the larger size is above it, so stay at ${lim} or less unless a technician confirms the ducts can handle more.`);
+        else show(out('duct'), `<strong>Your ducts are rated for ${n0(duct!)} BTU/h</strong>, enough for the sizes above.`);
+      } else
+        show(out('duct'), '<strong>Duct capacity not checked.</strong> Enter the rating from your Comfort Cooling Certificate, or have a technician check airflow and static pressure, before choosing a larger unit than you have now.');
 
-      const cur = Number($<HTMLSelectElement>('current').value);
-      if (cur > 0) {
+      if (curPct !== null) {
         const s = checkSystem(r.totalBtu, cur);
-        const label = `<strong>Your ${cur / 12000}-ton unit</strong> is about ${s.percent}% of the estimate`;
+        const label = `<strong>Your ${cur / 12000}-ton AC</strong> has a nominal capacity of ${n0(cur)} BTU/h, about ${Math.abs(Math.round(curPct))}% ${curPct < 0 ? 'below' : 'above'} this estimate`;
         show(
           out('check'),
           s.fit === 'over'
-            ? `${label}, ${n0(s.diff)} BTU/h above it and past the 115% Manual S generally allows. A smaller unit may run longer cycles and pull out more humidity.`
+            ? `${label}. That makes it worth checking whether the system is oversized. A contractor can confirm the right replacement size with a Manual J load calculation and Manual S equipment selection.`
             : s.fit === 'close'
-              ? `${label}, within 115%. Confirm it with a Manual J.`
-              : `${label}, ${n0(-s.diff)} BTU/h below it. If it keeps the home cool on the hottest days, the gap may not matter.`,
+              ? `${label}. That's close. Confirm it with a Manual J.`
+              : `${label}. If it keeps the home cool on the hottest days, the gap may not matter.`,
           s.fit === 'over',
         );
       } else show(out('check'), '');
@@ -446,6 +510,8 @@ const faqs = [
         const v = Number($(id).value);
         if ($(id).value !== '' && Number.isFinite(v)) $(id).value = String(Math.round((toM ? v / f : v * f) * 100) / 100);
       });
+      const av = Number($('area').value);
+      if ($('area').value !== '' && Number.isFinite(av)) $('area').value = String(Math.round(toM ? av / (f * f) : av * f * f));
       lastUnits = next;
     }),
   );
