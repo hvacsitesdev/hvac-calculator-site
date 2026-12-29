@@ -100,6 +100,16 @@ Site choices, not from ENERGY STAR:
 - Nearby sizes: window ladder and mini split heads (shopping references). Portable flag above 12,000 BTU/h. Typical electrical label: ≤12,000 → "Often 115 V"; ≤15,000 → "115 V or 208/230 V"; above → "Usually 208/230 V".
 - Page examples (tested): bare 2-car mixed sunny 17,600 / finished 11,000; hot 21,120 / 13,200; partial 14,300; workshop (3 people, 1,500 W) 23,318; 10 ft ceiling average sun 18,000; bare 1-car 11,200 / 7,000; bare detached 3-car 31,680 / 19,800; chart rows 7,000/9,100/11,200, 10,000/13,000/16,000, 18,000/23,400/28,800.
 
+## Mobile Home AC Size Calculator (`src/lib/calc/mobileHome.ts`)
+
+- Area: width × length (listed size by default).
+- Base: area × climate rate (cool 18, mixed 21, hot 24 BTU/h per sq ft; site assumption set against Filterbuy, PickHVAC, HVACDirect, MHRA ranges).
+- Steps: year built (pre-1976 1.3, 1976-1993 1.15, 1994+ 1.0, ENERGY STAR 0.9; site assumption) × ceiling (flat 1.0, vaulted 1.1) × sun (0.9/1/1.1, ENERGY STAR).
+- Sizes: nearbyCentralSizes (1.5 to 5 tons, no 4.5); airflow 400 CFM/ton.
+- Duct check vs Comfort Cooling Certificate rating: limit = largest size ≤ rating; flags load over rating and next size up over rating.
+- Current unit: checkSystem (115% Manual S cooling limit).
+- Page examples (tested): 16x80 mixed 26,880 (2.24 t, 2 or 2.5); hot 30,720; 14x70 1976-1993 hot full sun 29,753; 28x60 ENERGY STAR mixed 31,752; 16x80 pre-1976 34,944; vaulted 29,568; 28x76 hot 51,072 vs 36,000 ducts; 3-ton on 26,880 = 134%; 2.5 tons = 1,000 CFM; 1,200 sq ft = 21,600 / 25,200 / 28,800; chart rows.
+
 ## RV AC Size Calculator (`src/lib/calc/rv.ts`)
 
 - Area: inside length × width + slides × slide floor (entered length × depth, or 30 sq ft default; site assumption).

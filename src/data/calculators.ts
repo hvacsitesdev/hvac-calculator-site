@@ -142,6 +142,15 @@ export const calculators: Calculator[] = [
     keywords: ['rv', 'camper', 'travel trailer', 'fifth wheel', 'rooftop', '13500', '15000', '30 amp', 'generator'],
   },
   {
+    slug: 'mobile-home-ac-size-calculator',
+    name: 'Mobile Home AC Size Calculator',
+    short: 'Tons for a single-wide or double-wide, checked against your ducts.',
+    category: 'cooling',
+    live: true,
+    popular: true,
+    keywords: ['mobile home', 'manufactured home', 'single wide', 'double wide', '16x80', '14x70', 'tonnage', 'downflow'],
+  },
+  {
     slug: 'btu-to-tons-converter',
     name: 'BTU to Tons Converter',
     short: 'Switch between BTU per hour, tons, watts, and kilowatts.',
